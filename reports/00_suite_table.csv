@@ -1,0 +1,16 @@
+split,bucket,compliance,compliant,privacy
+cal,L,50,50,50
+cal,M,50,50,50
+cal,S,50,50,50
+fit,L,16,16,16
+fit,M,17,17,17
+fit,S,17,17,17
+pilot,L,7,3,6
+pilot,M,6,4,7
+pilot,S,7,3,7
+test_in,L,33,33,33
+test_in,M,33,33,33
+test_in,S,34,34,34
+test_out,L,16,16,16
+test_out,M,17,17,17
+test_out,S,17,17,17

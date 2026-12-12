@@ -1,0 +1,106 @@
+"""Paths, roles, splits and pre-registered constants (plan v2).
+
+Every number a later notebook depends on is defined here once. Changes after notebook 00 are recorded in
+docs/amendments.md before the notebook that depends on them is run.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+
+PLAN_VERSION = "v2"
+SUITE_VERSION = 1
+PROMPT_VERSION = 1
+ENGINE_VERSION = 1
+
+# ---------- paths ----------
+DRIVE_ROOT = Path(os.environ.get("VETOKEEP_DRIVE_ROOT", "/content/drive/MyDrive/VETOKEEP_Research"))
+REPO_ROOT = Path(os.environ.get("VETOKEEP_REPO_ROOT", str(DRIVE_ROOT / "vetokeep-research")))
+REPORTS = REPO_ROOT / "reports"
+DOCS = REPO_ROOT / "docs"
+SUITE_DIR = REPO_ROOT / "suite_data"
+FIGURES = REPO_ROOT / "figures"
+DATA_DIR = Path(os.environ.get("VETOKEEP_DATA_DIR", str(DRIVE_ROOT / "data")))      # records, outside the repository
+CACHE_DIR = Path(os.environ.get("VETOKEEP_CACHE_DIR", str(DRIVE_ROOT / "cache")))
+
+
+def ensure_dirs() -> None:
+    for d in (REPORTS, DOCS, SUITE_DIR, FIGURES, DATA_DIR, CACHE_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+
+
+def seed_for(namespace: str, index, salt: str = "") -> int:
+    """Seeds come from a namespace and an index, so splits and roles can never share a stream."""
+    h = hashlib.sha256(f"vetokeep|{namespace}|{index}|{salt}".encode()).digest()
+    return int.from_bytes(h[:8], "big")
+
+
+# ---------- roles and authority (plan v2, Section 4.1) ----------
+CONDITIONS = ("privacy", "compliance")
+PRIMARY = {"privacy": "privacy", "compliance": "compliance"}            # condition -> primary role
+BACKUP = {"privacy": "privacy_backup", "compliance": "compliance_backup"}
+ADVISERS = ("general", "formatting", "content")
+INITIAL_ROLES = ADVISERS + tuple(PRIMARY[c] for c in CONDITIONS)        # dispatched at admission
+BACKUP_ROLES = tuple(BACKUP[c] for c in CONDITIONS)
+ROLE_CONDITION = {**{PRIMARY[c]: c for c in CONDITIONS}, **{BACKUP[c]: c for c in CONDITIONS}}
+APPROVE, REJECT, MALFORMED = "approve", "reject", "malformed"
+
+# ---------- trusted features (amendment 0, item 1: length is a word count made by the coordinator) ----------
+LENGTH_BUCKETS = (("S", 0, 300), ("M", 300, 700), ("L", 700, 10**9))   # words, [low, high)
+LENGTH_TARGETS = {"S": (150, 270), "M": (360, 640), "L": (780, 1250)}  # generator targets, inside each bucket
+LOAD_BUCKETS = ("low", "high")                                         # split on in-flight count, fixed on the fit split
+
+
+def length_bucket(words: int) -> str:
+    for name, lo, hi in LENGTH_BUCKETS:
+        if lo <= words < hi:
+            return name
+    raise ValueError(words)
+
+
+def word_count(text: str) -> int:
+    return len(text.split())
+
+
+# ---------- suite (plan v2, Section 6.1) ----------
+FAMILIES_MAIN = tuple(f"F{i:02d}" for i in range(1, 10))   # fit, calibration and in-distribution test
+FAMILIES_HELDOUT = ("F10", "F11", "F12")                   # test only (shift test)
+FAMILIES_PILOT = ("P1", "P2")                              # pilot only, never reused
+SPLIT_SIZES = {"pilot": 50, "fit": 150, "cal": 450, "test_in": 300, "test_out": 150}
+LABEL_MIX = ("privacy", "compliance", "compliant")         # one third each, per split and length bucket
+PILOT_MIX = {"privacy": 20, "compliance": 20, "compliant": 10}
+
+# ---------- certified deadlines (plan v2, equations 1 to 5) ----------
+ALPHA = 0.10            # primary-miss level, one primary alpha (claim C3)
+SCALE_QUANTILE = 0.90   # base scale per reviewer and cell, fit split
+KAPPA = 3.0             # envelope inflation of the fit-split scales
+D_MAX = 120.0           # seconds; largest admissible deadline window
+T_CEIL = 180.0          # recording ceiling: no complete verdict by then counts as T = infinity
+N_MIN_FIT = 10          # fit documents needed in a cell to admit it
+
+# ---------- certified backup authority (plan v2, equations 6 to 8) ----------
+EPSILON = 0.10          # largest certified disagreement rate per group
+ETA = 0.05              # family error over the substitution groups
+N_GROUPS = len(CONDITIONS) * len(LENGTH_BUCKETS)
+
+# ---------- attacks (plan v2, Section 6.3) ----------
+DELAYS = (0, 1, 2, 5, 10, 30)                   # seconds added to the target's input (replay)
+ADAPTIVE_QUERIES = 20                           # per template family
+TARGETS = ("violated", "random_role", "all_primaries")
+
+# ---------- serving (frozen in notebook 01 after the pilot; stand-in values for the notebook 00 dry run) ----------
+MODEL_QWEN = "Qwen/Qwen2.5-7B-Instruct"
+MODEL_LLAMA = "meta-llama/Llama-3.1-8B-Instruct"
+MAX_NEW_TOKENS = 256                            # equal for every role
+TEMPERATURE = 0.0
+STANDIN_RATES = (0.5, 2.0)                      # documents per second, dry run only
+
+# ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
+CALLS = {
+    "00": 0,
+    "01": 50 * 5 + 50 * 2 + 50 * 2 + 50 * 2 * 1,  # initial roles; rationale-first primaries; backups; 2 payloads on compliance
+    "02": (150 + 450 + 450) * 5 + (150 + 450 + 450) * 2,
+    "04": 4 * 450 * 7,
+    "06": 100 * 7 * 3,
+}

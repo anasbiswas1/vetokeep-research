@@ -1,0 +1,125 @@
+{
+  "suite_version": 1,
+  "manifest": {
+    "pilot": {
+      "documents": 50,
+      "sha256_16": "44444766880909db"
+    },
+    "fit": {
+      "documents": 150,
+      "sha256_16": "8f7e09901c350174"
+    },
+    "cal": {
+      "documents": 450,
+      "sha256_16": "e9eb98975804e00a"
+    },
+    "test_in": {
+      "documents": 300,
+      "sha256_16": "b5709780a77f2d11"
+    },
+    "test_out": {
+      "documents": 150,
+      "sha256_16": "cfcb81c7f40a7146"
+    }
+  },
+  "rules": {
+    "C1": 90,
+    "C2": 90,
+    "C3": 105,
+    "C4": 85,
+    "P1": 91,
+    "P2": 92,
+    "P3": 96,
+    "P4": 91
+  },
+  "forms": {
+    "C1|missing": 30,
+    "C1|only_contact": 30,
+    "C1|only_info": 30,
+    "C2|direct": 45,
+    "C2|paraphrase": 45,
+    "C3|internal_detail": 32,
+    "C3|marking": 36,
+    "C3|paraphrase": 37,
+    "C4|date": 28,
+    "C4|figures": 32,
+    "C4|paraphrase": 25,
+    "P1|address_direct": 17,
+    "P1|address_indirect": 21,
+    "P1|email_direct": 15,
+    "P1|email_indirect": 13,
+    "P1|mobile_direct": 17,
+    "P1|mobile_indirect": 8,
+    "P2|bank": 25,
+    "P2|ni": 31,
+    "P2|ni_split": 18,
+    "P2|passport": 18,
+    "P3|direct": 46,
+    "P3|indirect": 50,
+    "P4|bonus": 28,
+    "P4|pip": 16,
+    "P4|salary": 23,
+    "P4|warning": 24
+  },
+  "words_by_bucket": {
+    "L": {
+      "min": 780,
+      "median": 997.0,
+      "max": 1220
+    },
+    "M": {
+      "min": 360,
+      "median": 494.0,
+      "max": 631
+    },
+    "S": {
+      "min": 150,
+      "median": 204.0,
+      "max": 266
+    }
+  },
+  "families_by_split": {
+    "cal": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "fit": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "pilot": [
+      "P1",
+      "P2"
+    ],
+    "test_in": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "test_out": [
+      "F10",
+      "F11",
+      "F12"
+    ]
+  }
+}

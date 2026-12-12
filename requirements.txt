@@ -1,0 +1,8 @@
+numpy
+scipy
+pandas
+pytest
+nbformat
+# GPU notebooks (01 on)
+vllm
+openai

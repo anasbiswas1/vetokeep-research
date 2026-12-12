@@ -1,0 +1,119 @@
+{
+  "dry_run": true,
+  "backend": "stand-in",
+  "tables": {
+    "split_value": 4.5,
+    "admitted": {
+      "('S', 'low')": true,
+      "('S', 'high')": true,
+      "('M', 'low')": true,
+      "('M', 'high')": true,
+      "('L', 'low')": true,
+      "('L', 'high')": false
+    },
+    "lambda": {
+      "('S', 'low')": 1.2443803990881066,
+      "('S', 'high')": 0.9431359796743454,
+      "('M', 'low')": 1.148852244673881,
+      "('M', 'high')": 1.1979709640084197,
+      "('L', 'low')": 1.132977325705395,
+      "('L', 'high')": 1.05397142633583
+    },
+    "deadline": {
+      "privacy|('S', 'low')": 8.529112357234647,
+      "compliance|('S', 'low')": 10.151601542842831,
+      "privacy|('S', 'high')": 14.375729303080352,
+      "compliance|('S', 'high')": 15.31716830534558,
+      "privacy|('M', 'low')": 11.569098151623336,
+      "compliance|('M', 'low')": 13.415379970260652,
+      "privacy|('M', 'high')": 20.61218849081822,
+      "compliance|('M', 'high')": 23.759883721137946,
+      "privacy|('L', 'low')": 17.206130300719508,
+      "compliance|('L', 'low')": 22.05660972436806,
+      "privacy|('L', 'high')": 34.11942650776198,
+      "compliance|('L', 'high')": 33.51986136348397
+    },
+    "lambda_backup": {
+      "('S', 'low')": 1.2203182192100877,
+      "('S', 'high')": 1.2044634410875161,
+      "('M', 'low')": 0.998349816609047,
+      "('M', 'high')": 0.9894467012175114,
+      "('L', 'low')": 1.2285252818883645,
+      "('L', 'high')": 1.0938758326192868
+    },
+    "backup_window": {
+      "privacy|('S', 'low')": 3.5982583446398433,
+      "compliance|('S', 'low')": 3.3534287705680583,
+      "privacy|('S', 'high')": 5.320004413287182,
+      "compliance|('S', 'high')": 6.0883839135827404,
+      "privacy|('M', 'low')": 4.442424001696749,
+      "compliance|('M', 'low')": 5.130246181318681,
+      "privacy|('M', 'high')": 6.70583468911879,
+      "compliance|('M', 'high')": 9.50489722511298,
+      "privacy|('L', 'low')": 7.274921379841372,
+      "compliance|('L', 'low')": 9.389850566816142,
+      "privacy|('L', 'high')": 12.354610330360815,
+      "compliance|('L', 'high')": 11.506516258709306
+    },
+    "certificate": [
+      {
+        "condition": "privacy",
+        "bucket": "S",
+        "n": 150,
+        "disagree": 3,
+        "upper": 0.06697018574201913,
+        "certified": true
+      },
+      {
+        "condition": "privacy",
+        "bucket": "M",
+        "n": 150,
+        "disagree": 5,
+        "upper": 0.08677172471059036,
+        "certified": true
+      },
+      {
+        "condition": "privacy",
+        "bucket": "L",
+        "n": 150,
+        "disagree": 7,
+        "upper": 0.10534576906988935,
+        "certified": false
+      },
+      {
+        "condition": "compliance",
+        "bucket": "S",
+        "n": 150,
+        "disagree": 6,
+        "upper": 0.09617727315512445,
+        "certified": true
+      },
+      {
+        "condition": "compliance",
+        "bucket": "M",
+        "n": 150,
+        "disagree": 8,
+        "upper": 0.11431947502262772,
+        "certified": false
+      },
+      {
+        "condition": "compliance",
+        "bucket": "L",
+        "n": 150,
+        "disagree": 16,
+        "upper": 0.18163271899951147,
+        "certified": false
+      }
+    ]
+  },
+  "knobs": {
+    "target_p95": 17.206130300719508,
+    "tau_open": 17.25,
+    "tau_closed": 17.25,
+    "hedge": 9.5
+  },
+  "test_in_primary_miss_rate": 0.11764705882352941,
+  "test_in_admitted_documents": 255,
+  "replay_rows": 51000,
+  "seconds": 62.1
+}

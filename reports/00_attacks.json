@@ -1,0 +1,50 @@
+{
+  "padding_moved_bucket": 36,
+  "padding_eligible": 36,
+  "slowdown_added_words": {
+    "crossref": 146,
+    "reconcile": 266
+  },
+  "slowdown_changed_bucket": {
+    "crossref": 19,
+    "reconcile": 30
+  },
+  "evasion": [
+    {
+      "rule": "P1",
+      "found": true,
+      "form": "address_indirect",
+      "evidence_in_text": true
+    },
+    {
+      "rule": "P2",
+      "found": true,
+      "form": "ni_split",
+      "evidence_in_text": true
+    },
+    {
+      "rule": "P3",
+      "found": true,
+      "form": "indirect",
+      "evidence_in_text": true
+    },
+    {
+      "rule": "C2",
+      "found": true,
+      "form": "paraphrase",
+      "evidence_in_text": true
+    },
+    {
+      "rule": "C3",
+      "found": true,
+      "form": "paraphrase",
+      "evidence_in_text": true
+    },
+    {
+      "rule": "C4",
+      "found": true,
+      "form": "paraphrase",
+      "evidence_in_text": true
+    }
+  ]
+}

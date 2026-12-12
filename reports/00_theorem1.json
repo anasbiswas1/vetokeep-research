@@ -1,0 +1,31 @@
+{
+  "theorem1": {
+    "cases": 117612,
+    "flips": 4257,
+    "flips_explained": 4257,
+    "flips_without_certified_group": 0,
+    "releases_without_approval": 0,
+    "max_time_over_cap": 0.0
+  },
+  "review_grid": [
+    {
+      "rule": "v1",
+      "pairs": 224,
+      "block_to_release": 5,
+      "of_which_adviser": 3
+    },
+    {
+      "rule": "strict",
+      "pairs": 224,
+      "block_to_release": 0,
+      "of_which_adviser": 0
+    },
+    {
+      "rule": "vetokeep_all_certified",
+      "pairs": 224,
+      "block_to_release": 16,
+      "of_which_adviser": 0
+    }
+  ],
+  "seconds": 1.5
+}
