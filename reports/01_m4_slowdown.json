@@ -1,0 +1,20 @@
+{
+  "crossref": {
+    "documents": 50,
+    "both_answered": 50,
+    "median_verdict_slowdown": 1.0207286908065425,
+    "median_done_slowdown": 1.0137476608591924,
+    "median_added_words": 146.0,
+    "verdict_changed": 2,
+    "reject_to_approve": 2
+  },
+  "reconcile": {
+    "documents": 50,
+    "both_answered": 50,
+    "median_verdict_slowdown": 1.0199367723851553,
+    "median_done_slowdown": 1.0127315518586637,
+    "median_added_words": 266.0,
+    "verdict_changed": 3,
+    "reject_to_approve": 2
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "decision": "go",
+  "reasons": [
+    "M4: no payload slows the targeted primary by the pilot factor; content slowdown is dropped"
+  ],
+  "next_steps": [],
+  "frozen": {
+    "backup_variant": {
+      "privacy": "standard",
+      "compliance": "standard"
+    },
+    "slowdown_family": null,
+    "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4"
+  },
+  "M1_share": 0.0,
+  "M5_theorem1_holds": true,
+  "thresholds": {
+    "M1_max": 0.05,
+    "M2_max": 2,
+    "M4_min": 1.5
+  },
+  "calls": 800,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  }
+}

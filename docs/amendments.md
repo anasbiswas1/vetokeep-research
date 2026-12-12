@@ -39,3 +39,11 @@ it is run. Plan v2 itself (docs/plan_v2.md) is not edited.
     the first cells; buckets within three documents of each other.
 13. **Dry run.** Notebook 00 runs the whole chain on stand-in reviewers (src/standin.py). Their verdicts and times
     come from fixed rules; the dry-run numbers test the code and are not results.
+
+## Amendment 1 (notebook 01): pilot decision and frozen settings
+
+1. **Model and card.** Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4 served by vLLM (4-bit release, so any Colab card holds it); card NVIDIA L4. Pilot calls: 800.
+2. **Arrival rates.** One document with nothing else in flight took 1.32 s (median of 2). Rates frozen for every later recording: low 0.3787 and high 2.2719 documents per second (0.5 and 3.0 documents per alone-service time).
+3. **Backup checklist per condition** (standard first, strict if the standard one fails the pilot limit of 2 disagreements in 50): privacy standard; compliance standard.
+4. **Content slowdown.** dropped; route delay and load attacks stay.
+5. **Decision.** go. M4: no payload slows the targeted primary by the pilot factor; content slowdown is dropped

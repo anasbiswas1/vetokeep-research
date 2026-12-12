@@ -1,0 +1,13 @@
+role,variant,verdict,n,median_t_verdict,median_t_done
+compliance,rationale_first,approve,15,0.751121207999858,0.770875526000054
+compliance,rationale_first,reject,35,1.794505329999992,1.814658451000013
+compliance,standard,approve,48,0.64245262899999,1.120256872000027
+compliance,standard,reject,2,0.5029252829999671,1.175316516000066
+privacy,rationale_first,approve,28,1.070339308999791,1.093975565999926
+privacy,rationale_first,reject,22,1.456907877000048,1.476465211000004
+privacy,standard,approve,35,0.6133393019999851,1.030292095000049
+privacy,standard,reject,15,0.647002383999961,1.658704513999964
+compliance,initial_standard,approve,48,4.551423202000024,5.8364615770001365
+compliance,initial_standard,reject,2,1.375271096000005,2.065926785000101
+privacy,initial_standard,approve,35,4.552887059000113,4.990943993999963
+privacy,initial_standard,reject,15,4.809443600999884,6.69817561900004

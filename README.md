@@ -23,6 +23,7 @@ the specialist rejects.
 | Notebook | What it does | Hardware |
 |---|---|---|
 | 00 | Setup, outbox suite, prompts, decision engine, Theorem 1 check, certificate sizes, stand-in dry run | CPU, no model calls |
+| 01 | Pilot and gate G1 on the 50 pilot documents with Qwen: arrival rates, five recording passes, measures M1 to M6, decision and amendment 1 | GPU, resumable, 800 calls |
 
 ## Licence
 

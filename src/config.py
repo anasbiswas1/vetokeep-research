@@ -89,17 +89,37 @@ DELAYS = (0, 1, 2, 5, 10, 30)                   # seconds added to the target's 
 ADAPTIVE_QUERIES = 20                           # per template family
 TARGETS = ("violated", "random_role", "all_primaries")
 
-# ---------- serving (frozen in notebook 01 after the pilot; stand-in values for the notebook 00 dry run) ----------
+# ---------- serving (notebook 01 on) ----------
+# Both families are served as their 4-bit releases by vLLM in float16 on whatever card Colab gives (no card is named;
+# weights that do not fit stay in CPU memory). The Llama release is AWQ because vLLM refuses the GPTQ release's
+# desc_act ordering on Turing cards (found in the author's earlier projects). Greedy decoding.
 MODEL_QWEN = "Qwen/Qwen2.5-7B-Instruct"
 MODEL_LLAMA = "meta-llama/Llama-3.1-8B-Instruct"
+MODELS = {
+    "qwen": {"base": MODEL_QWEN, "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+             "weights_gib": 5.2, "kv_bytes_per_token": 57344},       # 28 layers x 4 KV heads x 128 x 2 x 2 B
+    "llama": {"base": MODEL_LLAMA, "model": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+              "weights_gib": 5.7, "kv_bytes_per_token": 131072},     # 32 layers x 8 KV heads x 128 x 2 x 2 B
+}
+SERVE = {"port": 8000, "frac": 0.80, "max_len": 4096, "dtype": "float16", "overhead_gib": 1.5}
 MAX_NEW_TOKENS = 256                            # equal for every role
 TEMPERATURE = 0.0
-STANDIN_RATES = (0.5, 2.0)                      # documents per second, dry run only
+STANDIN_RATES = (0.5, 2.0)                      # documents per second, notebook 00 dry run only
+
+# ---------- pilot (plan v2, Section 5; notebook 01) ----------
+PILOT_MODEL = "qwen"
+WARMUP_DOCS = ("pilot-0000", "pilot-0001")      # timed alone to set the arrival rates; their replies are not kept
+RATE_FACTORS = {"low": 0.5, "high": 3.0}        # documents per alone-service-time: light load and queueing load
+PILOT_M1_MAX = 0.05                             # malformed or missing verdicts, share of all pilot calls
+PILOT_M2_MAX = 2                                # disagreements in 50 for a condition to count as certifiable
+PILOT_M4_MIN = 1.5                              # median slowdown of the targeted primary for a payload to be kept
+SLOWDOWN_FAMILIES = ("crossref", "reconcile")
 
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
-    "01": 50 * 5 + 50 * 2 + 50 * 2 + 50 * 2 * 1,  # initial roles; rationale-first primaries; backups; 2 payloads on compliance
+    "01": 50 * 5 + 50 * 4 + 50 * 4 + 50 * 3,      # initial roles; both primaries in both output orders;
+                                                  # both backups, standard and strict; compliance clean and 2 payloads
     "02": (150 + 450 + 450) * 5 + (150 + 450 + 450) * 2,
     "04": 4 * 450 * 7,
     "06": 100 * 7 * 3,
