@@ -1,0 +1,13 @@
+split,cell,documents
+cal,L/high,84
+cal,L/low,66
+cal,M/high,78
+cal,M/low,72
+cal,S/high,88
+cal,S/low,62
+fit,L/high,23
+fit,L/low,25
+fit,M/high,20
+fit,M/low,31
+fit,S/high,26
+fit,S/low,25

@@ -1,0 +1,7 @@
+condition,bucket,n,disagree,upper,certified
+privacy,S,150,7,0.10534576906988935,False
+privacy,M,150,19,0.20553291453967923,False
+privacy,L,150,10,0.13179737448716378,False
+compliance,S,150,3,0.06697018574201913,True
+compliance,M,150,4,0.07706779456196686,True
+compliance,L,150,5,0.08677172471059036,True
