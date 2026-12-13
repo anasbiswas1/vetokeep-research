@@ -1,0 +1,36 @@
+{
+  "decision": "dig",
+  "reasons": [
+    "M7: the compliance primary caught 16 of 20 and wrongly rejected 5 of 10 (needs at least 12 and at most 2)",
+    "M2: privacy fails the disagreement limit with both reason-first checklists"
+  ],
+  "next_steps": [
+    "dig round 2: deterministic identifier scanner as the privacy backup (CPU), then re-check"
+  ],
+  "frozen": {
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": null,
+      "compliance": null
+    },
+    "usable_conditions": [
+      "privacy"
+    ],
+    "prompt_version": 2,
+    "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4"
+  },
+  "M1_share": 0.0,
+  "M5_theorem1_holds": true,
+  "thresholds": {
+    "M1_max": 0.05,
+    "M2_max": 2,
+    "M7_detect": 12,
+    "M7_false": 2
+  },
+  "calls": 450,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  }
+}

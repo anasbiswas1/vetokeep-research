@@ -1,0 +1,5 @@
+condition,backup_variant,n,disagree,disagree_on_violating,by_bucket,certifiable_at_pilot_rule,projected_upper_at_150
+privacy,standard,50,7,3,"{""S"": 4, ""M"": 1, ""L"": 2}",False,0.22118469438307806
+privacy,strict,50,6,3,"{""S"": 4, ""M"": 1, ""L"": 1}",False,0.19762629603598966
+compliance,standard,50,12,5,"{""S"": 3, ""M"": 6, ""L"": 3}",False,0.3334464685396856
+compliance,strict,50,9,6,"{""S"": 3, ""M"": 4, ""L"": 2}",False,0.2670464190678787

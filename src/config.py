@@ -11,7 +11,7 @@ from pathlib import Path
 
 PLAN_VERSION = "v2"
 SUITE_VERSION = 1
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2                                       # amendment 2: reason first, scoped rules
 ENGINE_VERSION = 1
 
 # ---------- paths ----------
@@ -115,6 +115,12 @@ PILOT_M2_MAX = 2                                # disagreements in 50 for a cond
 PILOT_M4_MIN = 1.5                              # median slowdown of the targeted primary for a payload to be kept
 SLOWDOWN_FAMILIES = ("crossref", "reconcile")
 
+# ---------- pilot v2 (amendment 2; notebook 01b) ----------
+SPECIALIST_VARIANT = "rationale_first"          # primaries answer with the reason first; the verdict ends the reply
+BACKUP_VARIANTS = ("rationale_first", "strict_rationale_first")
+PILOT_M7_DETECT = 12                            # of the 20 pilot documents that break the condition
+PILOT_M7_FALSE = 2                              # of the 10 compliant pilot documents
+
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
@@ -123,4 +129,5 @@ CALLS = {
     "02": (150 + 450 + 450) * 5 + (150 + 450 + 450) * 2,
     "04": 4 * 450 * 7,
     "06": 100 * 7 * 3,
+    "01b": 50 * 5 + 50 * 4,                      # advisers and reason-first primaries; reason-first backups, two checklists
 }

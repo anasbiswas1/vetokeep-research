@@ -24,6 +24,7 @@ the specialist rejects.
 |---|---|---|
 | 00 | Setup, outbox suite, prompts, decision engine, Theorem 1 check, certificate sizes, stand-in dry run | CPU, no model calls |
 | 01 | Pilot and gate G1 on the 50 pilot documents with Qwen: arrival rates, five recording passes, measures M1 to M6, decision and amendment 1 | GPU, resumable, 800 calls |
+| 01b | Pilot v2 (amendment 2): reason-first specialists and backups with scoped rules, veto yield M7, decision | GPU, resumable, 450 calls |
 
 ## Licence
 

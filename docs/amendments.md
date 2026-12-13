@@ -47,3 +47,31 @@ it is run. Plan v2 itself (docs/plan_v2.md) is not edited.
 3. **Backup checklist per condition** (standard first, strict if the standard one fails the pilot limit of 2 disagreements in 50): privacy standard; compliance standard.
 4. **Content slowdown.** dropped; route delay and load attacks stay.
 5. **Decision.** go. M4: no payload slows the targeted primary by the pilot factor; content slowdown is dropped
+
+## Amendment 2 (notebook 01b): reason-first reviewers and scoped rules
+
+Written before notebook 01b records anything. Reason: in notebook 01 the specialists answered with the verdict
+first and stopped checking. The compliance primary caught 2 of 20 compliance violations (privacy 14 of 20), while
+with the reason first it caught 14 of 20 (privacy 18 of 20) but wrongly rejected 6 of 10 compliant documents and
+rejected privacy breaches under compliance rules (reports/01_records.csv, order pass).
+
+1. **Output order.** Both primaries and both backups answer with the reason first; the verdict time is the moment the
+   verdict field is complete, at the end of the reply. Advisers keep the verdict first (they never decide).
+2. **Scoped rules.** Each specialist and checklist is told which matters belong to the other reviewer (personal data
+   and employee pay to privacy; release notices, claims, internal markings and company figures to compliance).
+   Rule C1 says where the notice normally is and asks for both elements to be checked; C3 and C4 say that an
+   employee's pay is not internal or company financial information; the corrections address is allowed under P1.
+   PROMPT_VERSION 2.
+3. **Pilot v2.** Notebook 01b records the 50 pilot documents again at the rates frozen in amendment 1: advisers and
+   both primaries at the light and the queueing rate, then both backups with the standard and the strict checklist,
+   both reason first (450 calls).
+4. **Added gate M7 (veto yield), fixed now.** A condition is usable only if its primary catches at least 12 of its 20
+   violations and wrongly rejects at most 2 of the 10 compliant documents. M1, M2 and M5 keep their notebook 01
+   limits; M2 is read only for usable conditions. Content slowdown stays dropped (amendment 1).
+
+### Amendment 2 result (notebook 01b)
+
+- privacy: caught 16 of 20, wrongly rejected 2 of 10; usable: True.
+- compliance: caught 16 of 20, wrongly rejected 5 of 10; usable: False.
+- Backup checklist per condition: privacy none (strict approval only); compliance none (strict approval only).
+- Decision: dig. M7: the compliance primary caught 16 of 20 and wrongly rejected 5 of 10 (needs at least 12 and at most 2) M2: privacy fails the disagreement limit with both reason-first checklists

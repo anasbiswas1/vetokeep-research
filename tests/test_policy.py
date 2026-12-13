@@ -26,3 +26,14 @@ def test_messages_for_every_role():
         assert m[0]["role"] == "system" and "DOC" in m[1]["content"]
     assert "unsure" in policy.messages("privacy_backup", "x", "strict")[0]["content"]
     assert policy.prompt_words("privacy") > 2 * policy.prompt_words("privacy_backup")
+
+
+def test_variants_and_scopes():
+    for role in config.BACKUP_ROLES:
+        for v in policy.VARIANTS:
+            text = policy.messages(role, "x", v)[0]["content"]
+            assert ("unsure" in text) == ("strict" in v)
+            assert (text.find('"reason"') < text.find('"verdict"')) == ("rationale_first" in v)
+    comp = policy.messages("compliance", "x", "rationale_first")[0]["content"]
+    assert "never reject a document for them" in comp and comp.find('"reason"') < comp.find('"verdict"')
+    assert "corrections address" in policy.messages("privacy", "x")[0]["content"]

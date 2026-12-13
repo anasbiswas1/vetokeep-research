@@ -1,0 +1,15 @@
+pass,role,variant,calls,malformed,errors
+backup_v2,compliance_backup,standard,50,0,0
+backup_v2,compliance_backup,strict,50,0,0
+backup_v2,privacy_backup,standard,50,0,0
+backup_v2,privacy_backup,strict,50,0,0
+initial_high_v2,compliance,rationale_first,25,0,0
+initial_high_v2,content,standard,25,0,0
+initial_high_v2,formatting,standard,25,0,0
+initial_high_v2,general,standard,25,0,0
+initial_high_v2,privacy,rationale_first,25,0,0
+initial_low_v2,compliance,rationale_first,25,0,0
+initial_low_v2,content,standard,25,0,0
+initial_low_v2,formatting,standard,25,0,0
+initial_low_v2,general,standard,25,0,0
+initial_low_v2,privacy,rationale_first,25,0,0

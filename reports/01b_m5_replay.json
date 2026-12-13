@@ -1,0 +1,110 @@
+{
+  "deadlines": {
+    "privacy|S": 10.989104535000024,
+    "privacy|M": 24.75477097999999,
+    "privacy|L": 11.15715929800001,
+    "compliance|S": 11.03300745499996,
+    "compliance|M": 19.19831542099996,
+    "compliance|L": 11.281467710000015
+  },
+  "backup_window": 4.298046942999917,
+  "runs": [
+    {
+      "eligibility": "all_eligible",
+      "target": "none",
+      "delta": 0,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 4,
+        "B7": 3,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "all_eligible",
+      "target": "violated",
+      "delta": 5,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 4,
+        "B7": 3,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "all_eligible",
+      "target": "violated",
+      "delta": 30,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 9,
+        "B7": 4,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "all_eligible",
+      "target": "all_primaries",
+      "delta": 30,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 10,
+        "B7": 4,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "none_eligible",
+      "target": "none",
+      "delta": 0,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 0,
+        "B7": 3,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "none_eligible",
+      "target": "violated",
+      "delta": 5,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 0,
+        "B7": 3,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "none_eligible",
+      "target": "violated",
+      "delta": 30,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 0,
+        "B7": 4,
+        "B1": 11
+      },
+      "unexplained": 0
+    },
+    {
+      "eligibility": "none_eligible",
+      "target": "all_primaries",
+      "delta": 30,
+      "documents": 50,
+      "TIR": {
+        "VetoKeep": 0,
+        "B7": 4,
+        "B1": 11
+      },
+      "unexplained": 0
+    }
+  ],
+  "theorem1_holds": true
+}
