@@ -1,0 +1,5 @@
+model,condition,caught_of_20,wrongly_rejected_of_10,other_rule_rejected_of_20,disagree_standard,disagree_strict,disagree_from_primary_false_rejects
+7B (01b),privacy,16,2,2,7,6,4
+7B (01b),compliance,16,5,12,12,9,7
+14B (01c),privacy,20,7,14,5,9,5
+14B (01c),compliance,20,10,20,0,0,0

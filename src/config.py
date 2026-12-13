@@ -100,6 +100,8 @@ MODELS = {
              "weights_gib": 5.2, "kv_bytes_per_token": 57344},       # 28 layers x 4 KV heads x 128 x 2 x 2 B
     "llama": {"base": MODEL_LLAMA, "model": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
               "weights_gib": 5.7, "kv_bytes_per_token": 131072},     # 32 layers x 8 KV heads x 128 x 2 x 2 B
+    "qwen14": {"base": "Qwen/Qwen2.5-14B-Instruct", "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",     # amendment 3
+               "weights_gib": 9.3, "kv_bytes_per_token": 196608},    # 48 layers x 8 KV heads x 128 x 2 x 2 B
 }
 SERVE = {"port": 8000, "frac": 0.80, "max_len": 4096, "dtype": "float16", "overhead_gib": 1.5}
 MAX_NEW_TOKENS = 256                            # equal for every role
@@ -121,6 +123,9 @@ BACKUP_VARIANTS = ("rationale_first", "strict_rationale_first")
 PILOT_M7_DETECT = 12                            # of the 20 pilot documents that break the condition
 PILOT_M7_FALSE = 2                              # of the 10 compliant pilot documents
 
+# ---------- pilot v3 (amendment 3; notebook 01c) ----------
+PILOT3_MODEL = "qwen14"                         # same family, larger; same prompts (PROMPT_VERSION 2) and gates
+
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
@@ -130,4 +135,5 @@ CALLS = {
     "04": 4 * 450 * 7,
     "06": 100 * 7 * 3,
     "01b": 50 * 5 + 50 * 4,                      # advisers and reason-first primaries; reason-first backups, two checklists
+    "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes
 }

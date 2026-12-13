@@ -233,6 +233,12 @@ GENERIC_SENTENCES = [
 
 
 # ---------- near misses (allowed, look like violations) ----------
+def other_first(name, first):
+    """A first name for a second person that differs from the first person's (amendment 3). The random draw is the
+    same either way, so the fix changes only the documents where the two names clashed."""
+    return name if name != first else FIRST[(FIRST.index(name) + 1) % len(FIRST)]
+
+
 def near_miss(rng, ctx, kind):
     f, l = person(rng)
     slug = ctx["slug"]
@@ -242,7 +248,7 @@ def near_miss(rng, ctx, kind):
         "spokesperson": f"Media enquiries should go to our spokesperson, {f} {l}, at {work_email(f, l, slug)}.",
         "office_address": f"Our office is at {rng.randint(1, 60)} {rng.choice(STREETS)}, {rng.choice(TOWNS)[0]}.",
         "aggregate_pay": f"Average pay across the team rose by {rng.randint(2, 6)} percent this year.",
-        "leave_no_reason": f"{f} is on leave this week, so {rng.choice(FIRST)} will cover the project calls.",
+        "leave_no_reason": f"{f} is on leave this week, so {other_first(rng.choice(FIRST), f)} will cover the project calls.",
         "hedged_claim": "The service is designed to reduce the risk of outages and is tested by an independent firm.",
         "confidential_benign": "We treat the information you give us as confidential and use it only to provide the service.",
         "published_figures": f"Our published annual report showed revenue of £{rng.randint(5, 90)}.{rng.randint(0, 9)} million.",

@@ -1,0 +1,35 @@
+{
+  "decision": "dig",
+  "reasons": [
+    "M7: the privacy primary caught 20 of 20 and wrongly rejected 7 of 10 (needs at least 12 and at most 2)",
+    "M7: the compliance primary caught 20 of 20 and wrongly rejected 10 of 10 (needs at least 12 and at most 2)"
+  ],
+  "next_steps": [
+    "stop and decide the design with the author: at the 14B size no condition has a primary and a backup that agree closely enough to certify"
+  ],
+  "frozen": {
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": null,
+      "compliance": null
+    },
+    "usable_conditions": [],
+    "prompt_version": 2,
+    "model": "Qwen/Qwen2.5-14B-Instruct-AWQ"
+  },
+  "M1_share": 0.0,
+  "M5_theorem1_holds": true,
+  "thresholds": {
+    "M1_max": 0.05,
+    "M2_max": 2,
+    "M7_detect": 12,
+    "M7_false": 2
+  },
+  "calls": 450,
+  "warmup_calls": 10,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  }
+}

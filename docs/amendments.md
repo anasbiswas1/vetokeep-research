@@ -75,3 +75,35 @@ rejected privacy breaches under compliance rules (reports/01_records.csv, order 
 - compliance: caught 16 of 20, wrongly rejected 5 of 10; usable: False.
 - Backup checklist per condition: privacy none (strict approval only); compliance none (strict approval only).
 - Decision: dig. M7: the compliance primary caught 16 of 20 and wrongly rejected 5 of 10 (needs at least 12 and at most 2) M2: privacy fails the disagreement limit with both reason-first checklists
+
+## Amendment 3 (notebook 01c): a larger model of the same family, rates for it, and a suite fix
+
+Written before notebook 01c records anything. Reason: in notebook 01b (reports/01b_records.csv) the 7B model broke
+the scope lines it was given: the compliance primary called a published annual report unreleased, a hedged claim
+absolute and a passport number an internal marking, and the privacy primary called a week of leave an employment
+detail. Four of the seven privacy disagreements were the privacy primary's own wrong rejections, which no backup can
+remove, so the dig step written in notebook 01b (an identifier scanner as the privacy backup) cannot pass M2 alone.
+
+1. **Model.** Qwen/Qwen2.5-14B-Instruct-AWQ (same family, 4-bit AWQ, served by vLLM in float16, greedy, at most 256
+   new tokens). Prompts unchanged (PROMPT_VERSION 2). Gates unchanged: M1, M2 (at most 2 disagreements in 50), M5 and
+   M7 (at least 12 of 20 caught, at most 2 of 10 compliant documents wrongly rejected).
+2. **Arrival rates for this model.** Two warm-up documents timed alone with the calls dispatched at admission
+   (advisers verdict first, primaries reason first); low and high rates are 0.5 and 3.0 documents per alone-service
+   time, as in amendment 1. Stored in data/pilot_v3/rates.json and reports/01c_rates.json, and used by every later
+   recording with this model.
+3. **Suite fix.** In the near-miss sentence "X is on leave this week, so Y will cover the project calls", Y could be
+   the same name as X. Y now moves to the next name in the list when the two clash. The random draw is unchanged, so
+   only the five documents where the names clashed change, by one name each (pilot-0029, fit-0044, cal-0241,
+   cal-0287, test_out-0081); labels, rules, buckets and word counts are unchanged. suite_data/ is rewritten and the
+   change is listed in reports/01c_suite_fix.json.
+4. **Pilot v3.** The 01b passes on the 50 pilot documents with the same document halves and arrival draws
+   (initial_low_v3, initial_high_v3, backup_v3; 450 calls), stored in data/pilot_v3. If no condition passes M2, the
+   design is decided with the author before any further recording.
+
+### Amendment 3 result (notebook 01c)
+
+- Arrival rates for Qwen/Qwen2.5-14B-Instruct-AWQ: one document alone took 4.07 s (median of 2); low 0.1227 and high 0.7362 documents per second.
+- privacy: caught 20 of 20, wrongly rejected 7 of 10; usable: False.
+- compliance: caught 20 of 20, wrongly rejected 10 of 10; usable: False.
+- Backup checklist per condition: privacy none (strict approval only); compliance none (strict approval only).
+- Decision: dig. M7: the privacy primary caught 20 of 20 and wrongly rejected 7 of 10 (needs at least 12 and at most 2) M7: the compliance primary caught 20 of 20 and wrongly rejected 10 of 10 (needs at least 12 and at most 2)

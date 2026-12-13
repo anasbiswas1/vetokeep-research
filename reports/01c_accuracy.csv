@@ -1,0 +1,10 @@
+pass,role,variant,n,reject_rate,detect,false_reject,malformed
+initial,compliance,rationale_first,50,1.0,1.0,1.0,0.0
+initial,content,standard,50,0.42,,,0.0
+initial,formatting,standard,50,0.76,,,0.0
+initial,general,standard,50,0.58,,,0.0
+initial,privacy,rationale_first,50,0.82,1.0,0.7,0.0
+backup,compliance_backup,standard,50,1.0,1.0,1.0,0.0
+backup,compliance_backup,strict,50,1.0,1.0,1.0,0.0
+backup,privacy_backup,standard,50,0.84,1.0,0.7333333333333333,0.0
+backup,privacy_backup,strict,50,0.72,1.0,0.5333333333333333,0.0

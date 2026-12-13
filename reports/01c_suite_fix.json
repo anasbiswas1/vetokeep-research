@@ -1,0 +1,27 @@
+{
+  "changed": {
+    "pilot": [
+      "pilot-0029"
+    ],
+    "fit": [
+      "fit-0044"
+    ],
+    "cal": [
+      "cal-0241",
+      "cal-0287"
+    ],
+    "test_in": [],
+    "test_out": [
+      "test_out-0081"
+    ]
+  },
+  "metadata_unchanged": true,
+  "manifest_sha256_16": {
+    "pilot": "25771bb85a716cb4",
+    "fit": "5032b5d2b8998694",
+    "cal": "08554e63c38da88f",
+    "test_in": "b5709780a77f2d11",
+    "test_out": "004efdb1691f56d4"
+  },
+  "changed_total": 5
+}

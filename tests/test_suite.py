@@ -72,3 +72,16 @@ def test_keyword_rule_cannot_pass_the_suite():
 def test_deterministic():
     a = suite.build_split("fit")
     assert [d.sha for d in a] == [d.sha for d in BUILT["fit"]]
+
+
+def test_leave_sentence_names_differ():
+    pat = re.compile(r"(\w+) is on leave this week, so (\w+) will cover")
+    seen = 0
+    for s in SPLITS:
+        for d in BUILT[s]:
+            for m in pat.finditer(d.text):
+                seen += 1
+                assert m.group(1) != m.group(2), d.doc_id
+    assert seen > 0
+    assert suite.other_first("Ben", "Amira") == "Ben"
+    assert suite.other_first("Amira", "Amira") != "Amira"

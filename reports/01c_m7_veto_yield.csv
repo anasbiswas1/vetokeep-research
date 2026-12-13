@@ -1,0 +1,3 @@
+condition,own_violations,caught,compliant,wrongly_rejected,other_rule_docs,other_rule_rejected,median_t_reject,median_t_approve,usable
+privacy,20,20,10,7,20,14,11.799873404999971,41.72670386699997,False
+compliance,20,20,10,10,20,20,19.010392742000022,,False
