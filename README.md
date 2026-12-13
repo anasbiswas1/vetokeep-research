@@ -36,6 +36,7 @@ the specialist rejects.
 | 07 | Claims and ablations (amendment 11): C1 to C5 with Holm, the separate tests (held-out families, backup evasion, live against record-once), exclusion bias and the ablations | CPU, no model calls |
 | 08 | Second model (amendment 10): Llama 3.1 8B Instruct (4-bit AWQ) with its own rates and card lock; the clean recording and backup evasion, its own calibration and freeze, and the replay of every policy under every schedule; a separate test | GPU, resumable, 9,450 calls |
 | 09 | Figures at 600 dpi (PNG and PDF) with the paper's names: mechanism, framework, authority map, latency, attack strength, coverage; LaTeX tables of the main outcomes and the claims | CPU, no model calls |
+| 09b | Figures v2: Fig. 1 shows B4 (fail-open timeout) releasing a privacy violation before its late reject while VetoKeep defers; layout fixes to Figs. 3, 4 and 6 | CPU, no model calls |
 
 ## Licence
 

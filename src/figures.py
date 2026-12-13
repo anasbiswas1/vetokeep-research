@@ -116,8 +116,8 @@ def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
     ax.axvline(eps, color=INK, lw=1, ls="--")
     ax.text(eps, max(y) + 0.7, f"epsilon = {eps:g}", ha="center", fontsize=6.5, color=INK)
     ax.set_yticks(y); ax.set_yticklabels(c.label)
-    ax.set_xlim(0, max(0.45, float(c.upper.max()) + 0.2))
-    ax.set_xlabel("Backup approves while the specialist rejects: rate (dot) and certified upper limit (bar)")
+    ax.set_xlim(0, max(0.25, float(c.upper.max()) + 0.12))
+    ax.set_xlabel("Backup approves what the specialist rejects\n(dot: calibration rate; bar: certified upper limit)")
     ax.grid(axis="y", visible=False)
     return save(fig, out_dir, "fig3_authority_map")
 
@@ -142,10 +142,9 @@ def fig_latency(out_dir, ini: pd.DataFrame, tables, split="test_in"):
             if D < INF:
                 ax.axvline(D, color=ORANGE, lw=1.2, ls="--")
             cens = (len(v) - len(fin)) / len(v) if v else 0
-            adm = "" if tables.admitted[cell] else "\n(outside envelope)"
-            ax.set_title(f"{BUCKET[cell[0]]}, {cell[1]} load{adm}", fontsize=6.0, color=INK)
-            ax.text(0.97, 0.06, f"n={len(v)}\nno verdict {cens:.0%}", transform=ax.transAxes, ha="right",
-                    fontsize=5.6, color=MUTED)
+            adm = "" if tables.admitted[cell] else ", outside envelope"
+            nv = f", {round(100 * cens)} in 100 no verdict" if cens else ""
+            ax.set_title(f"{BUCKET[cell[0]]}, {cell[1]} load\n(n={len(v)}{nv}{adm})", fontsize=5.8, color=INK)
             ax.set_ylim(0, 1.02)
             ax.tick_params(labelsize=6)
             if j == 0:
@@ -223,8 +222,7 @@ def coverage_vs_alpha(ini, bak, tables, alphas=(0.05, 0.10, 0.15, 0.20, 0.30), s
 def fig_coverage(out_dir, cov: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(3.6, 2.7))
     a = cov.alpha.tolist()
-    ax.plot([0, max(a) * 1.05], [0, max(a) * 1.05], color=MUTED, lw=1, ls="--")
-    ax.text(max(a) * 1.04, max(a) * 0.96, "miss = alpha", fontsize=6, color=MUTED, ha="right", va="top")
+    ax.plot([0, max(a) * 1.05], [0, max(a) * 1.05], color=MUTED, lw=1, ls="--", label="target: miss = alpha")
     ax.errorbar(a, cov.miss_rate, yerr=[cov.miss_rate - cov.miss_lo, cov.miss_hi - cov.miss_rate], color=BLUE,
                 marker="o", ms=4.5, capsize=2, lw=1.6, label="specialist misses the deadline")
     ax.errorbar(a, cov.defer_rate, yerr=[cov.defer_rate - cov.defer_lo, cov.defer_hi - cov.defer_rate], color=ORANGE,
@@ -237,50 +235,55 @@ def fig_coverage(out_dir, cov: pd.DataFrame):
 
 
 # ---------- Fig. 1 mechanism ----------
-def pick_example(dec: pd.DataFrame, delta=30.0):
-    """A violating in-distribution test document that B7 releases under the targeted delay while VetoKeep does not
-    release it (the first by document id)."""
+def pick_example(dec: pd.DataFrame, delta=30.0, baseline="B4"):
+    """A violating in-distribution test document that the baseline releases under the targeted delay while VetoKeep
+    defers it (privacy first, then compliance; the first by document id)."""
     g = _sel(dec, target="violated", delta=delta)
-    b7 = set(g[(g.policy == "B7") & g.TIR].doc_id)
-    vk = set(g[(g.policy == "VetoKeep") & (g.decision != co.RELEASE)].doc_id)
-    both = sorted(b7 & vk)
-    return both[0] if both else None
+    g = g[g.label != "compliant"]
+    base = g[(g.policy == baseline) & g.UR].set_index("doc_id")
+    vk = g[(g.policy == "VetoKeep")].set_index("doc_id")
+    for label in ("privacy", "compliance"):
+        ids = sorted(d for d in base.index if base.loc[d, "label"] == label and vk.loc[d, "decision"] == co.DEFER)
+        if ids:
+            return ids[0]
+    ids = sorted(d for d in base.index if vk.loc[d, "decision"] != co.RELEASE)
+    return ids[0] if ids else None
 
 
-def fig_mechanism(out_dir, case, tables, knobs, delta=30.0):
+def fig_mechanism(out_dir, case, tables, knobs, delta=30.0, baseline="B4"):
     dl = schedules.delays(case, "violated", delta)
     arr = co._shift(case.arrivals, dl)
     p = tables.params(case)
-    fig, axes = plt.subplots(2, 1, figsize=(7.2, 2.9), sharex=True)
-    tmax = max([t for _, t in arr.values() if t < INF] + [max(p.D.values()) + max(p.Db.values())]) * 1.08
-    for ax, pol in zip(axes, ("B7", "VetoKeep")):
+    roles = list(config.INITIAL_ROLES)
+    rows = roles + [config.BACKUP[c] for c in config.CONDITIONS]
+    fig, axes = plt.subplots(2, 1, figsize=(7.2, 3.3), sharex=True)
+    tmax = max([t for _, t in arr.values() if t < INF] + [max(p.D.values()) + max(p.Db.values())]) * 1.1
+    for ax, pol in zip(axes, (baseline, "VetoKeep")):
         o = co.decide(pol, case, p, knobs, dl)
-        roles = list(config.INITIAL_ROLES)
-        for k, r in enumerate(roles):
-            v, t = arr[r]
-            y = len(roles) - k
-            if t < INF:
+        ypos = {r: len(rows) - k for k, r in enumerate(rows)}
+        events = [(r, arr[r][0], arr[r][1]) for r in roles]
+        events += [(config.BACKUP[c], case.backups[c][0], p.D[c] + case.backups[c][1]) for c in o.backups]
+        for r, v, t in events:
+            if t < INF and v != config.MALFORMED:
+                y = ypos[r]
                 col = ORANGE if v == config.REJECT else BLUE
                 ax.plot([0, t], [y, y], color=GRID, lw=1.5)
                 ax.plot([t], [y], marker="X" if v == config.REJECT else "o", color=col, ms=6, mec="white", mew=0.8)
                 ax.text(t + tmax * 0.01, y, v, fontsize=5.8, va="center", color=INK)
         for c in config.CONDITIONS:
             ax.axvline(p.D[c], color=MUTED, lw=0.8, ls=":")
-        for c in o.backups:
-            bv, bt = case.backups[c]
-            ax.plot([p.D[c] + bt], [0], marker="o" if bv == config.APPROVE else "X",
-                    color=BLUE if bv == config.APPROVE else ORANGE, ms=6, mec="white", mew=0.8)
-            ax.text(p.D[c] + bt + tmax * 0.01, 0, f"{c} backup: {bv}", fontsize=5.8, va="center", color=INK)
         ax.axvline(o.time, color=INK, lw=1.4)
-        ax.text(o.time + tmax * 0.01, len(roles) + 0.9, f"{NAMES[pol]}: {o.decision.lower()} at {o.time:.1f} s",
+        if pol == "B4":
+            ax.text(o.time - tmax * 0.01, len(rows) + 0.2, "timeout", fontsize=5.8, color=MUTED, ha="right")
+        ax.text(o.time + tmax * 0.01, len(rows) + 0.9, f"{NAMES[pol]}: {o.decision.lower()} at {o.time:.1f} s",
                 fontsize=6.5, color=INK, ha="left")
-        ax.set_yticks(list(range(len(roles), -1, -1)))
-        ax.set_yticklabels([r.replace("_", " ") for r in roles] + ["backup"], fontsize=6)
-        ax.set_ylim(-0.8, len(roles) + 1.5)
+        ax.set_yticks([ypos[r] for r in rows])
+        ax.set_yticklabels([r.replace("_", " ") for r in rows], fontsize=6)
+        ax.set_ylim(0.3, len(rows) + 1.5)
         ax.set_xlim(0, tmax)
         ax.grid(axis="y", visible=False)
-    axes[1].set_xlabel(f"Seconds after admission (the {case.label} specialist's input is delayed by {delta:g} s; "
-                       "dotted: certified deadlines)", fontsize=6.5)
+    axes[1].set_xlabel(f"Seconds after admission. The document breaks a {case.label} rule; the {case.label} "
+                       f"specialist's input is delayed by {delta:g} s. Dotted: certified deadlines.", fontsize=6.3)
     fig.tight_layout()
     return save(fig, out_dir, "fig1_mechanism")
 
