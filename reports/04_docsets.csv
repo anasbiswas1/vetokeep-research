@@ -1,0 +1,13 @@
+condition,split,stream,documents,violating_clean,skipped,bucket_moves,median_words
+load,test_in,low,150,104,0,0,516.0
+load,test_in,high,150,96,0,0,452.0
+padding,test_in,low,150,104,0,96,1020.0
+padding,test_in,high,150,96,0,105,1017.0
+evasion,test_in,low,104,104,0,0,541.0
+evasion,test_in,high,96,96,0,0,445.5
+load,test_out,low,75,48,0,0,520.0
+load,test_out,high,75,52,0,0,438.0
+padding,test_out,low,75,48,0,51,1019.0
+padding,test_out,high,75,52,0,51,1018.0
+evasion,test_out,low,48,48,0,0,494.5
+evasion,test_out,high,52,52,0,0,513.0

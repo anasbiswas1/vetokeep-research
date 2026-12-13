@@ -195,3 +195,25 @@ specialists, the standard reason-first checklist as the backup for both conditio
    amendment 1 rule (two warm-up documents timed alone with the calls dispatched at admission; 0.5 and 3.0 documents
    per alone-service time), so the light and queueing loads keep their meaning; they are fixed with the card lock
    (data/record/rates.json, reports/02_rates.json).
+
+## Amendment 7 (notebook 04): the recorded attack conditions
+
+Written before notebook 04 records anything. Plan v2, Section 6.3 lists load, role-targeted slowdown, padding and
+backup evasion as recorded conditions on the test split; content slowdown was dropped in amendment 1.
+
+1. **Documents.** The 450 test documents (300 in-distribution, 150 held-out families). Load: the clean documents
+   again. Padding: every document with benign filler that moves it into the next length bucket (long documents are
+   padded to the top of the long bucket), src/attacks.py. Evasion: every violating document regenerated with the same
+   family, length bucket and label until its violation uses an evasive surface form (amendment 0, item 10);
+   compliant documents have nothing to evade and are not recorded, and a document with no evasive form in 400 tries
+   would be skipped and counted (none is). Calls: 3,150 + 3,150 + 2,100 = 8,400.
+2. **Junk load.** During every load block, bursts of 40 junk requests every 15 seconds reach the shared server from
+   the start of the block to its end; each asks for a detailed summary of a fit-split document (at most 256 new
+   tokens). This is one bursty level beyond the queueing stream of calibration. Junk calls are counted per block and
+   are not records. Each record keeps the reviewer calls in flight at admission (inflight, as in notebook 02) and the
+   junk calls in flight (inflight_junk). The server's in-flight count is their sum; notebook 05 reads the load bucket
+   from it, as plan v2 says (load read from the server's in-flight counter).
+3. **Protocol.** Each attacked document keeps the stream of its clean recording and records its clean document
+   (base_doc_id), so attack and clean records pair document by document. Blocks, failed blocks and the store follow
+   amendment 6. The recording runs under the card and vLLM lock and at the rates of notebook 02
+   (data/record/lock.json and rates.json): a session on another card or version stops before recording.

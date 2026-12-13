@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "blocks_done": 100,
+  "blocks": 100,
+  "calls": 8400,
+  "written_count": 8400,
+  "documents": {
+    "load": 450,
+    "padding": 450,
+    "evasion": 300
+  },
+  "malformed": 1,
+  "ceiling": 0,
+  "server_errors": 0,
+  "junk_calls": 5400,
+  "lock": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "vllm": "0.35.0"
+  },
+  "frozen": {
+    "model_tag": "qwen14",
+    "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": "rationale_first",
+      "compliance": "rationale_first"
+    },
+    "usable_conditions": [
+      "privacy",
+      "compliance"
+    ],
+    "prompt_version": 4
+  },
+  "rates": {
+    "low": 0.29161187450866877,
+    "high": 1.7496712470520126
+  },
+  "junk": {
+    "burst": 40,
+    "period_s": 15.0
+  }
+}

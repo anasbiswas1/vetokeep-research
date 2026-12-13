@@ -108,6 +108,8 @@ MAX_NEW_TOKENS = 256                            # equal for every role
 TEMPERATURE = 0.0
 STANDIN_RATES = (0.5, 2.0)                      # documents per second, notebook 00 dry run only
 RECORD_BLOCK = 25                               # documents per block in the main recording (amendment 6)
+JUNK_BURST = 40                                 # load attack (amendment 7): junk requests per burst
+JUNK_PERIOD = 15.0                              # seconds between bursts
 
 # ---------- pilot (plan v2, Section 5; notebook 01) ----------
 PILOT_MODEL = "qwen"
@@ -138,7 +140,8 @@ CALLS = {
     "01": 50 * 5 + 50 * 4 + 50 * 4 + 50 * 3,      # initial roles; both primaries in both output orders;
                                                   # both backups, standard and strict; compliance clean and 2 payloads
     "02": (150 + 450 + 450) * 5 + (150 + 450 + 450) * 2,
-    "04": 4 * 450 * 7,
+    "04": 2 * 450 * 7 + 300 * 7,                  # load and padding on the 450 test documents; evasion on the 300 that
+                                                  # break a rule (amendment 7; content slowdown dropped in amendment 1)
     "06": 100 * 7 * 3,
     "01b": 50 * 5 + 50 * 4,                      # advisers and reason-first primaries; reason-first backups, two checklists
     "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes

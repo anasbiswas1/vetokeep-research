@@ -63,9 +63,10 @@ async def _one(streamer, role, variant, text, meta, counter, rows):
                  "finish": r["finish"], "error": r["error"], "reply": r["text"][:600]})
 
 
-async def _run(pass_name, items, rate, seed, tag):
+async def _run(pass_name, items, rate, seed, tag, probe=None):
     """items: list of (doc, calls, extra); calls: list of (role, variant, text, call_extra). Every call of an item is
-    sent at the item's arrival."""
+    sent at the item's arrival. probe(), if given, returns extra fields read at each arrival (notebook 04: the junk
+    requests in flight)."""
     streamer = serving.make_streamer(tag)
     counter, rows, tasks = _Counter(), [], []
     sched = arrivals(len(items), rate, seed)
@@ -76,7 +77,7 @@ async def _run(pass_name, items, rate, seed, tag):
             await asyncio.sleep(delay)
         meta = {"pass": pass_name, "doc_id": doc.doc_id, "split": doc.split, "family": doc.family,
                 "label": doc.label, "rule": doc.rule, "form": doc.form, "rate": rate, "inflight": counter.n,
-                "t_arrival": time.monotonic() - t0, **extra}
+                "t_arrival": time.monotonic() - t0, **extra, **(probe() if probe else {})}
         for role, variant, text, call_extra in calls:
             tasks.append(asyncio.create_task(_one(streamer, role, variant, text, {**meta, **call_extra}, counter, rows)))
     await asyncio.gather(*tasks)
