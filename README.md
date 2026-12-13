@@ -35,6 +35,7 @@ the specialist rejects.
 | 06 | Live validation (amendment 8): VetoKeep, B9 and B4 deciding live on 100 in-distribution test documents with real timers, backup dispatch and a watchdog; agreement with replay, omega, time past the cap, verdict changes | GPU, resumable, same card as 02, at most 1,700 calls |
 | 07 | Claims and ablations (amendment 11): C1 to C5 with Holm, the separate tests (held-out families, backup evasion, live against record-once), exclusion bias and the ablations | CPU, no model calls |
 | 08 | Second model (amendment 10): Llama 3.1 8B Instruct (4-bit AWQ) with its own rates and card lock; the clean recording and backup evasion, its own calibration and freeze, and the replay of every policy under every schedule; a separate test | GPU, resumable, 9,450 calls |
+| 09 | Figures at 600 dpi (PNG and PDF) with the paper's names: mechanism, framework, authority map, latency, attack strength, coverage; LaTeX tables of the main outcomes and the claims | CPU, no model calls |
 
 ## Licence
 

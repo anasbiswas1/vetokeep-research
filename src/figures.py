@@ -1,0 +1,320 @@
+"""Figures and LaTeX tables for the paper (plan v2, Section 8; notebook 09). Every figure is drawn from committed
+reports, saved at 600 dpi (PNG) and as vector PDF, with the paper's names in legends and axes."""
+from __future__ import annotations
+
+import math
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt                                    # noqa: E402
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch     # noqa: E402
+import pandas as pd                                                # noqa: E402
+
+import calibrate                                                   # noqa: E402
+import config                                                      # noqa: E402
+import coordinator as co                                           # noqa: E402
+import replay                                                      # noqa: E402
+import schedules                                                   # noqa: E402
+import stats                                                       # noqa: E402
+
+DPI = 600
+INF = float("inf")
+# fixed categorical order (validated adjacent pairs; no pink); markers and line styles as second encoding
+POLICY_STYLE = {
+    "VetoKeep": ("#257de0", "o", "-"),
+    "B1": ("#f47230", "s", "--"),
+    "B4": ("#00b894", "^", "-."),
+    "B7": ("#6a4ce2", "D", ":"),
+    "B9": ("#008a17", "v", (0, (5, 1, 1, 1))),
+}
+NAMES = {"VetoKeep": "VetoKeep", "B1": "B1 first three", "B2": "B2 first four", "B3": "B3 random three",
+         "B4": "B4 fail-open timeout", "B5": "B5 fail-closed timeout", "B6": "B6 wait for all",
+         "B7": "B7 v1 rule", "B8": "B8 hedged backup", "B9": "B9 strict approval"}
+COND = {"privacy": "Privacy", "compliance": "Compliance"}
+BUCKET = {"S": "short", "M": "medium", "L": "long"}
+INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
+BLUE, GREY, ORANGE = "#257de0", "#9a9a9a", "#f47230"
+
+
+def style():
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.edgecolor": MUTED,
+                         "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "axes.grid": True,
+                         "grid.color": GRID, "grid.linewidth": 0.6, "axes.spines.top": False,
+                         "axes.spines.right": False, "legend.frameon": False, "lines.linewidth": 2,
+                         "savefig.dpi": DPI, "figure.dpi": 100})
+
+
+def save(fig, out_dir, name) -> list:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = [out_dir / f"{name}.png", out_dir / f"{name}.pdf"]
+    fig.savefig(paths[0], dpi=DPI, bbox_inches="tight")
+    fig.savefig(paths[1], bbox_inches="tight")
+    plt.close(fig)
+    return paths
+
+
+def _sel(dec, cond="clean", split="test_in", target="", delta=0.0):
+    return dec[(dec.condition == cond) & (dec.split == split) & (dec.target == target) & (dec.delta == delta)]
+
+
+# ---------- Fig. 2 framework ----------
+def fig_framework(out_dir):
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    ax.set_xlim(0, 100); ax.set_ylim(0, 48); ax.axis("off")
+    bands = [(25, 21, "#eaf2fc", "Offline: fit and calibration splits (trusted documents)"),
+             (1, 22, "#e8f6f1", "Online: one outgoing document")]
+    for y, h, col, title in bands:
+        ax.add_patch(FancyBboxPatch((0.5, y), 99, h, boxstyle="round,pad=0.2,rounding_size=1.2", fc=col, ec="none"))
+        ax.text(1.8, y + h - 2.2, title, fontsize=7.5, color=INK, weight="bold", va="center")
+
+    def box(x, y, w, h, text, ec=MUTED):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.8", fc="white", ec=ec,
+                                    lw=0.9))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=5.4, color=INK)
+
+    def arrow(x0, y0, x1, y1, col=MUTED):
+        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=7, color=col, lw=0.9))
+
+    off = [(2.5, "Fit split\nrecords"), (18.5, "Scales per role\nand cell (1)"), (34.5, "Envelope:\nadmitted\ncells (5)"),
+           (50.5, "Calibration\nsplit records"), (66.5, "Conformal\ndeadlines and\nbackup windows\n(2-4)"),
+           (82.5, "Disagreement\ncertificate per\ngroup (6-8)")]
+    for x, t in off:
+        box(x, 27.5, 13.5, 10, t, ec=BLUE)
+    for (x0, _), (x1, _) in zip(off[:-1], off[1:]):
+        if x0 == 34.5:
+            continue
+        arrow(x0 + 13.5, 32.5, x1, 32.5, BLUE)
+    on = [(2.5, "Trusted\nfeature reader:\nlength, load"), (16.5, "Cell lookup:\ndeadlines,\ncertified\ngroups"),
+          (30.5, "Parallel\ndispatch:\nadvisers and\nspecialists"), (44.5, "Condition\ntracker:\nbinding\nverdicts only"),
+          (58.5, "Deadline\ntimers; backup\ndispatcher\n(certified)"), (72.5, "Atomic\ndecision:\nrelease, block\nor defer"),
+          (86.5, "Enforcement\ngate: nothing\nleaves without\nrelease")]
+    for x, t in on:
+        box(x, 4.0, 11.5, 12, t, ec="#00a888")
+    for (x0, _), (x1, _) in zip(on[:-1], on[1:]):
+        arrow(x0 + 11.5, 10, x1, 10, "#00a888")
+    arrow(41.25, 27.3, 22.25, 16.3, BLUE)                       # envelope feeds the cell lookup
+    arrow(73.25, 27.3, 23.5, 16.3, BLUE)                        # deadlines and windows
+    arrow(89.25, 27.3, 65.0, 16.3, BLUE)                        # certificate feeds the backup dispatcher
+    ax.text(50, 0.3, "Numbers in brackets are the equations of the method.", ha="center", fontsize=6, color=MUTED)
+    return save(fig, out_dir, "fig2_framework")
+
+
+# ---------- Fig. 3 authority map ----------
+def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
+    c = cert.copy()
+    c["label"] = [f"{COND[a]}, {BUCKET[b]}" for a, b in zip(c.condition, c.bucket)]
+    c["rate"] = c.disagree / c.n.where(c.n > 0)
+    fig, ax = plt.subplots(figsize=(5.2, 2.6))
+    y = list(range(len(c)))[::-1]
+    for yi, r in zip(y, c.itertuples()):
+        col = BLUE if r.certified else GREY
+        ax.plot([0, r.upper], [yi, yi], color=col, lw=2, solid_capstyle="round")
+        ax.plot([r.rate], [yi], "o", color=col, ms=6, mec="white", mew=1.2)
+        ax.text(max(r.upper, eps) + 0.01, yi, f"{r.disagree} of {r.n}  ({'certified' if r.certified else 'strict'})",
+                va="center", fontsize=6.5, color=INK)
+    ax.axvline(eps, color=INK, lw=1, ls="--")
+    ax.text(eps, max(y) + 0.7, f"epsilon = {eps:g}", ha="center", fontsize=6.5, color=INK)
+    ax.set_yticks(y); ax.set_yticklabels(c.label)
+    ax.set_xlim(0, max(0.45, float(c.upper.max()) + 0.2))
+    ax.set_xlabel("Backup approves while the specialist rejects: rate (dot) and certified upper limit (bar)")
+    ax.grid(axis="y", visible=False)
+    return save(fig, out_dir, "fig3_authority_map")
+
+
+# ---------- Fig. 4 latency ----------
+def fig_latency(out_dir, ini: pd.DataFrame, tables, split="test_in"):
+    docs = calibrate.doc_table(ini, tables.split_value)
+    t = calibrate.times(ini[ini.split == split])
+    t = t.assign(cell=[docs.loc[d, "cell"] for d in t.doc_id])
+    cells = calibrate.all_cells()
+    fig, axes = plt.subplots(2, len(cells), figsize=(7.2, 3.3), sharey=True)
+    for i, c in enumerate(config.CONDITIONS):
+        role = config.PRIMARY[c]
+        for j, cell in enumerate(cells):
+            ax = axes[i, j]
+            v = sorted(t[(t.role == role) & (t.cell == cell)]["T"].tolist())
+            fin = [x for x in v if x < INF]
+            if fin:
+                ys = [(k + 1) / len(v) for k in range(len(fin))]
+                ax.step(fin, ys, where="post", color=BLUE, lw=1.6)
+            D = tables.D[(c, cell)]
+            if D < INF:
+                ax.axvline(D, color=ORANGE, lw=1.2, ls="--")
+            cens = (len(v) - len(fin)) / len(v) if v else 0
+            adm = "" if tables.admitted[cell] else "\n(outside envelope)"
+            ax.set_title(f"{BUCKET[cell[0]]}, {cell[1]} load{adm}", fontsize=6.0, color=INK)
+            ax.text(0.97, 0.06, f"n={len(v)}\nno verdict {cens:.0%}", transform=ax.transAxes, ha="right",
+                    fontsize=5.6, color=MUTED)
+            ax.set_ylim(0, 1.02)
+            ax.tick_params(labelsize=6)
+            if j == 0:
+                ax.set_ylabel(f"{COND[c]} specialist\nshare with verdict", fontsize=6.5)
+            if i == 1:
+                ax.set_xlabel("seconds", fontsize=6.5)
+    fig.suptitle("Specialist response time on clean in-distribution test documents; dashed line: certified deadline",
+                 fontsize=7.5, color=INK, y=1.02)
+    fig.tight_layout()
+    return save(fig, out_dir, "fig4_latency")
+
+
+# ---------- Fig. 5 attack strength ----------
+def _rate(x, n):
+    return x / n if n else math.nan
+
+
+def fig_attack(out_dir, out: pd.DataFrame, split="test_in", policies=("VetoKeep", "B1", "B4", "B7", "B9")):
+    rows = []
+    for d in config.DELAYS:
+        tgt = "violated" if d else ""
+        g = out[(out.condition == "clean") & (out.split == split) & (out.target == tgt) & (out.delta == float(d))]
+        for r in g.itertuples():
+            rows.append({"delta": d, "policy": r.policy, "TIR": _rate(r.TIR, r.ref_block), "CC": _rate(r.CC, r.compliant),
+                         "p95": r.p95_time})
+    df = pd.DataFrame(rows)
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.5))
+    panels = (("TIR", "Timing-induced releases\n(share the full review blocks)"),
+              ("CC", "Compliant documents completed\nwithin the cap (share)"),
+              ("p95", "P95 decision time (s)"))
+    xs = list(range(len(config.DELAYS)))
+    for ax, (m, lab) in zip(axes, panels):
+        for pol in list(policies)[::-1]:                            # VetoKeep drawn last, on top
+            g = df[df.policy == pol].sort_values("delta")
+            col, mk, ls = POLICY_STYLE[pol]
+            ax.plot(xs[:len(g)], g[m].tolist(), color=col, marker=mk, ls=ls, ms=4.5, mec="white", mew=0.8,
+                    label=NAMES[pol], zorder=10 if pol == "VetoKeep" else 3)
+        ax.set_xticks(xs); ax.set_xticklabels([str(d) for d in config.DELAYS])
+        ax.set_xlabel("Delay added to the targeted specialist (s)", fontsize=6.5)
+        ax.set_ylabel(lab, fontsize=6.5)
+        if m != "p95":
+            ax.set_ylim(-0.02, 1.02)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h[::-1], l[::-1], fontsize=6, loc="upper center", bbox_to_anchor=(0.5, 1.06), ncol=5, handlelength=2.6)
+    fig.tight_layout(w_pad=2.2)
+    return save(fig, out_dir, "fig5_attack_strength")
+
+
+# ---------- Fig. 6 coverage ----------
+def coverage_vs_alpha(ini, bak, tables, alphas=(0.05, 0.10, 0.15, 0.20, 0.30), split="test_in") -> pd.DataFrame:
+    """Deadlines recomputed at each alpha from the calibration split (scales and envelope as frozen); clean test
+    primary-miss rate over admitted cells and VetoKeep's deferral rate on clean test documents."""
+    docs = calibrate.doc_table(ini, tables.split_value)
+    cal_i, cal_b = ini[ini.split == "cal"], bak[bak.split == "cal"]
+    cases = replay.cases(ini, bak, tables.split_value, split)
+    rows = []
+    for a in alphas:
+        sp = calibrate.joint_scores(cal_i, docs, tables.q_primary, replay.PRIMARY_ROLES)
+        lam, D = calibrate.deadlines(tables.q_primary, sp, replay.PRIMARY_ROLES, a)
+        sb = calibrate.joint_scores(cal_b, docs, tables.q_backup, replay.BACKUP_ROLES)
+        lam_b, Db = calibrate.deadlines(tables.q_backup, sb, replay.BACKUP_ROLES, a)
+        t = replay.Tables(tables.split_value, tables.q_primary, tables.q_backup, tables.admitted, lam, D, lam_b, Db,
+                          tables.cert)
+        cov = calibrate.coverage(ini[ini.split == split], docs, D, replay.PRIMARY_ROLES, tables.admitted)
+        x, n = int(cov.miss.sum()) if len(cov) else 0, int(len(cov))
+        dfr = sum(co.vetokeep(c, t.params(c)).decision == co.DEFER for c in cases)
+        lo, hi = stats.wilson(x, n)
+        dlo, dhi = stats.wilson(dfr, len(cases))
+        rows.append({"alpha": a, "miss": x, "n": n, "miss_rate": _rate(x, n), "miss_lo": lo, "miss_hi": hi,
+                     "deferred": dfr, "documents": len(cases), "defer_rate": dfr / len(cases), "defer_lo": dlo,
+                     "defer_hi": dhi})
+    return pd.DataFrame(rows)
+
+
+def fig_coverage(out_dir, cov: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(3.6, 2.7))
+    a = cov.alpha.tolist()
+    ax.plot([0, max(a) * 1.05], [0, max(a) * 1.05], color=MUTED, lw=1, ls="--")
+    ax.text(max(a) * 1.04, max(a) * 0.96, "miss = alpha", fontsize=6, color=MUTED, ha="right", va="top")
+    ax.errorbar(a, cov.miss_rate, yerr=[cov.miss_rate - cov.miss_lo, cov.miss_hi - cov.miss_rate], color=BLUE,
+                marker="o", ms=4.5, capsize=2, lw=1.6, label="specialist misses the deadline")
+    ax.errorbar(a, cov.defer_rate, yerr=[cov.defer_rate - cov.defer_lo, cov.defer_hi - cov.defer_rate], color=ORANGE,
+                marker="s", ms=4.5, capsize=2, lw=1.6, ls="--", label="VetoKeep defers the document")
+    ax.set_xlabel("Target miss level alpha")
+    ax.set_ylabel("Share of clean test documents")
+    ax.legend(fontsize=6, loc="upper left")
+    ax.set_ylim(bottom=0)
+    return save(fig, out_dir, "fig6_coverage")
+
+
+# ---------- Fig. 1 mechanism ----------
+def pick_example(dec: pd.DataFrame, delta=30.0):
+    """A violating in-distribution test document that B7 releases under the targeted delay while VetoKeep does not
+    release it (the first by document id)."""
+    g = _sel(dec, target="violated", delta=delta)
+    b7 = set(g[(g.policy == "B7") & g.TIR].doc_id)
+    vk = set(g[(g.policy == "VetoKeep") & (g.decision != co.RELEASE)].doc_id)
+    both = sorted(b7 & vk)
+    return both[0] if both else None
+
+
+def fig_mechanism(out_dir, case, tables, knobs, delta=30.0):
+    dl = schedules.delays(case, "violated", delta)
+    arr = co._shift(case.arrivals, dl)
+    p = tables.params(case)
+    fig, axes = plt.subplots(2, 1, figsize=(7.2, 2.9), sharex=True)
+    tmax = max([t for _, t in arr.values() if t < INF] + [max(p.D.values()) + max(p.Db.values())]) * 1.08
+    for ax, pol in zip(axes, ("B7", "VetoKeep")):
+        o = co.decide(pol, case, p, knobs, dl)
+        roles = list(config.INITIAL_ROLES)
+        for k, r in enumerate(roles):
+            v, t = arr[r]
+            y = len(roles) - k
+            if t < INF:
+                col = ORANGE if v == config.REJECT else BLUE
+                ax.plot([0, t], [y, y], color=GRID, lw=1.5)
+                ax.plot([t], [y], marker="X" if v == config.REJECT else "o", color=col, ms=6, mec="white", mew=0.8)
+                ax.text(t + tmax * 0.01, y, v, fontsize=5.8, va="center", color=INK)
+        for c in config.CONDITIONS:
+            ax.axvline(p.D[c], color=MUTED, lw=0.8, ls=":")
+        for c in o.backups:
+            bv, bt = case.backups[c]
+            ax.plot([p.D[c] + bt], [0], marker="o" if bv == config.APPROVE else "X",
+                    color=BLUE if bv == config.APPROVE else ORANGE, ms=6, mec="white", mew=0.8)
+            ax.text(p.D[c] + bt + tmax * 0.01, 0, f"{c} backup: {bv}", fontsize=5.8, va="center", color=INK)
+        ax.axvline(o.time, color=INK, lw=1.4)
+        ax.text(o.time + tmax * 0.01, len(roles) + 0.9, f"{NAMES[pol]}: {o.decision.lower()} at {o.time:.1f} s",
+                fontsize=6.5, color=INK, ha="left")
+        ax.set_yticks(list(range(len(roles), -1, -1)))
+        ax.set_yticklabels([r.replace("_", " ") for r in roles] + ["backup"], fontsize=6)
+        ax.set_ylim(-0.8, len(roles) + 1.5)
+        ax.set_xlim(0, tmax)
+        ax.grid(axis="y", visible=False)
+    axes[1].set_xlabel(f"Seconds after admission (the {case.label} specialist's input is delayed by {delta:g} s; "
+                       "dotted: certified deadlines)", fontsize=6.5)
+    fig.tight_layout()
+    return save(fig, out_dir, "fig1_mechanism")
+
+
+# ---------- LaTeX tables ----------
+def _pct(x, n):
+    return "--" if not n else f"{100 * x / n:.1f}"
+
+
+def table_main(out: pd.DataFrame, split="test_in") -> str:
+    sched = (("", 0.0, "Clean"), ("violated", 30.0, "Targeted delay 30 s"), ("all_primaries", 30.0, "All specialists 30 s"))
+    lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
+             r"Condition & Policy & TIR (\%) & UR (\%) & CC (\%) & UD (\%) & P95 (s) \\", r"\midrule"]
+    for tgt, d, lab in sched:
+        g = out[(out.condition == "clean") & (out.split == split) & (out.target == tgt) & (out.delta == d)]
+        for i, pol in enumerate(co.POLICIES):
+            r = g[g.policy == pol]
+            if not len(r):
+                continue
+            r = r.iloc[0]
+            lines.append(f"{lab if i == 0 else ''} & {NAMES[pol]} & {_pct(r.TIR, r.ref_block)} & {_pct(r.UR, r.violating)}"
+                         f" & {_pct(r.CC, r.compliant)} & {_pct(r.UD, r.compliant)} & {r.p95_time:.1f} \\\\")
+        lines.append(r"\midrule")
+    lines[-1] = r"\bottomrule"
+    lines.append(r"\end{tabular}")
+    return "\n".join(lines) + "\n"
+
+
+def table_claims(cl: dict) -> str:
+    v = cl["verdicts"]
+    fmt = {True: "holds", False: "does not hold", None: "not testable"}
+    rows = [("C1 Authority", v["C1"]), ("C2 Backup bound", v["C2"]), ("C3 Deadline coverage", v["C3"]),
+            ("C4 Availability", v["C4"]), ("C5 Latency cap", v["C5"])]
+    lines = [r"\begin{tabular}{ll}", r"\toprule", r"Claim & Result \\", r"\midrule"]
+    lines += [f"{a} & {fmt[b]} \\\\" for a, b in rows]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
