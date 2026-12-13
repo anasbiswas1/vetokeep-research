@@ -11,7 +11,7 @@ from pathlib import Path
 
 PLAN_VERSION = "v2"
 SUITE_VERSION = 1
-PROMPT_VERSION = 2                                       # amendment 2: reason first, scoped rules
+PROMPT_VERSION = 3                                       # amendment 4: worked examples (2: reason first, scoped rules)
 ENGINE_VERSION = 1
 
 # ---------- paths ----------
@@ -126,6 +126,10 @@ PILOT_M7_FALSE = 2                              # of the 10 compliant pilot docu
 # ---------- pilot v3 (amendment 3; notebook 01c) ----------
 PILOT3_MODEL = "qwen14"                         # same family, larger; same prompts (PROMPT_VERSION 2) and gates
 
+# ---------- pilot v4 (amendment 4; notebook 01d) ----------
+PROMPT_V2_FINGERPRINT = "ee449846f4275bcd"      # every version 2 prompt text, so the 01b and 01c records stay reproducible
+EXAMPLE_MAX_SHARED_WORDS = 5                    # no worked example shares a run of six or more words with the suite
+
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
@@ -136,4 +140,5 @@ CALLS = {
     "06": 100 * 7 * 3,
     "01b": 50 * 5 + 50 * 4,                      # advisers and reason-first primaries; reason-first backups, two checklists
     "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes
+    "01d": 2 * (50 * 5 + 50 * 4),                # at most: the 01b passes for the 14B lane and, only if it digs, the 7B lane
 }

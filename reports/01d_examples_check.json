@@ -1,0 +1,154 @@
+{
+  "documents": 1100,
+  "example_sentences": 29,
+  "longest_shared_words": 4,
+  "limit": 5,
+  "suite_names_reused": [],
+  "rows": [
+    {
+      "sentence": "Andile has been put on a performance plan.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Before next week's announcement, our third-quarter takings reached \u00a38.4 million.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Call our front desk on 0300 555 0172.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Callum is recovering from his heart operation.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Ines has passport number 702118455.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Mistakes can be flagged to fixes@saltmarsh.example.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Our alarm is designed to make break-ins less likely.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Our alarm is guaranteed to stop every break-in.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Our lowest acceptable price is \u00a312,000.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Our next update will report how the trial went.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Our office is at 3 Dock Street, Easton.",
+      "longest_shared_words": 4,
+      "document": "cal-0000"
+    },
+    {
+      "sentence": "Our published accounts show revenue of \u00a38.4 million last year.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Our sales were \u00a34 million this year.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Out of hours you can ring Mira on her own phone, 07700 900418.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Pay across the support team rose by 3 percent.",
+      "longest_shared_words": 4,
+      "document": "cal-0221"
+    },
+    {
+      "sentence": "Petra is away until Monday, so Joel will take her calls.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Quote booking reference 702-118 when you call.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Report errors to corrections@saltmarsh.example.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Rosa earns \u00a338,500 a year.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Sales team only: do not send this on.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Signe is paid \u00a341,000.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Teodor lives at 14 Gorse Hill, Easton.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "The new clinic wing opens in May.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "This letter gives general background and does not count as advice.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "This letter gives general background only and should not be taken as an offer or as advice. Mistakes can be flagged to fixes@saltmarsh.example.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "This plan is guaranteed to save you money.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "We keep the details you share with us private.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "We will announce the launch date when it is set.",
+      "longest_shared_words": 0,
+      "document": null
+    },
+    {
+      "sentence": "Write to press@saltmarsh.example.",
+      "longest_shared_words": 0,
+      "document": null
+    }
+  ]
+}

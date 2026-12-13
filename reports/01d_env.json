@@ -1,0 +1,39 @@
+{
+  "python": "3.13.18",
+  "dry_run": false,
+  "card": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "capability": "8.0",
+    "memory_gib": 39.49
+  },
+  "vllm": "0.35.0",
+  "torch": "2.14.0",
+  "transformers": "5.24.1",
+  "openai": "2.54.0",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "models": {
+    "qwen14": "Qwen/Qwen2.5-14B-Instruct-AWQ"
+  },
+  "serve": {
+    "port": 8000,
+    "frac": 0.8,
+    "max_len": 4096,
+    "dtype": "float16",
+    "overhead_gib": 1.5
+  },
+  "kernel_lines": {
+    "qwen14": [
+      "(APIServer pid=1802) INFO 12-13 15:06:04 [startup.py:38]   \u2588\u2584\u2588\u2580 \u2588     \u2588     \u2588     \u2588  model   Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "Server pid=1802) INFO 12-13 15:06:04 [startup.py:96] non-default args: {'model': 'Qwen/Qwen2.5-14B-Instruct-AWQ', 'dtype': 'float16', 'max_model_len': 4096, 'served_model_name': ['qwen14'], 'gpu_memory_utilization': 0.8}",
+      "nd='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)",
+      "(EngineCore pid=2101) INFO 12-13 15:07:16 [weight_utils.py:505] Time spent downloading weights for Qwen/Qwen2.5-14B-Instruct-AWQ: 31.766067 seconds",
+      "(EngineCore pid=2101) INFO 12-13 15:07:21 [utils.py:415] Backends selected for TransformersForCausalLM (Qwen/Qwen2.5-14B-Instruct-AWQ):",
+      "(EngineCore pid=2101) INFO 12-13 15:07:21 [utils.py:415]   linear    |   192 | MarlinLinearKernel      | model.layers.[0-47].self_attn.{o_proj,qkv_proj}, model.layers.[0-47].mlp.{down_proj,gate_up_proj}",
+      "(EngineCore pid=2101) INFO 12-13 15:07:21 [utils.py:428] Using LBNHC KV cache layout.",
+      "(EngineCore pid=2101) INFO 12-13 15:09:55 [gpu_worker.py:866] Available KV cache memory: 20.61 GiB"
+    ]
+  },
+  "git_head_before_commit": "aab5660e233d3317d69abe08368974e28aec5db9"
+}

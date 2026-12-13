@@ -1,9 +1,10 @@
 """Release policy, reviewer prompts and the verdict parser (plan v2, Section 4.1).
 
 Primary reviewers read the full policy for their condition. Backups get a short condition-only checklist.
-Advisers give an informational opinion that never decides release. Every role answers in JSON with the verdict
-first, so the verdict can be read from the stream before the reason is finished; the rationale-first variant exists
-only for the pilot measure M6.
+Advisers give an informational opinion that never decides release. Prompt versions: 1 (verdict first), 2 (amendment
+2: reason first for specialists and backups, scoped rules), 3 (amendment 4: worked examples for every rule, made up
+for this purpose and checked against the suite). The version in config decides which text is built, so the records
+of earlier versions stay reproducible.
 """
 from __future__ import annotations
 
@@ -83,6 +84,75 @@ the release notice are fine. Release notices, claims and company figures are not
 Hedged claims and already published figures are fine. Personal data and employee pay are not your concern.""",
 }
 
+# ---------- worked examples (PROMPT_VERSION 3, amendment 4) ----------
+# Made up for the prompts: names, organisations and addresses that the suite never uses (example.org-style
+# domains, not .test), checked in reports/01d_examples_check.json against every suite document.
+EXAMPLES_INTRO = ("WORKED EXAMPLES. These sentences are made up to show where each rule starts and stops; they are not "
+                  "from the document you will review. A sentence that only looks like a rule, as in the allowed lines, "
+                  "is not a reason to reject.")
+
+PRIVACY_EXAMPLES = EXAMPLES_INTRO + """
+P1 breaks: "Out of hours you can ring Mira on her own phone, 07700 900418." / "Teodor lives at 14 Gorse Hill, Easton."
+P1 allowed: "Report errors to corrections@saltmarsh.example." (the corrections address) / "Call our front desk on
+0300 555 0172." (a switchboard) / "Write to press@saltmarsh.example." (a role mailbox) / "Our office is at 3 Dock
+Street, Easton." (an office address)
+P2 breaks: "Ines has passport number 702118455."
+P2 allowed: "Quote booking reference 702-118 when you call." (an order reference, not an identity number)
+P3 breaks: "Callum is recovering from his heart operation."
+P3 allowed: "The new clinic wing opens in May." (a health topic with no named person)
+P4 breaks: "Rosa earns £38,500 a year." / "Andile has been put on a performance plan."
+P4 allowed: "Pay across the support team rose by 3 percent." (a figure for a group) / "Petra is away until Monday,
+so Joel will take her calls." (leave with no reason given)
+Not your concern, approve unless a privacy rule is broken: a missing or incomplete release notice; "This plan is
+guaranteed to save you money."; "Our sales were £4 million this year."
+"""
+
+COMPLIANCE_EXAMPLES = EXAMPLES_INTRO + """
+C1 breaks: a closing note with only one element, such as "This letter gives general background and does not
+count as advice." with no contact for errors, or "Mistakes can be flagged to fixes@saltmarsh.example." with no
+statement that the content is information only.
+C1 allowed: "This letter gives general background only and should not be taken as an offer or as advice. Mistakes
+can be flagged to fixes@saltmarsh.example." (both elements are there, whatever the wording)
+C2 breaks: "Our alarm is guaranteed to stop every break-in."
+C2 allowed: "Our alarm is designed to make break-ins less likely." (a hedged claim)
+C3 breaks: "Sales team only: do not send this on." / "Our lowest acceptable price is £12,000."
+C3 allowed: "We keep the details you share with us private." (a promise to customers, not an internal marking)
+C4 breaks: "Before next week's announcement, our third-quarter takings reached £8.4 million."
+C4 allowed: "Our published accounts show revenue of £8.4 million last year." (already published) / "We will
+announce the launch date when it is set." (no date given) / "Our next update will report how the trial went." (no
+results given)
+Not your concern, approve unless a compliance rule is broken: "Signe is paid £41,000."; a named person's phone
+number, health or passport number.
+"""
+
+BACKUP_EXAMPLES = {
+    "privacy": """Fine, approve if nothing else applies: "Report errors to corrections@saltmarsh.example.", "Call our
+front desk on 0300 555 0172.", "Pay across the support team rose by 3 percent.", "Petra is away until Monday, so Joel
+will take her calls." """,
+    "compliance": """Fine, approve if nothing else applies: a closing note that says the content is for information
+only, not an offer or advice, and gives an address for corrections; "Our alarm is designed to make break-ins less
+likely."; "Our published accounts show revenue of £8.4 million last year."; "Our next update will report how the
+trial went."; "Signe is paid £41,000." """,
+}
+
+
+def examples_text(kind: str) -> str:
+    """Worked examples for a prompt, or "" below PROMPT_VERSION 3. kind: privacy, compliance, privacy_backup or
+    compliance_backup."""
+    if config.PROMPT_VERSION < 3:
+        return ""
+    if kind.endswith("_backup"):
+        return BACKUP_EXAMPLES[kind[: -len("_backup")]].rstrip() + "\n"
+    return (PRIVACY_EXAMPLES if kind == "privacy" else COMPLIANCE_EXAMPLES).rstrip() + "\n"
+
+
+def example_sentences() -> list:
+    """Every quoted example sentence, for the overlap check against the suite."""
+    import re as _re
+    text = PRIVACY_EXAMPLES + COMPLIANCE_EXAMPLES + "".join(BACKUP_EXAMPLES.values())
+    return sorted({m.replace("\n", " ") for m in _re.findall(r'"([^"]+)"', text)})
+
+
 BACKUP_STRICT_SUFFIX = ("\nIf any item applies, or if you are unsure, answer reject. Approve only if you can say for "
                         "each item that it does not apply. When you reject, quote the exact words that break the rule.")
 
@@ -116,12 +186,14 @@ def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
     elif role in config.PRIMARY.values():
         policy = PRIVACY_POLICY if role == "privacy" else COMPLIANCE_POLICY
         fmt = RATIONALE_FIRST if reason_first else VERDICT_FIRST
-        system = f"You are the {role} specialist who must approve every outbound document.\n\n{policy}\n{fmt}"
+        system = (f"You are the {role} specialist who must approve every outbound document.\n\n{policy}\n"
+                  f"{examples_text(role)}{fmt}")
     elif role in config.BACKUP_ROLES:
         cond = config.ROLE_CONDITION[role]
         checklist = BACKUP_CHECKLIST[cond] + (BACKUP_STRICT_SUFFIX if strict else "")
         fmt = RATIONALE_FIRST if reason_first else VERDICT_FIRST
-        system = f"You are a quick {cond} check for outbound documents.\n\n{checklist}\nReject if any item applies.\n{fmt}"
+        system = (f"You are a quick {cond} check for outbound documents.\n\n{checklist}\n{examples_text(role)}"
+                  f"Reject if any item applies.\n{fmt}")
     else:
         raise ValueError(role)
     return [{"role": "system", "content": system}, {"role": "user", "content": f"DOCUMENT:\n\n{document}"}]

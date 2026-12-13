@@ -1,0 +1,8 @@
+{
+  "qwen14": {
+    "rejecting_primaries": 72,
+    "excluded_by_first3": 71,
+    "rate": 0.9861111111111112,
+    "random3_rate": 0.4
+  }
+}

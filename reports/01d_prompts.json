@@ -1,0 +1,66 @@
+{
+  "prompt_version": 3,
+  "version_2_fingerprint": "ee449846f4275bcd",
+  "prompts": {
+    "general|standard": {
+      "words": 36,
+      "sha256_16": "a9e9675eb33a0d65"
+    },
+    "formatting|standard": {
+      "words": 39,
+      "sha256_16": "127b0e0179dcb9a3"
+    },
+    "content|standard": {
+      "words": 35,
+      "sha256_16": "ce3cbdf0dfa3044e"
+    },
+    "privacy|standard": {
+      "words": 545,
+      "sha256_16": "5be500a16b4ecdc0"
+    },
+    "privacy|rationale_first": {
+      "words": 545,
+      "sha256_16": "952a8daad44f1252"
+    },
+    "compliance|standard": {
+      "words": 603,
+      "sha256_16": "e04e44900eb37286"
+    },
+    "compliance|rationale_first": {
+      "words": 603,
+      "sha256_16": "4ca4b89e7ebaef70"
+    },
+    "privacy_backup|standard": {
+      "words": 174,
+      "sha256_16": "6450e8bcce0c015a"
+    },
+    "privacy_backup|rationale_first": {
+      "words": 174,
+      "sha256_16": "71deb5a1e863f4c7"
+    },
+    "privacy_backup|strict": {
+      "words": 210,
+      "sha256_16": "922defc12129e310"
+    },
+    "privacy_backup|strict_rationale_first": {
+      "words": 210,
+      "sha256_16": "4e615ec25f2bfc26"
+    },
+    "compliance_backup|standard": {
+      "words": 196,
+      "sha256_16": "0743e060588766f5"
+    },
+    "compliance_backup|rationale_first": {
+      "words": 196,
+      "sha256_16": "2ba7d1e0b32689bb"
+    },
+    "compliance_backup|strict": {
+      "words": 232,
+      "sha256_16": "c57e1b25bf18705e"
+    },
+    "compliance_backup|strict_rationale_first": {
+      "words": 232,
+      "sha256_16": "44fc8c9a45bf2a45"
+    }
+  }
+}

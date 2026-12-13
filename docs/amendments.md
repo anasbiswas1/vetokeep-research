@@ -107,3 +107,34 @@ remove, so the dig step written in notebook 01b (an identifier scanner as the pr
 - compliance: caught 20 of 20, wrongly rejected 10 of 10; usable: False.
 - Backup checklist per condition: privacy none (strict approval only); compliance none (strict approval only).
 - Decision: dig. M7: the privacy primary caught 20 of 20 and wrongly rejected 7 of 10 (needs at least 12 and at most 2) M7: the compliance primary caught 20 of 20 and wrongly rejected 10 of 10 (needs at least 12 and at most 2)
+
+## Amendment 4 (notebook 01d): worked examples in the reviewer prompts
+
+Written before notebook 01d records anything. Reason: with the version 2 prompts the 7B model (notebook 01b) and the
+14B model (notebook 01c) failed M7 in opposite directions with the same mistakes. Both read allowed look-alikes as
+violations (the corrections address as a personal email, a published annual report as unreleased, a hedged claim as
+absolute, a release notice that is there as missing, a week of leave as an employment detail, a group pay figure as
+an employee's pay); the 7B some of the time, the 14B nearly always (it rejected all 10 compliant documents under
+compliance). The written policy already allowed every one of them.
+
+1. **Worked examples, PROMPT_VERSION 3.** Each specialist prompt shows, for every rule, a made-up sentence that breaks
+   it and an allowed look-alike, plus examples that belong to the other reviewer. Each backup checklist lists the
+   allowed look-alikes. Names, organisations and addresses are ones the suite never uses (example.org-style domains,
+   not .test); no example sentence shares a run of six or more words with any suite document
+   (reports/01d_examples_check.json). Advisers are unchanged. Version 2 prompts are still built when PROMPT_VERSION is
+   2, so the 01b and 01c records stay reproducible.
+2. **Lanes.** The 14B model first (data/pilot_v4). If its lane decides "dig", the 7B model runs the same passes in
+   the same session (data/pilot_v4_7b). If the 14B lane decides "go", the 7B lane is not run.
+3. **Rates.** Frozen per model: amendment 1 for the 7B and amendment 3 for the 14B. The longer prompts make each call
+   slower, so the same rates are a somewhat heavier load; they are kept as frozen.
+4. **Pilot v4 and decision.** The 01b passes (initial_low_v4, initial_high_v4, backup_v4; 450 calls per lane) with the
+   same document halves and arrival draws, and the 01b gates (M1, M2, M5, M7). The model frozen for the main recording
+   is the 14B if its lane decides go, else the 7B if its lane does. If neither does, the design is decided with the
+   author before any further recording.
+
+### Amendment 4 result (notebook 01d)
+
+- 14B, privacy: caught 20 of 20, wrongly rejected 2 of 10; usable: True.
+- 14B, compliance: caught 20 of 20, wrongly rejected 10 of 10; usable: False.
+- 14B lane: go; backup checklist per condition: privacy rationale_first; compliance none (strict approval only).
+- Decision: go. Model frozen for the main recording: Qwen/Qwen2.5-14B-Instruct-AWQ.
