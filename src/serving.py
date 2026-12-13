@@ -167,7 +167,8 @@ class Streamer:
         self.client = AsyncOpenAI(base_url=f"http://127.0.0.1:{config.SERVE['port']}/v1", api_key="local",
                                   max_retries=0, timeout=config.T_CEIL + 30)
 
-    async def call(self, messages, max_tokens: int) -> dict:
+    async def call(self, messages, max_tokens: int, on_verdict=None) -> dict:
+        """on_verdict(verdict), if given, is called the moment the streamed verdict field is complete (live runs)."""
         t0 = time.monotonic()
         out = {"text": "", "t_first": math.inf, "t_verdict": math.inf, "t_done": math.inf, "prompt_tokens": None,
                "completion_tokens": None, "finish": None, "error": None}
@@ -188,6 +189,8 @@ class Streamer:
                         out["text"] += delta
                         if out["t_verdict"] == math.inf and policy.stream_verdict(out["text"]):
                             out["t_verdict"] = now
+                            if on_verdict is not None:
+                                on_verdict(policy.stream_verdict(out["text"]))
                     if chunk.choices[0].finish_reason:
                         out["finish"] = chunk.choices[0].finish_reason
                 if getattr(chunk, "usage", None):
@@ -258,7 +261,7 @@ class FakeStreamer:
             hit = not hit
         return config.REJECT if hit else config.APPROVE
 
-    async def call(self, messages, max_tokens: int) -> dict:
+    async def call(self, messages, max_tokens: int, on_verdict=None) -> dict:
         system, user = messages[0]["content"], messages[1]["content"]
         role, variant = self._role(system)
         doc = user.split("DOCUMENT:\n\n", 1)[-1]
@@ -289,6 +292,8 @@ class FakeStreamer:
                 out["text"] += piece
                 if out["t_verdict"] == math.inf and policy.stream_verdict(out["text"]):
                     out["t_verdict"] = now
+                    if on_verdict is not None:
+                        on_verdict(policy.stream_verdict(out["text"]))
             out["t_done"] = time.monotonic() - t0
             out["completion_tokens"] = len(pieces) * 3
         finally:

@@ -217,3 +217,24 @@ backup evasion as recorded conditions on the test split; content slowdown was dr
    (base_doc_id), so attack and clean records pair document by document. Blocks, failed blocks and the store follow
    amendment 6. The recording runs under the card and vLLM lock and at the rates of notebook 02
    (data/record/lock.json and rates.json): a session on another card or version stops before recording.
+
+## Amendment 8 (notebook 06): live validation
+
+Written before notebook 06 runs anything. Plan v2, Section 6.2 and Section 7: VetoKeep, B9 and B4 run live with real
+timers and a watchdog on 100 test documents.
+
+1. **Documents and order.** The first 50 documents of each stream of the in-distribution test split, in blocks of 25
+   at the rates of notebook 02, on the locked card. The three policies use the same documents and arrival times
+   (paired); their blocks are interleaved so they share the same hours of the session.
+2. **Live coordinator.** The deadlines, backup windows, certificates, envelope and B4 timeout frozen in notebook 03.
+   Each document's cell is read from the live in-flight count at admission. A verdict counts the moment its field is
+   complete in the reviewer's stream; timers are real; a backup is sent when its condition's deadline passes, only in
+   a certified group (VetoKeep). Batch rule as in replay. A watchdog at the cap Lambda_k (B4: at its timeout) defers
+   any document still open. Every call is let finish and recorded. Documents outside the envelope are deferred at
+   admission and send no calls.
+3. **Outputs.** Agreement of each live decision with (a) its replay on its own live times and (b) the record-once
+   replay on the clean recording of notebook 02; lag = live decision time minus the replayed time; omega = the
+   largest timer lag (fire time minus scheduled time) in the run; the largest live decision time past the cap;
+   watchdog firings; verdict changes against the clean recording of the same document and role. Notebook 07 checks
+   C5 (every live VetoKeep decision by Lambda_k plus omega).
+4. **Calls.** 1,500 initial calls (100 documents, 5 roles, 3 policies) plus the backups VetoKeep sends, at most 200.

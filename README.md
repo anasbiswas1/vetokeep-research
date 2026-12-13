@@ -31,6 +31,7 @@ the specialist rejects.
 | 02 | Main clean recording (amendment 6): fit, calibration and test splits with the settings frozen in 01e, advisers and primaries then backups, in blocks of 25 at the two rates, one card | GPU, resumable over sessions, 7,350 calls |
 | 03 | Calibrate and freeze: load boundary, scales, envelope, deadlines, backup windows and disagreement certificates from fit and calibration; baseline knobs on fit; the frozen claim file | CPU, no model calls |
 | 04 | Recorded attacks (amendment 7): load under junk bursts, padding into the next length bucket and backup evasion on the test splits, paired with the clean calls, on the locked card | GPU, resumable, same card as 02, 8,400 calls |
+| 06 | Live validation (amendment 8): VetoKeep, B9 and B4 deciding live on 100 in-distribution test documents with real timers, backup dispatch and a watchdog; agreement with replay, omega, time past the cap, verdict changes | GPU, resumable, same card as 02, at most 1,700 calls |
 
 ## Licence
 

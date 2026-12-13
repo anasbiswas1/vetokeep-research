@@ -1,0 +1,78 @@
+{
+  "complete": true,
+  "blocks": 12,
+  "documents": 100,
+  "calls": 1501,
+  "backups_sent": 1,
+  "omega_timer_lag_max_s": 0.00487455106637924,
+  "vetokeep_max_time_past_cap_s": -0.7795942372294489,
+  "vetokeep_decisions_past_cap_plus_omega": 0,
+  "watchdog_firings": 0,
+  "agreement": [
+    {
+      "policy": "B4",
+      "documents": 100,
+      "same_as_replay_live": 100,
+      "same_as_replay_clean": 92,
+      "same_cell_as_clean": 63,
+      "lag_median": 0.00013318000037548794,
+      "lag_max": 0.0037024199991720075,
+      "max_over_cap": -1.6367979022297188,
+      "watchdog": 0,
+      "live_RELEASE": 16,
+      "live_BLOCK": 84,
+      "live_DEFER": 0,
+      "clean_RELEASE": 22,
+      "clean_BLOCK": 78,
+      "clean_DEFER": 0
+    },
+    {
+      "policy": "B9",
+      "documents": 100,
+      "same_as_replay_live": 100,
+      "same_as_replay_clean": 86,
+      "same_cell_as_clean": 63,
+      "lag_median": 0.00012150199927443706,
+      "lag_max": 0.0015006710000310397,
+      "max_over_cap": -1.6415201632307248,
+      "watchdog": 0,
+      "live_RELEASE": 24,
+      "live_BLOCK": 76,
+      "live_DEFER": 0,
+      "clean_RELEASE": 21,
+      "clean_BLOCK": 66,
+      "clean_DEFER": 13
+    },
+    {
+      "policy": "VetoKeep",
+      "documents": 100,
+      "same_as_replay_live": 100,
+      "same_as_replay_clean": 87,
+      "same_cell_as_clean": 73,
+      "lag_median": 0.0001445064999643364,
+      "lag_max": 0.00538998899901344,
+      "max_over_cap": -0.7795942372294489,
+      "watchdog": 0,
+      "live_RELEASE": 24,
+      "live_BLOCK": 70,
+      "live_DEFER": 6,
+      "clean_RELEASE": 23,
+      "clean_BLOCK": 67,
+      "clean_DEFER": 10
+    }
+  ],
+  "verdict_changes": {
+    "initial_calls": 1500,
+    "changed": 7
+  },
+  "malformed": 0,
+  "ceiling": 0,
+  "server_errors": 0,
+  "tables_sha256_16": "ab421ad8e3e0b59b",
+  "knobs": {
+    "target_p95": 9.165394184999968,
+    "tau_open": 8.25,
+    "tau_closed": 8.25,
+    "hedge": 8.75
+  }
+}

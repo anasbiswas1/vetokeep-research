@@ -1,0 +1,13 @@
+unit,rows,seconds,rate,card,attempt,timer_lag_max,timers
+VetoKeep_low_00,125,91.9,0.29161187450866877,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+B9_low_00,125,89.5,0.29161187450866877,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+B4_low_00,125,89.5,0.29161187450866877,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+VetoKeep_high_00,126,16.5,1.7496712470520126,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.00487455106637924,2
+B9_high_00,125,10.6,1.7496712470520126,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+B4_high_00,125,10.6,1.7496712470520126,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+VetoKeep_low_01,125,107.0,0.29161187450866877,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.00096588534978026,3
+B9_low_01,125,106.1,0.29161187450866877,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+B4_low_01,125,106.1,0.29161187450866877,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+VetoKeep_high_01,125,18.0,1.7496712470520126,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0011051090009464026,3
+B9_high_01,125,14.7,1.7496712470520126,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
+B4_high_01,125,14.7,1.7496712470520126,"{'gpu': 'NVIDIA A100-SXM4-80GB', 'capability': '8.0', 'memory_gib': 79.25}",1,0.0,0
