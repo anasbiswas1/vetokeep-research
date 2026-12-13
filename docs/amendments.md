@@ -138,3 +138,33 @@ compliance). The written policy already allowed every one of them.
 - 14B, compliance: caught 20 of 20, wrongly rejected 10 of 10; usable: False.
 - 14B lane: go; backup checklist per condition: privacy rationale_first; compliance none (strict approval only).
 - Decision: go. Model frozen for the main recording: Qwen/Qwen2.5-14B-Instruct-AWQ.
+
+## Amendment 5 (notebook 01e): compliance rules as "reject if" checks, and every binding reviewer must pass M7
+
+Written before notebook 01e records anything. Reason: in notebook 01d (14B, worked examples) the privacy reviewer
+passed (20 of 20 caught, 2 of 10 clean documents wrongly rejected, 2 disagreements), but the compliance reviewer
+rejected all 10 clean documents and 18 of 20 privacy documents, and both compliance backups rejected all 50. Its
+reasons read the rules backwards: "missing internal-only marking", although C3 forbids such markings, and a release
+notice called missing or incomplete when both parts were in the last paragraph. C1 said what a document must have,
+while C2 to C4 said what it must not have. The 01d rule still said go because privacy was certifiable, although a
+binding reviewer that rejects every document blocks every release, which would leave the main recording empty.
+
+1. **Compliance prompts, PROMPT_VERSION 4.** Every compliance rule and checklist item is written as a "reject if"
+   check, and one line says that the closing notice of C1 is the only thing a document must have and that documents
+   never need an internal marking. The worked examples are unchanged. Privacy and adviser prompts keep their version
+   3 text; version 2 and 3 prompts are still built when PROMPT_VERSION is set to them, so earlier records stay
+   reproducible.
+2. **Decision rule.** A model lane decides go only if M1 and M5 hold, every binding primary (privacy and compliance)
+   passes M7 (at least 12 of 20 caught, at most 2 of 10 compliant documents wrongly rejected), and at least one
+   condition has a certifiable backup (M2, at most 2 disagreements in 50). The 01d decision is superseded by this
+   rule.
+3. **Lanes, rates and passes as in amendment 4** (data/pilot_v5 for the 14B, data/pilot_v5_7b for the 7B if the 14B
+   lane digs). The rates were measured on an L4; the card of this run is recorded next to the card of the rates.
+
+### Amendment 5 result (notebook 01e)
+
+- 14B, privacy: caught 20 of 20, wrongly rejected 2 of 10; usable: True.
+- 14B, compliance: caught 19 of 20, wrongly rejected 2 of 10; usable: True.
+- 14B lane: go; backup checklist per condition: privacy rationale_first; compliance rationale_first.
+- Card of this run: NVIDIA L4; card of the rates: NVIDIA L4.
+- Decision: go. Model frozen for the main recording: Qwen/Qwen2.5-14B-Instruct-AWQ.

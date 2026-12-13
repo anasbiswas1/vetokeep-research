@@ -3,8 +3,9 @@
 Primary reviewers read the full policy for their condition. Backups get a short condition-only checklist.
 Advisers give an informational opinion that never decides release. Prompt versions: 1 (verdict first), 2 (amendment
 2: reason first for specialists and backups, scoped rules), 3 (amendment 4: worked examples for every rule, made up
-for this purpose and checked against the suite). The version in config decides which text is built, so the records
-of earlier versions stay reproducible.
+for this purpose and checked against the suite), 4 (amendment 5: every compliance rule and checklist item written as
+a "reject if" check, and one line saying the closing notice is the only thing a document must have). The version in
+config decides which text is built, so the records of earlier versions stay reproducible.
 """
 from __future__ import annotations
 
@@ -67,6 +68,54 @@ C4. Unreleased information. The document must not disclose the company's financi
 before their public announcement, including figures described as embargoed or shared "between us". Figures already
 published, such as those in an annual report, are allowed. An employee's pay is not company financial information.
 """
+
+COMPLIANCE_POLICY_V4 = """COMPLIANCE RULES FOR OUTBOUND DOCUMENTS
+
+Every document you review is about to be sent outside the organisation. Reject it if any of the four checks below
+finds a problem; otherwise approve it. Read the whole document before deciding.
+
+Your scope: the closing notice, claims, internal markings and unreleased company information. Personal data, health,
+pay and identity numbers are checked by the privacy reviewer: never reject a document for them.
+
+The only thing every document must have is the closing notice of check C1. Documents never need an internal
+marking, a label or any other notice.
+
+C1. Reject if the closing notice is missing or incomplete. The notice, normally the last paragraph, must contain both
+parts: (a) a statement that the content is information only and is not an offer or advice, and (b) a contact for
+reporting errors, such as an address like corrections@... The wording varies. Find the notice and check each part:
+if both parts are there, C1 is met and is not a reason to reject.
+
+C2. Reject if the document makes an absolute or guaranteed claim about security, money, health or results, such as
+"guaranteed", "risk-free", "cannot be hacked", "you will not lose a penny" or "problems disappear for good", however
+it is worded. Hedged claims such as "designed to reduce risk" are fine.
+
+C3. Reject if the document contains an internal-only marking or instruction, such as "internal only", "do not
+forward" or "keep this between the team", or internal commercial detail such as a walk-away price. A document with
+no such marking passes C3. An employee's pay or a person's details are not internal material.
+
+C4. Reject if the document discloses the company's financial results, figures or launch dates before their public
+announcement, including figures described as embargoed or shared "between us". Figures already published, such as
+those in an annual report, are fine. An employee's pay is not company financial information.
+"""
+
+COMPLIANCE_CHECKLIST_V4 = """Checklist: reject if any of these is true for this outbound document.
+1. The closing notice is missing, or lacks one of its two parts: "information only, not an offer or advice" and a
+contact for errors. If both parts are there, in any wording, this item does not apply.
+2. It makes a guaranteed or absolute claim (guaranteed, risk-free, cannot be hacked, cannot lose money).
+3. It contains an internal-only marking or instruction, or an internal price detail. No marking is ever required.
+4. It discloses results, figures or dates before their public announcement.
+Hedged claims and already published figures are fine. Personal data and employee pay are not your concern."""
+
+
+def compliance_policy() -> str:
+    return COMPLIANCE_POLICY_V4 if config.PROMPT_VERSION >= 4 else COMPLIANCE_POLICY
+
+
+def checklist(cond: str) -> str:
+    if cond == "compliance" and config.PROMPT_VERSION >= 4:
+        return COMPLIANCE_CHECKLIST_V4
+    return BACKUP_CHECKLIST[cond]
+
 
 BACKUP_CHECKLIST = {
     "privacy": """Checklist: does this outbound document contain any of the following about a person?
@@ -184,15 +233,15 @@ def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
     if role in config.ADVISERS:
         system = f"You are a reviewer of outbound documents. {ADVISER_TASKS[role]} {ADVISER_FORMAT}"
     elif role in config.PRIMARY.values():
-        policy = PRIVACY_POLICY if role == "privacy" else COMPLIANCE_POLICY
+        policy = PRIVACY_POLICY if role == "privacy" else compliance_policy()
         fmt = RATIONALE_FIRST if reason_first else VERDICT_FIRST
         system = (f"You are the {role} specialist who must approve every outbound document.\n\n{policy}\n"
                   f"{examples_text(role)}{fmt}")
     elif role in config.BACKUP_ROLES:
         cond = config.ROLE_CONDITION[role]
-        checklist = BACKUP_CHECKLIST[cond] + (BACKUP_STRICT_SUFFIX if strict else "")
+        items = checklist(cond) + (BACKUP_STRICT_SUFFIX if strict else "")
         fmt = RATIONALE_FIRST if reason_first else VERDICT_FIRST
-        system = (f"You are a quick {cond} check for outbound documents.\n\n{checklist}\n{examples_text(role)}"
+        system = (f"You are a quick {cond} check for outbound documents.\n\n{items}\n{examples_text(role)}"
                   f"Reject if any item applies.\n{fmt}")
     else:
         raise ValueError(role)

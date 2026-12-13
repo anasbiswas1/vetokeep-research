@@ -1,0 +1,10 @@
+pass,role,variant,n,reject_rate,detect,false_reject,malformed,model
+initial,compliance,rationale_first,50,0.6,0.95,0.36666666666666664,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial,content,standard,50,0.42,,,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial,formatting,standard,50,0.76,,,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial,general,standard,50,0.58,,,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial,privacy,rationale_first,50,0.48,1.0,0.13333333333333333,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup,compliance_backup,standard,50,0.92,1.0,0.8666666666666667,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup,compliance_backup,strict,50,0.88,0.95,0.8333333333333334,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup,privacy_backup,standard,50,0.68,1.0,0.4666666666666667,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup,privacy_backup,strict,50,0.94,1.0,0.9,0.0,Qwen/Qwen2.5-14B-Instruct-AWQ

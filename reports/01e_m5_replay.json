@@ -1,0 +1,112 @@
+{
+  "qwen14": {
+    "deadlines": {
+      "privacy|S": 15.665885025999955,
+      "privacy|M": 27.38759200000004,
+      "privacy|L": 14.490829961000031,
+      "compliance|S": 16.112246329999948,
+      "compliance|M": 27.386718472999974,
+      "compliance|L": 14.693625655000005
+    },
+    "backup_window": 6.389979039000082,
+    "runs": [
+      {
+        "eligibility": "all_eligible",
+        "target": "none",
+        "delta": 0,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 0,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "all_eligible",
+        "target": "violated",
+        "delta": 5,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 0,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "all_eligible",
+        "target": "violated",
+        "delta": 30,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 1,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "all_eligible",
+        "target": "all_primaries",
+        "delta": 30,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 1,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "none_eligible",
+        "target": "none",
+        "delta": 0,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 0,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "none_eligible",
+        "target": "violated",
+        "delta": 5,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 0,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "none_eligible",
+        "target": "violated",
+        "delta": 30,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 0,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      },
+      {
+        "eligibility": "none_eligible",
+        "target": "all_primaries",
+        "delta": 30,
+        "documents": 50,
+        "TIR": {
+          "VetoKeep": 0,
+          "B7": 0,
+          "B1": 6
+        },
+        "unexplained": 0
+      }
+    ],
+    "theorem1_holds": true
+  }
+}

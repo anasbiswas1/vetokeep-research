@@ -56,6 +56,25 @@ def test_version_2_prompts_unchanged(monkeypatch):
     assert "WORKED EXAMPLES" not in policy.messages("privacy", "x", "rationale_first")[0]["content"]
 
 
+def test_version_3_prompts_unchanged(monkeypatch):
+    monkeypatch.setattr(config, "PROMPT_VERSION", 3)
+    assert _fingerprint() == config.PROMPT_V3_FINGERPRINT
+
+
+def test_version_4_compliance_rules(monkeypatch):
+    monkeypatch.setattr(config, "PROMPT_VERSION", 4)
+    comp = policy.messages("compliance", "x", "rationale_first")[0]["content"]
+    for code in ("C1", "C2", "C3", "C4"):
+        assert f"{code}. Reject if" in comp
+    assert "Documents never need an internal" in comp and "never reject a document for them" in comp
+    assert "No marking is ever required" in policy.messages("compliance_backup", "x", "rationale_first")[0]["content"]
+    monkeypatch.setattr(config, "PROMPT_VERSION", 3)
+    v3_priv = policy.messages("privacy", "x", "rationale_first")[0]["content"]
+    monkeypatch.setattr(config, "PROMPT_VERSION", 4)
+    assert policy.messages("privacy", "x", "rationale_first")[0]["content"] == v3_priv      # privacy unchanged
+    assert _fingerprint() not in (config.PROMPT_V2_FINGERPRINT, config.PROMPT_V3_FINGERPRINT)
+
+
 def test_version_3_examples(monkeypatch):
     monkeypatch.setattr(config, "PROMPT_VERSION", 3)
     for role in ("privacy", "compliance"):
@@ -69,4 +88,4 @@ def test_version_3_examples(monkeypatch):
     for role in config.ADVISERS:
         assert "WORKED" not in policy.messages(role, "x")[0]["content"]
     assert policy.prompt_words("privacy") > 2 * policy.prompt_words("privacy_backup")
-    assert _fingerprint() != config.PROMPT_V2_FINGERPRINT
+    assert _fingerprint() == config.PROMPT_V3_FINGERPRINT

@@ -1,0 +1,15 @@
+pass,role,variant,calls,malformed,errors,model
+backup_v5,compliance_backup,standard,50,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup_v5,compliance_backup,strict,50,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup_v5,privacy_backup,standard,50,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+backup_v5,privacy_backup,strict,50,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_high_v5,compliance,rationale_first,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_high_v5,content,standard,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_high_v5,formatting,standard,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_high_v5,general,standard,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_high_v5,privacy,rationale_first,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_low_v5,compliance,rationale_first,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_low_v5,content,standard,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_low_v5,formatting,standard,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_low_v5,general,standard,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ
+initial_low_v5,privacy,rationale_first,25,0,0,Qwen/Qwen2.5-14B-Instruct-AWQ

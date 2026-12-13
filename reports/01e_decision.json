@@ -1,0 +1,61 @@
+{
+  "decision": "go",
+  "lanes": [
+    {
+      "model_tag": "qwen14",
+      "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "decision": "go",
+      "reasons": [],
+      "backup_variant": {
+        "privacy": "rationale_first",
+        "compliance": "rationale_first"
+      },
+      "usable_conditions": [
+        "privacy",
+        "compliance"
+      ],
+      "M1_share": 0.0,
+      "M5_theorem1_holds": true,
+      "every_binding_reviewer_passes_M7": true
+    }
+  ],
+  "thresholds": {
+    "M1_max": 0.05,
+    "M2_max": 2,
+    "M7_detect": 12,
+    "M7_false": 2
+  },
+  "prompt_version": 4,
+  "next_steps": [],
+  "frozen": {
+    "model_tag": "qwen14",
+    "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": "rationale_first",
+      "compliance": "rationale_first"
+    },
+    "usable_conditions": [
+      "privacy",
+      "compliance"
+    ],
+    "prompt_version": 4
+  },
+  "rates_card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  },
+  "run_card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  },
+  "card_matches_rates": true,
+  "calls": 450,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  }
+}

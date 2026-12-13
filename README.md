@@ -27,6 +27,7 @@ the specialist rejects.
 | 01b | Pilot v2 (amendment 2): reason-first specialists and backups with scoped rules, veto yield M7, decision | GPU, resumable, 450 calls |
 | 01c | Pilot v3 (amendment 3): the v2 passes on Qwen2.5-14B-Instruct (4-bit AWQ), arrival rates for this model, leave-sentence fix in the suite, decision | GPU, resumable, 460 calls |
 | 01d | Pilot v4 (amendment 4): worked examples in the reviewer prompts (PROMPT_VERSION 3), the 14B lane and the 7B lane if the 14B digs, decision | GPU, resumable, at most 900 calls |
+| 01e | Pilot v5 (amendment 5): compliance rules written as reject-if checks (PROMPT_VERSION 4), go only if every binding reviewer passes M7, the 14B lane and the 7B lane if the 14B digs | GPU, resumable, at most 900 calls |
 
 ## Licence
 

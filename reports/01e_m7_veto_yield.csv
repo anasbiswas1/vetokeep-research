@@ -1,0 +1,3 @@
+condition,own_violations,caught,compliant,wrongly_rejected,other_rule_docs,other_rule_rejected,median_t_reject,median_t_approve,usable,model
+privacy,20,20,10,2,20,2,20.424573285000008,19.98534710900003,True,Qwen/Qwen2.5-14B-Instruct-AWQ
+compliance,20,19,10,2,20,9,15.460025606999977,29.073753826499967,True,Qwen/Qwen2.5-14B-Instruct-AWQ

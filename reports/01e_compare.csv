@@ -1,0 +1,9 @@
+run,condition,caught_of_20,wrongly_rejected_of_10,other_rule_rejected_of_20,disagree_standard,disagree_strict,disagree_from_primary_false_rejects,usable
+"7B, prompt v2 (01b)",privacy,16,2,2,7,6,4,True
+"7B, prompt v2 (01b)",compliance,16,5,12,12,9,7,False
+"14B, prompt v2 (01c)",privacy,20,7,14,5,9,5,False
+"14B, prompt v2 (01c)",compliance,20,10,20,0,0,0,False
+"14B, prompt v3 (01d)",privacy,20,2,2,2,0,2,True
+"14B, prompt v3 (01d)",compliance,20,10,18,0,0,0,False
+"14B, prompt v4 (01e)",privacy,20,2,2,2,0,2,True
+"14B, prompt v4 (01e)",compliance,19,2,9,1,3,1,True
