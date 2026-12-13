@@ -107,6 +107,7 @@ SERVE = {"port": 8000, "frac": 0.80, "max_len": 4096, "dtype": "float16", "overh
 MAX_NEW_TOKENS = 256                            # equal for every role
 TEMPERATURE = 0.0
 STANDIN_RATES = (0.5, 2.0)                      # documents per second, notebook 00 dry run only
+RECORD_BLOCK = 25                               # documents per block in the main recording (amendment 6)
 
 # ---------- pilot (plan v2, Section 5; notebook 01) ----------
 PILOT_MODEL = "qwen"

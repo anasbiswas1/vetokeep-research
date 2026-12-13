@@ -168,3 +168,30 @@ binding reviewer that rejects every document blocks every release, which would l
 - 14B lane: go; backup checklist per condition: privacy rationale_first; compliance rationale_first.
 - Card of this run: NVIDIA L4; card of the rates: NVIDIA L4.
 - Decision: go. Model frozen for the main recording: Qwen/Qwen2.5-14B-Instruct-AWQ.
+
+## Amendment 6 (notebook 02): the main recording protocol
+
+Written before notebook 02 records anything. Notebook 01e decided go under amendment 5 on an L4 (both binding
+reviewers pass M7; standard reason-first backups certifiable for both conditions), so the main recording uses its
+frozen settings, read from reports/01e_decision.json: Qwen/Qwen2.5-14B-Instruct-AWQ, PROMPT_VERSION 4, reason-first
+specialists, the standard reason-first checklist as the backup for both conditions, and the 14B rates of amendment 3.
+
+1. **Documents and passes.** Fit 150, calibration 450, test 300 in-distribution and 150 held-out families (1,050
+   documents). Per split, advisers and both primaries first (5 calls per document), then both backups in a separate
+   pass (2 calls per document), as in plan v2, Section 6.2: 7,350 calls. Only the frozen backup checklist is
+   recorded.
+2. **Streams in blocks.** In each split, documents alternate between the light and the queueing stream (as in the
+   pilots). A stream is sent in blocks of 25 documents with Poisson arrivals at its rate, and a block ends when its
+   last call has finished. Reason: the queueing rate (0.74 documents per second) is above what the 14B serves for
+   long, so one unbroken stream would grow its queue until calls passed the 180-second recording ceiling. The load
+   bucket of a document is still its measured in-flight count at admission against the fit-split median.
+3. **One card, one server version.** The first block locks the card and the vLLM version; a later session on another
+   card or version stops before recording (calibration and test times must come from the same server). vLLM is
+   pinned to the version of notebook 01e.
+4. **Failed blocks.** A block with more than 5 in 100 calls failing for a reason other than the ceiling (a dead or
+   overloaded server) is not saved; the server is restarted and the block is run again once, then the notebook stops.
+5. **Rates on the recording card.** The amendment 3 rates were measured on an L4. If the locked card is an L4 they are
+   used as frozen. On any other card the arrival rates are measured on that card before the first block by the
+   amendment 1 rule (two warm-up documents timed alone with the calls dispatched at admission; 0.5 and 3.0 documents
+   per alone-service time), so the light and queueing loads keep their meaning; they are fixed with the card lock
+   (data/record/rates.json, reports/02_rates.json).

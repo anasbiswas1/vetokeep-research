@@ -1,0 +1,19 @@
+{
+  "alone_seconds": 1.7146078184999851,
+  "alone_all": [
+    2.368959110999981,
+    1.0602565259999892
+  ],
+  "low": 0.29161187450866877,
+  "high": 1.7496712470520126,
+  "factors": {
+    "low": 0.5,
+    "high": 3.0
+  },
+  "card": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "capability": "8.0",
+    "memory_gib": 79.25
+  },
+  "source": "measured on the recording card (amendment 6)"
+}
