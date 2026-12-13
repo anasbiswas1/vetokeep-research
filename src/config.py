@@ -143,6 +143,7 @@ CALLS = {
     "04": 2 * 450 * 7 + 300 * 7,                  # load and padding on the 450 test documents; evasion on the 300 that
                                                   # break a rule (amendment 7; content slowdown dropped in amendment 1)
     "06": 100 * 7 * 3,
+    "08": (150 + 450 + 450) * 7 + 300 * 7,           # Llama: the clean recording and backup evasion (amendment 10)
     "01b": 50 * 5 + 50 * 4,                      # advisers and reason-first primaries; reason-first backups, two checklists
     "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes
     "01d": 2 * (50 * 5 + 50 * 4),                # at most: the 01b passes for the 14B lane and, only if it digs, the 7B lane

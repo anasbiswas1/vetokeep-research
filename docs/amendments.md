@@ -255,3 +255,21 @@ Written before notebook 05 replays anything. Plan v2, Sections 6.2 to 6.4.
 4. **Outputs.** Every decision with its outcome flags (reports/05_decisions.csv.gz); outcome counts and rates with
    Wilson intervals per condition, split, schedule and policy; TIR per substitution group. Claims are checked in
    notebook 07.
+
+## Amendment 10 (notebook 08): the second model
+
+Written before notebook 08 records anything. Plan v2, Section 6.7: Llama-3.1-8B-Instruct follows the Qwen results
+with its own calibration, the clean condition, the targeted delay and backup evasion; reported as a separate test.
+
+1. **Model and prompts.** hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4 served by vLLM at the version locked by
+   notebook 02. The prompts (PROMPT_VERSION 4), reason-first specialists and the standard reason-first checklist as
+   both backups, exactly as frozen for Qwen in notebook 01e. No separate pilot: the Llama results are reported as
+   they come, including malformed replies and accuracy.
+2. **Rates and lock.** Arrival rates measured on the recording card for this model by the amendment 1 rule (two
+   warm-up documents timed alone; 0.5 and 3.0 documents per alone-service time) and fixed once with its own card and
+   vLLM lock (data/record_llama).
+3. **Recording.** The clean recording of the fit, calibration and test splits under the protocol of amendment 6
+   (7,350 calls) and the backup-evasion recording of the violating test documents under amendment 7 (2,100 calls).
+4. **Calibration and replay.** Calibration and freeze exactly as notebook 03 on the Llama fit and calibration
+   records; the replay of all ten policies on the Llama test records, clean and evasion, with no delay and under
+   every route-delay schedule, as amendment 9. Load and padding are not recorded for the second model.

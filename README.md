@@ -33,6 +33,7 @@ the specialist rejects.
 | 04 | Recorded attacks (amendment 7): load under junk bursts, padding into the next length bucket and backup evasion on the test splits, paired with the clean calls, on the locked card | GPU, resumable, same card as 02, 8,400 calls |
 | 05 | Replay (amendment 9): all ten policies on the clean and recorded-attack test records, with no delay and under every route-delay schedule, and the adaptive attacker per policy; decisions, outcome rates with Wilson intervals, TIR per substitution group | CPU, no model calls |
 | 06 | Live validation (amendment 8): VetoKeep, B9 and B4 deciding live on 100 in-distribution test documents with real timers, backup dispatch and a watchdog; agreement with replay, omega, time past the cap, verdict changes | GPU, resumable, same card as 02, at most 1,700 calls |
+| 08 | Second model (amendment 10): Llama 3.1 8B Instruct (4-bit AWQ) with its own rates and card lock; the clean recording and backup evasion, its own calibration and freeze, and the replay of every policy under every schedule; a separate test | GPU, resumable, 9,450 calls |
 
 ## Licence
 
