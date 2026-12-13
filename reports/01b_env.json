@@ -31,5 +31,5 @@
     "(EngineCore pid=3520) INFO 12-13 04:46:21 [utils.py:428] Using LBNHC KV cache layout.",
     "(EngineCore pid=3520) INFO 12-13 04:48:43 [gpu_worker.py:866] Available KV cache memory: 11.18 GiB"
   ],
-  "git_head_before_commit": "6670029b3ef0e2860a906a29e36577dd851f10c7"
+  "git_head_before_commit": "d4b0f8910942ee58495338b16f6fb2bc31467150"
 }
