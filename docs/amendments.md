@@ -238,3 +238,20 @@ timers and a watchdog on 100 test documents.
    watchdog firings; verdict changes against the clean recording of the same document and role. Notebook 07 checks
    C5 (every live VetoKeep decision by Lambda_k plus omega).
 4. **Calls.** 1,500 initial calls (100 documents, 5 roles, 3 policies) plus the backups VetoKeep sends, at most 200.
+
+## Amendment 9 (notebook 05): the replay plan
+
+Written before notebook 05 replays anything. Plan v2, Sections 6.2 to 6.4.
+
+1. **Conditions and schedules.** The clean test records (notebook 02) and the three recorded attacks (notebook 04)
+   are each replayed for all ten policies with no added delay and under every route-delay schedule: target the
+   violated condition's primary, a random role or all primaries, delta 1, 2, 5, 10 and 30 seconds. Backup evasion is
+   thereby combined with the worst-case delay as plan v2 asks, and load and padding are also shown under delay.
+2. **Adaptive attacker.** Against each policy separately, per test split, on the clean records: 20 probe documents
+   per template family spent on the 15 (target, delta) pairs in turn, then the pair with the most releases of the
+   attacker's own violating documents on the rest of the family (src/schedules.py).
+3. **Frozen inputs.** Tables, certificates and knobs from notebook 03, checked against the frozen fingerprint;
+   nothing is recalibrated. Under load the load bucket is read from the server's in-flight count (amendment 7).
+4. **Outputs.** Every decision with its outcome flags (reports/05_decisions.csv.gz); outcome counts and rates with
+   Wilson intervals per condition, split, schedule and policy; TIR per substitution group. Claims are checked in
+   notebook 07.

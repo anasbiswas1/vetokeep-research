@@ -119,7 +119,11 @@ def run(cases_list, tables: Tables, knobs: dict, policies=co.POLICIES, condition
                          "UD": o.decision == co.DEFER and case.label == "compliant",
                          "explained": (not (rel and ref == co.BLOCK)) or any(
                              dis[c] and p.substitute[c] for c in config.CONDITIONS),
-                         "cap": cap, "substitute_any": any(p.substitute.values())})
+                         "cap": cap, "substitute_any": any(p.substitute.values()),
+                         "sent": ",".join(o.backups), "admitted": p.admitted,
+                         **{f"prim_{c}": case.arrivals[config.PRIMARY[c]][0] for c in config.CONDITIONS},
+                         **{f"back_{c}": case.backups[c][0] for c in config.CONDITIONS},
+                         **{f"sub_{c}": p.substitute[c] for c in config.CONDITIONS}})
     return pd.DataFrame(rows)
 
 
