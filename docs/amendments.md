@@ -273,3 +273,28 @@ with its own calibration, the clean condition, the targeted delay and backup eva
 4. **Calibration and replay.** Calibration and freeze exactly as notebook 03 on the Llama fit and calibration
    records; the replay of all ten policies on the Llama test records, clean and evasion, with no delay and under
    every route-delay schedule, as amendment 9. Load and padding are not recorded for the second model.
+
+## Amendment 11 (notebook 07): how the claims are read
+
+Written before notebook 07 reads any result. Plan v2, Sections 6.5 and 6.6; frozen claim file of notebook 03.
+
+1. **Delay.** The targeted delay (C1 baselines, C4a) and the worst-case delay (C2) are read at delta 30 s, the
+   largest planned delay; every other delay is reported in notebook 05's tables.
+2. **C1.** (a) VetoKeep releases no document in an uncertified group under any condition or schedule, the adaptive
+   attacker included; (b) every VetoKeep TIR is explained by a recorded disagreement; (c) B1, B4 and B7 each have a
+   Wilson 95% lower bound above 0 for TIR under the targeted delay.
+3. **C2.** Per certified group (condition, length bucket): x = documents whose primary for that condition does not
+   approve and that VetoKeep releases under the all-primaries delay; n = documents of the group (the certificate's
+   own denominator). One-sided exact test of rate at most epsilon.
+4. **C3.** Joint primary miss (any primary later than its deadline) over test documents in admitted cells, clean;
+   one-sided exact test of rate at most alpha.
+5. **C4.** (a) Exact McNemar on paired compliant documents, compliant completion of VetoKeep against B9 under the
+   targeted delay; passes when VetoKeep completes more and the Holm-adjusted test rejects equality. (b) P95 decision
+   time on clean traffic, VetoKeep minus B6, paired bootstrap by template family; passes when the upper 95% limit is
+   below 0. Holm runs over the C2 groups, C3 and C4a at the 5% level.
+6. **C5.** Every live VetoKeep decision of notebook 06 by its cap Lambda_k plus omega, the largest timer lag.
+7. **Ablations (descriptive).** Hold the backup's approval until its window closes; labelled certificate (true
+   violations) against the label-free one; epsilon 0.05 and 0.20; one global deadline and per-reviewer calibration
+   with a union bound against the joint cells; the deterministic identifier scanner as the privacy backup; 50 and 100
+   calibration documents per group (20 random draws each) against 150. Verdict-first against rationale-first was
+   measured only in the pilots (notebooks 01 and 01b) and is cited from them.

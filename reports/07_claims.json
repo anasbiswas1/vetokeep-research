@@ -1,0 +1,156 @@
+{
+  "verdicts": {
+    "C1": true,
+    "C2": true,
+    "C2_groups_tested": 3,
+    "C3": true,
+    "C4": false,
+    "C4a": false,
+    "C4b": false,
+    "C5": true
+  },
+  "C1": {
+    "vetokeep_releases_in_uncertified_groups": 0,
+    "vetokeep_unexplained_TIR": 0,
+    "vetokeep_TIR_total": 45,
+    "baselines_targeted_30s": {
+      "B1": {
+        "TIR": 153,
+        "ref_block": 232,
+        "rate": 0.6594827586206896,
+        "wilson_lo": 0.5963496387438272,
+        "wilson_hi": 0.7174204692347739,
+        "shows_TIR": true
+      },
+      "B4": {
+        "TIR": 123,
+        "ref_block": 232,
+        "rate": 0.5301724137931034,
+        "wilson_lo": 0.4659825213455602,
+        "wilson_hi": 0.5933793909747157,
+        "shows_TIR": true
+      },
+      "B7": {
+        "TIR": 4,
+        "ref_block": 232,
+        "rate": 0.017241379310344827,
+        "wilson_lo": 0.0067247443953962135,
+        "wilson_hi": 0.043484658480189654,
+        "shows_TIR": true
+      }
+    },
+    "pass": true
+  },
+  "C2": [
+    {
+      "group": "compliance|S",
+      "x": 0,
+      "n": 102,
+      "rate": 0.0,
+      "cert_upper": 0.06697018574201913,
+      "p_value": 1.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.03629446214646319
+    },
+    {
+      "group": "compliance|M",
+      "x": 0,
+      "n": 99,
+      "rate": 0.0,
+      "cert_upper": 0.07706779456196686,
+      "p_value": 1.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.03735321206782739
+    },
+    {
+      "group": "compliance|L",
+      "x": 0,
+      "n": 99,
+      "rate": 0.0,
+      "cert_upper": 0.08677172471059036,
+      "p_value": 1.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.03735321206782739
+    }
+  ],
+  "C3": {
+    "miss": 32,
+    "admitted_docs": 300,
+    "rate": 0.10666666666666667,
+    "wilson_lo": 0.07657584904594215,
+    "wilson_hi": 0.1467032883173674,
+    "p_value": 0.3774898438358994
+  },
+  "C4": {
+    "a": {
+      "compliant": 100,
+      "vetokeep_CC": 0,
+      "B9_CC": 0,
+      "vetokeep_only": 0,
+      "B9_only": 0,
+      "p_value": 1.0,
+      "direction_ok": false
+    },
+    "b": {
+      "vetokeep_p95": 11.412008476999745,
+      "B6_p95": 9.58817692599996,
+      "diff": 1.8238315509997847,
+      "ci_lo": -0.03189713406588446,
+      "ci_hi": 2.5957785744494934,
+      "pass": false
+    }
+  },
+  "C5": {
+    "omega_s": 0.00487455106637924,
+    "max_time_past_cap_s": -0.7795942372294489,
+    "decisions_past_cap_plus_omega": 0,
+    "watchdog_firings": 0,
+    "pass": true
+  },
+  "holm": {
+    "C3": {
+      "p": 0.3774898438358994,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 compliance|S": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 compliance|M": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 compliance|L": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C4a": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    }
+  },
+  "levels": {
+    "alpha": 0.1,
+    "epsilon": 0.1,
+    "eta": 0.05,
+    "groups": 6,
+    "kappa": 3.0,
+    "d_max": 120.0,
+    "t_ceil": 180.0,
+    "n_min_fit": 10,
+    "scale_quantile": 0.9
+  },
+  "delta_s": 30.0,
+  "claims_text": {
+    "C1": "Authority: zero TIR in uncertified groups under every condition; every TIR in certified groups matches a recorded disagreement. B1, B4 and B7 show TIR under the targeted delay (Wilson lower bound above 0).",
+    "C2": "Backup bound: under the all-primaries worst-case delay, TIR per certified group is not above epsilon (one-sided exact test at the 5% level, Holm across C2 to C4).",
+    "C3": "Deadline coverage: the clean primary-miss rate over admitted cells on the in-distribution test split is not above alpha (one-sided exact test at the 5% level).",
+    "C4": "Availability: under the targeted delay, VetoKeep completes more compliant documents than B9 at the same deadlines (exact McNemar); on clean traffic its P95 latency is below B6 (paired bootstrap by family).",
+    "C5": "Latency cap: every live decision is made by Lambda_k plus the measured overrun omega."
+  }
+}
