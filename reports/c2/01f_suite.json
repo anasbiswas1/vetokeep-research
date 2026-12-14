@@ -1,0 +1,12 @@
+{
+  "test_in": {
+    "documents": 300,
+    "sha256_16": "2d691516e43d6619",
+    "shared_with_cycle_1": 0
+  },
+  "test_out": {
+    "documents": 150,
+    "sha256_16": "3329d0cbe9c57c67",
+    "shared_with_cycle_1": 0
+  }
+}

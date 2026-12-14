@@ -108,22 +108,30 @@ def deadlines(q: dict, scores: pd.DataFrame, roles_by_condition: dict, alpha: fl
     return lam, D
 
 
-def certificate(cal_initial: pd.DataFrame, cal_backup: pd.DataFrame, docs: pd.DataFrame) -> pd.DataFrame:
-    """Equations (6) to (8): disagreement counts and Clopper-Pearson limits per (condition, length bucket)."""
+def certificate(cal_initial: pd.DataFrame, cal_backup: pd.DataFrame, docs: pd.DataFrame, labelled=None,
+                eps: float | None = None) -> pd.DataFrame:
+    """Equations (6) to (8): error counts and Clopper-Pearson limits per (condition, length bucket).
+    Label-free (cycle 1): the event counted is "primary rejects or is malformed, backup approves".
+    Labelled (cycle 2, amendment 12): the event counted is "the document breaks the condition, backup approves", so the
+    limit bounds the rate at which a stand-in backup lets a real violation through. The column keeps the name
+    "disagree" in both modes; "mode" says which event it counts."""
+    labelled = config.labelled_certificate() if labelled is None else labelled
+    eps = config.EPSILON if eps is None else eps
     conf = 1 - config.ETA / config.N_GROUPS
     rows = []
     for c in config.CONDITIONS:
-        p = cal_initial[cal_initial["role"] == config.PRIMARY[c]].set_index("doc_id")["verdict"]
+        pri = cal_initial[cal_initial["role"] == config.PRIMARY[c]].set_index("doc_id")
         b = cal_backup[cal_backup["role"] == config.BACKUP[c]].set_index("doc_id")["verdict"]
-        both = pd.DataFrame({"p": p, "b": b}).dropna()
+        both = pd.DataFrame({"p": pri["verdict"], "label": pri["label"], "b": b}).dropna()
         both["bucket"] = [docs.loc[d, "bucket"] for d in both.index]
         for bucket, _, _ in config.LENGTH_BUCKETS:
             g = both[both["bucket"] == bucket]
-            d = int(((g["p"].isin([config.REJECT, config.MALFORMED])) & (g["b"] == config.APPROVE)).sum())
+            bad = (g["label"] == c) if labelled else g["p"].isin([config.REJECT, config.MALFORMED])
+            d = int((bad & (g["b"] == config.APPROVE)).sum())
             n = int(len(g))
             u = stats.cp_upper(d, n, conf)
             rows.append({"condition": c, "bucket": bucket, "n": n, "disagree": d, "upper": u,
-                         "certified": bool(n > 0 and u <= config.EPSILON)})
+                         "certified": bool(n > 0 and u <= eps), "mode": "labelled" if labelled else "label_free"})
     return pd.DataFrame(rows)
 
 

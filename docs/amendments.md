@@ -298,3 +298,43 @@ Written before notebook 07 reads any result. Plan v2, Sections 6.5 and 6.6; froz
    with a union bound against the joint cells; the deterministic identifier scanner as the privacy backup; 50 and 100
    calibration documents per group (20 random draws each) against 150. Verdict-first against rationale-first was
    measured only in the pilots (notebooks 01 and 01b) and is cited from them.
+
+## Amendment 12 (notebook 01f): cycle 2
+
+Written before anything of cycle 2 is run, after notebooks 02 to 09b of cycle 1. Cycle 1 confirmed C1, C3 and C5 but
+not C4: under the targeted delay VetoKeep completed no more compliant documents than B9, because only the compliance
+backup was certified. The label-free certificate counted every document that the privacy specialist rejected and its
+backup approved; the specialist wrongly rejects about one compliant document in four, so the count was mostly the
+specialist's own false alarms. Both backups also rejected about half of the compliant documents. Cycle 1 stays as
+committed; cycle 2 is a new, separate run with its own reports (reports/c2), figures (figures/c2), test documents
+(suite_data/c2) and records (data/c2).
+
+1. **Labelled certificate.** Equations (6) to (8) count, per group (condition c, length bucket), the calibration
+   documents that break c and that the backup approves; n stays the group's calibration documents. The upper limit
+   then bounds the rate at which a stand-in backup lets a real violation through, which is the harm that matters.
+   It needs labelled calibration documents (exact in this suite; audited samples in a deployment). Theorem 2 holds
+   with this event in place of the disagreement event; Theorem 1 is unchanged. Claim C2 reads accordingly: under the
+   all-primaries delay of 30 s, per certified group, the share of documents that break the group's condition and are
+   released. epsilon, eta and the six groups are unchanged.
+2. **Quote-check backups.** Two candidate checklists (src/policy.py, QUOTE_CHECK): the same four items per
+   condition as before, the policy's own allowed list written as things that are never a reason to reject, and one
+   rule: reject only on an exact quote, and approve if the quote is on that list; the second candidate adds four
+   made-up example sentences. Advisers and primaries keep their 01e prompts (PROMPT_VERSION 4).
+3. **Gate, on tuning documents only.** Notebook 01f runs both candidates for both backups on the 50 pilot
+   documents and the 150 cycle-1 fit documents (no calibration or test document). A backup passes if it rejects at
+   most 15 in 100 compliant documents, rejects at least 90 in 100 documents that break its condition and returns at
+   most 5 in 100 malformed replies. Per condition the passing candidate with the fewest false rejects is frozen (ties:
+   more caught, then the shorter checklist). If a condition has no passing candidate, the decision is dig: new
+   candidates are written and tried on the same tuning documents, and nothing of cycle 2 is recorded meanwhile.
+4. **Fresh test splits.** test_in (300) and test_out (150) are drawn again with generator version 2: the same
+   families, length buckets and labels, new seeds, ids such as test_in-v2-0012. Fit and calibration documents are
+   those of cycle 1. When notebook 02c runs on the card and vLLM version of the cycle-1 recording, the cycle-1 fit and
+   calibration records of advisers and primaries (whose prompts are unchanged) and the cycle-1 rates are copied in,
+   and only the new backups and the fresh test splits are recorded; on any other card everything is recorded under
+   a new lock and the rates are measured by the amendment 1 rule.
+5. **Live validation.** Each of VetoKeep, B9 and B4 gets its own 100 in-distribution test documents (50 per stream),
+   so no document is sent twice and the server's prompt cache, on as in every recording, cannot speed up a later
+   policy (in cycle 1 the policies shared documents, and B9 and B4 ran on cached documents).
+6. **Unchanged.** Plan v2 claims C1, C3, C4 and C5 and their reading (amendment 11), the attack conditions
+   (amendment 7), the replay plan (amendment 9), the second model (amendment 10, with the cycle-2 backups and the
+   labelled certificate), the ablations (the certificate ablation now shows the label-free certificate), figures.

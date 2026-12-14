@@ -71,8 +71,17 @@ def test_units_pair_the_policies():
         for b in range(2):
             assert len({live.seed_of((p, s, b)) for p in live.POLICIES}) == 1
     docs = live.live_docs()
-    assert {k: len(v) for k, v in docs.items()} == {"low": 50, "high": 50}
+    assert {k: len(v) for k, v in docs.items()} == {(p, s): 50 for p in live.POLICIES for s in live.STREAMS}
     assert all(d.split == "test_in" for v in docs.values() for d in v)
+    assert len({d.doc_id for v in docs.values() for d in v}) == 100            # cycle 1: the policies share documents
+
+
+def test_cycle2_live_documents_are_disjoint(monkeypatch):
+    monkeypatch.setattr(config, "CYCLE", 2)
+    monkeypatch.setattr(live.recording, "docs", lambda split: live.recording.suite.build_split(split, 2))
+    docs = live.live_docs()
+    ids = [d.doc_id for v in docs.values() for d in v]
+    assert len(ids) == 300 and len(set(ids)) == 300 and all("-v2-" in i for i in ids)
 
 
 @pytest.mark.parametrize("seed", range(3))

@@ -37,6 +37,15 @@ the specialist rejects.
 | 08 | Second model (amendment 10): Llama 3.1 8B Instruct (4-bit AWQ) with its own rates and card lock; the clean recording and backup evasion, its own calibration and freeze, and the replay of every policy under every schedule; a separate test | GPU, resumable, 9,450 calls |
 | 09 | Figures at 600 dpi (PNG and PDF) with the paper's names: mechanism, framework, authority map, latency, attack strength, coverage; LaTeX tables of the main outcomes and the claims | CPU, no model calls |
 | 09b | Figures v2: Fig. 1 shows B4 (fail-open timeout) releasing a privacy violation before its late reject while VetoKeep defers; layout fixes to Figs. 3, 4 and 6 | CPU, no model calls |
+| 01f | Cycle 2 (amendment 12): fresh test splits, two quote-check backup checklists tried on the pilot and cycle-1 fit documents only, a gate, and the frozen cycle-2 settings with the labelled certificate | GPU, 800 calls |
+| 02c | Cycle 2 clean recording: new backups on fit and calibration and the fresh test splits (the cycle-1 records of advisers and primaries are reused on the same card) | GPU, resumable, at most 7,350 calls |
+| 03c | Cycle 2 calibrate and freeze with the labelled certificate | CPU, no model calls |
+| 04c | Cycle 2 recorded attacks on the fresh test splits | GPU, resumable, 8,400 calls |
+| 05c | Cycle 2 replay of every policy, condition and schedule, and the adaptive attacker | CPU, no model calls |
+| 06c | Cycle 2 live validation, each policy on its own 100 documents | GPU, resumable, at most 1,700 calls |
+| 07c | Cycle 2 claims C1 to C5, separate tests, exclusion bias, ablations | CPU, no model calls |
+| 08c | Cycle 2 second model (Llama 3.1 8B) | GPU, resumable, 9,450 calls |
+| 09c | Cycle 2 figures at 600 dpi and LaTeX tables (figures/c2) | CPU, no model calls |
 
 ## Licence
 

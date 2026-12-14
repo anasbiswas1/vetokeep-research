@@ -1,0 +1,22 @@
+{
+  "decision": "dig",
+  "chosen": {
+    "privacy": "quote_check"
+  },
+  "why": {
+    "privacy": "quote_check: caught 70 of 70, rejected 5 of 60 compliant, malformed 0",
+    "compliance": "no candidate passes the gate"
+  },
+  "forced_in_dry_run": false,
+  "gate": {
+    "false_max": 0.15,
+    "caught_min": 0.9,
+    "malformed_max": 0.05
+  },
+  "frozen": null,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  }
+}

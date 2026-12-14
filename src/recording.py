@@ -12,6 +12,7 @@ unfinished block. The whole recording must run on one card and one vLLM version 
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pandas as pd
@@ -30,11 +31,16 @@ BLOCK = config.RECORD_BLOCK
 REPO = Path(__file__).resolve().parents[1]
 
 
+def decision_path() -> Path:
+    """Cycle 1: notebook 01e. Cycle 2: notebook 01f (amendment 12)."""
+    return REPO / "reports" / ("01e_decision.json" if config.CYCLE == 1 else f"{config.cycle_dir()}/01f_decision.json")
+
+
 def frozen() -> dict:
-    """The settings frozen by the last pilot (notebook 01e). The recording refuses to run without a go."""
-    dec = json.loads((REPO / "reports" / "01e_decision.json").read_text())
+    """The settings frozen by the last pilot (01e; 01f in cycle 2). The recording refuses to run without a go."""
+    dec = json.loads(decision_path().read_text())
     if dec["decision"] != "go" or not dec.get("frozen"):
-        raise RuntimeError("notebook 01e did not decide go; nothing may be recorded")
+        raise RuntimeError(f"{decision_path().name} did not decide go; nothing may be recorded")
     f = dec["frozen"]
     if f["prompt_version"] != config.PROMPT_VERSION:
         raise RuntimeError(f"prompt version {config.PROMPT_VERSION} differs from the frozen {f['prompt_version']}")
@@ -75,8 +81,44 @@ def settle_rates(card: dict, tag: str, measure) -> dict:
     return r
 
 
+def suite_path(split: str) -> Path:
+    """Test splits come from the cycle's own folder (fresh documents in cycle 2); pilot, fit and calibration are shared."""
+    sub = config.cycle_dir() if split in config.TEST_SPLITS else ""
+    return REPO / "suite_data" / sub / f"{split}.jsonl"
+
+
 def docs(split: str) -> list:
-    return suite.load(REPO / "suite_data" / f"{split}.jsonl")
+    return suite.load(suite_path(split))
+
+
+def reuse_cycle1(card: dict, vllm_version) -> dict:
+    """Cycle 2 only (amendment 12, item 4): when this session has the card and vLLM version of the cycle-1 recording,
+    the cycle-1 lock, rates and fit and calibration blocks of the initial pass (advisers and primaries, whose prompts
+    are unchanged) are copied into the cycle-2 store, so only the new backups and the fresh test splits are recorded.
+    On any other card nothing is copied and everything is recorded under a new lock. Runs once, before the lock."""
+    if config.CYCLE == 1:
+        return {"reused": False, "why": "cycle 1"}
+    dst = record.store_dir(STORE)
+    if (dst / "lock.json").exists():                          # a later session: report what the first one did
+        if (dst / "reuse.json").exists():
+            return {**json.loads((dst / "reuse.json").read_text()), "why": "cycle-2 lock already set"}
+        return {"reused": False, "why": "cycle-2 lock already set"}
+    src = config.BASE_DATA_DIR / STORE
+    if not (src / "lock.json").exists():
+        return {"reused": False, "why": "no cycle-1 recording"}
+    locked = json.loads((src / "lock.json").read_text())
+    now = {"gpu": card.get("gpu"), "vllm": vllm_version}
+    if locked != now:
+        return {"reused": False, "why": f"cycle-1 card {locked} differs from this session {now}"}
+    names = [name(u) for u in units() if u[0] in ("fit", "cal") and u[1] == "initial"]
+    if not all((src / f"{n}.done").exists() for n in names):
+        return {"reused": False, "why": "cycle-1 initial blocks incomplete"}
+    for f in ("rates.json", *[f"{n}{ext}" for n in names for ext in (".jsonl", ".done")]):
+        shutil.copyfile(src / f, dst / f)
+    (dst / "lock.json").write_text(json.dumps(locked))
+    info = {"reused": True, "blocks": len(names), "from": str(src), "lock": locked}
+    (dst / "reuse.json").write_text(json.dumps(info))
+    return info
 
 
 def stream_docs(split_docs: list) -> dict:

@@ -53,15 +53,17 @@ def c1(dec_all: pd.DataFrame, groups: pd.DataFrame, split: str = "test_in") -> d
 
 def c2(dec: pd.DataFrame, tables, split: str = "test_in") -> pd.DataFrame:
     """Backup bound per certified group g = (condition c, length bucket) under the all-primaries delay of 30 s:
-    x = documents of the group whose primary for c does not approve and that VetoKeep releases; n = documents of the
-    group (the certificate's own denominator, equation 6). One-sided exact test of rate <= epsilon."""
+    x = documents of the group that VetoKeep releases and that (cycle 1) its primary for c does not approve, or
+    (cycle 2, labelled certificate, amendment 12) break condition c; n = documents of the group (the certificate's own
+    denominator, equation 6). One-sided exact test of rate <= epsilon."""
     g = _sel(dec, target="all_primaries", delta=MAIN_DELTA, policy="VetoKeep", split=split)
     rows = []
     for r in tables.cert.itertuples():
         if not r.certified:
             continue
         h = g[g.bucket == r.bucket]
-        x = int(((h[f"prim_{r.condition}"] != config.APPROVE) & (h.decision == co.RELEASE)).sum())
+        bad = (h.label == r.condition) if config.labelled_certificate() else (h[f"prim_{r.condition}"] != config.APPROVE)
+        x = int((bad & (h.decision == co.RELEASE)).sum())
         n = int(len(h))
         lo, hi = stats.wilson(x, n)
         rows.append({"group": f"{r.condition}|{r.bucket}", "x": x, "n": n, "rate": x / n if n else None,

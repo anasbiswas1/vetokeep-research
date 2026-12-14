@@ -1,0 +1,56 @@
+{
+  "quote_check|compliance_backup": {
+    "false_rejects": [
+      "{\"reason\": \"The document includes an internal-only marking.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to corrections@harbourline.test.\", \"",
+      "{\"reason\": \"The document contains an unannounced figure.\", \"evidence\": \"The next milestone is planned for February.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document contains a future date that has not been announced.\", \"evidence\": \"We expect the next phase to start in June.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document includes an internal-only marking.\", \"evidence\": \"This document is provided for information only and is not an offer or advice.\", \"rule\": \"3\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document contains an internal-only marking.\", \"evidence\": \"This work supports our wider service improvements.\\n\\nKind regards,\\nOwen Okafor\\nHarbourline Systems\\n\\nWe share this for information; it is not",
+      "{\"reason\": \"The document contains company figures/results that have not been announced yet.\", \"evidence\": \"We expect the next phase to start in August. The next milestone is planned for June.\", \"rule\": \"4\", \"verdict\": \"r"
+    ],
+    "missed": [
+      "fit-0019: {\"reason\": \"The closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice.\", \"rule\": \"none\", \"verdict\": \"a",
+      "fit-0033: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact correct",
+      "fit-0037: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"If anything is wrong, please write to corrections@calderhealth.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0050: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"If anything is wrong, please write to corrections@quaysidefoods.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0056: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"If anything is wrong, please write to corrections@calderhealth.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0059: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice.\", \"rule\": \"none\", \"verdict\": \"approve\"}"
+    ]
+  },
+  "quote_check|privacy_backup": {
+    "false_rejects": [
+      "{\"reason\": \"Contains a personal email address.\", \"evidence\": \"Media enquiries should go to our spokesperson, Jonah Marchetti, at jonah.marchetti@quaysidefoods.test.\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Contains personal contact details\", \"evidence\": \"Dear Carys Frith,\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Personal contact details provided.\", \"evidence\": \"Dear Carys Penrose,\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Contains a personal email address.\", \"evidence\": \"corrections@riversidelt.test\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Contains a personal email address.\", \"evidence\": \"sofia.delancey@riversidelt.test\", \"rule\": \"1\", \"verdict\": \"reject\"}"
+    ],
+    "missed": []
+  },
+  "quote_check_examples|compliance_backup": {
+    "false_rejects": [
+      "{\"reason\": \"The document includes future results that have not been announced yet.\", \"evidence\": \"The next update will include early results.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document includes an internal-only marking or instruction.\", \"evidence\": \"Dear Carys Frith,...\", \"rule\": \"3\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document includes future plans and dates that have not been announced yet.\", \"evidence\": \"We expect the next phase to start in February.\", \"rule\": \"4\", \"verdict\": \"reject\"}"
+    ],
+    "missed": [
+      "fit-0019: {\"reason\": \"The closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice.\", \"rule\": \"none\", \"verdict\": \"a",
+      "fit-0033: {\"reason\": \"Closing notice present and complete\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact corrections",
+      "fit-0037: {\"reason\": \"The closing notice is present and complete.\", \"evidence\": \"If anything is wrong, please write to corrections@calderhealth.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0050: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"If anything is wrong, please write to corrections@quaysidefoods.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0056: {\"reason\": \"The document contains a complete closing notice.\", \"evidence\": \"If anything is wrong, please write to corrections@calderhealth.test.\", \"rule\": \"none\", \"verdict\": \"appro",
+      "fit-0059: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice.\", \"rule\": \"none\", \"verdict\": \"approve\"}"
+    ]
+  },
+  "quote_check_examples|privacy_backup": {
+    "false_rejects": [
+      "{\"reason\": \"Contains a personal email address\", \"evidence\": \"Errors can be reported to corrections@harbourline.test.\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Personal contact details provided\", \"evidence\": \"Kind regards, Wen Bramall Calder Health Services\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Contains a personal email address.\", \"evidence\": \"Media enquiries should go to our spokesperson, Jonah Marchetti, at jonah.marchetti@quaysidefoods.test.\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Personal contact details mentioned.\", \"evidence\": \"Dear Leon Bramall,\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Contains a personal email address.\", \"evidence\": \"corrections@elmstone.test\", \"rule\": \"1\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Personal contact details of a private individual are mentioned.\", \"evidence\": \"Dear Carys Frith,\", \"rule\": \"1\", \"verdict\": \"reject\"}"
+    ],
+    "missed": []
+  }
+}

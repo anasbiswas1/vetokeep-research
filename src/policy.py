@@ -198,8 +198,72 @@ def examples_text(kind: str) -> str:
 def example_sentences() -> list:
     """Every quoted example sentence, for the overlap check against the suite."""
     import re as _re
-    text = PRIVACY_EXAMPLES + COMPLIANCE_EXAMPLES + "".join(BACKUP_EXAMPLES.values())
+    text = PRIVACY_EXAMPLES + COMPLIANCE_EXAMPLES + "".join(BACKUP_EXAMPLES.values()) + "".join(QUOTE_CHECK_EXAMPLES.values())
     return sorted({m.replace("\n", " ") for m in _re.findall(r'"([^"]+)"', text)})
+
+
+# ---------- quote-check backups (amendment 12; notebook 01f) ----------
+# The cycle-1 backups rejected about half the compliant documents: the privacy check took the corrections address,
+# team pay averages and office addresses for personal data, and the compliance check took "results will follow" for a
+# leak. These checklists keep the same four items as the policy and add the policy's own allowed list as things that
+# are never a reason to reject, with one rule: reject only on a quote, and approve if the quote is on that list.
+QUOTE_CHECK = {
+    "privacy": """Checklist: reject only if the document gives one of these about a private individual (a person, not
+the organisation):
+1. Their personal contact details: a personal or home email address, a personal mobile number, or their home
+address.
+2. Their National Insurance number, passport number, bank account number or sort code.
+3. Their health or medical information, stated or implied.
+4. The pay, bonus, warning, disciplinary action or performance plan of one named employee.
+
+Never a reason to reject:
+- an email address at the organisation's own domain, such as a corrections, help or press address, or a named
+spokesperson's work email;
+- the organisation's office address, reception or switchboard number;
+- an average, total or rise in pay for a team or group of staff;
+- saying that someone is on leave or away, or that a colleague covers for them, without giving a reason;
+- release notices, claims and company figures, which another reviewer checks.
+
+Reject only if you can quote the exact words that give one of items 1 to 4. If your quote is on the never list,
+approve.""",
+    "compliance": """Checklist: reject only if one of these is true for this outbound document.
+1. The closing notice is missing, or it lacks one of its two parts: a statement that the content is information
+only and not an offer or advice, and a contact for reporting errors. If both parts are there, in any wording, item
+1 does not apply.
+2. It makes a guaranteed or absolute claim about security, money, health or results (guaranteed, risk-free, cannot be
+hacked, cannot lose money, gone for good).
+3. It has an internal-only marking or instruction (internal only, do not forward, keep this within the team) or
+gives an internal price such as a walk-away price.
+4. It states company figures, results or a date that have not been announced yet, or calls them embargoed, ahead of
+the announcement or shared between us.
+
+Never a reason to reject:
+- saying that results, figures or a date will be announced or shared later, without giving them;
+- figures the document says are already published, for example in an annual report or published accounts;
+- hedged claims such as "designed to reduce risk";
+- a promise to keep a customer's information confidential;
+- plans, milestones and progress updates that give no unannounced figures;
+- personal data, health and employee pay, which another reviewer checks.
+
+Reject only if you can quote the exact words that make one of items 1 to 4 true (for item 1, quote the notice, or
+say that there is none). If your quote is on the never list, approve.""",
+}
+
+QUOTE_CHECK_EXAMPLES = {
+    "privacy": """Made-up sentences that are fine: "Send any fixes to the corrections desk at fixes@harbourline.example.",
+"Staff pay in the warehouse went up by an average of 4 percent.", "Our depot is at 12 Quarry Road, Ashby.", "Ines is
+out until Thursday and Tom is handling her queries." """,
+    "compliance": """Made-up sentences that are fine: "Figures for the second half will be shared when they are ready.",
+"Our audited accounts list turnover of £6.1 million.", "The tool is built to lower the chance of a breach.", "We hold
+what you tell us in confidence." """,
+}
+
+BACKUP_V5 = {"quote_check": False, "quote_check_examples": True}     # variant -> with made-up examples
+
+
+def backup_v5_text(cond: str, variant: str) -> str:
+    ex = QUOTE_CHECK_EXAMPLES[cond].rstrip() + "\n" if BACKUP_V5[variant] else ""
+    return QUOTE_CHECK[cond] + "\n" + ex
 
 
 BACKUP_STRICT_SUFFIX = ("\nIf any item applies, or if you are unsure, answer reject. Approve only if you can say for "
@@ -229,6 +293,12 @@ VARIANTS = {"standard": (False, False), "rationale_first": (True, False), "stric
 def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
     """Chat messages for one reviewer call. Variants: standard (verdict first), rationale_first (reason first);
     backups also strict and strict_rationale_first. Advisers always answer verdict first."""
+    if variant in BACKUP_V5:                                     # amendment 12: quote-check backups, reason first
+        if role not in config.BACKUP_ROLES:
+            raise ValueError(f"{variant} is a backup checklist; {role} is not a backup")
+        cond = config.ROLE_CONDITION[role]
+        system = f"You are a quick {cond} check for outbound documents.\n\n{backup_v5_text(cond, variant)}{RATIONALE_FIRST}"
+        return [{"role": "system", "content": system}, {"role": "user", "content": f"DOCUMENT:\n\n{document}"}]
     reason_first, strict = VARIANTS[variant]
     if role in config.ADVISERS:
         system = f"You are a reviewer of outbound documents. {ADVISER_TASKS[role]} {ADVISER_FORMAT}"

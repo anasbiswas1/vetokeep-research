@@ -137,11 +137,23 @@ CLAIMS = {
 }
 
 
+CLAIMS_C2 = {**CLAIMS,
+             "C2": "Backup bound (amendment 12): under the all-primaries worst-case delay, the share of documents per "
+                   "certified group that break the group's condition and are released is not above epsilon (one-sided "
+                   "exact test at the 5% level, Holm across C2 to C4)."}
+
+
+def claims_text() -> dict:
+    return CLAIMS if config.CYCLE == 1 else CLAIMS_C2
+
+
 def claim_file(tables: replay.Tables, knobs: dict, records_sha: str, complete: dict) -> dict:
     t = tables_dict(tables)
     t_sha = hashlib.sha256(json.dumps(t, sort_keys=True, default=str).encode()).hexdigest()[:16]
-    return {"plan": config.PLAN_VERSION, "prompt_version": config.PROMPT_VERSION,
-            "records": {"file": "reports/02_records.csv", "sha256_16": records_sha, "complete": complete["ok"]},
+    rec = "/".join(x for x in ("reports", config.cycle_dir(), "02_records.csv") if x)
+    return {"plan": config.PLAN_VERSION, "prompt_version": config.PROMPT_VERSION, "cycle": config.CYCLE,
+            "certificate": "labelled" if config.labelled_certificate() else "label_free",
+            "records": {"file": rec, "sha256_16": records_sha, "complete": complete["ok"]},
             "levels": {"alpha": config.ALPHA, "epsilon": config.EPSILON, "eta": config.ETA, "groups": config.N_GROUPS,
                        "kappa": config.KAPPA, "d_max": config.D_MAX, "t_ceil": config.T_CEIL,
                        "n_min_fit": config.N_MIN_FIT, "scale_quantile": config.SCALE_QUANTILE},
@@ -149,4 +161,4 @@ def claim_file(tables: replay.Tables, knobs: dict, records_sha: str, complete: d
             "attacks": {"delays": list(config.DELAYS), "targets": list(config.TARGETS),
                         "adaptive_queries": config.ADAPTIVE_QUERIES},
             "test_splits": {"in_distribution": "test_in", "held_out_families": "test_out"},
-            "claims": CLAIMS}
+            "claims": claims_text()}

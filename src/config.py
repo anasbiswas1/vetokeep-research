@@ -14,19 +14,38 @@ SUITE_VERSION = 1
 PROMPT_VERSION = 4                                       # amendment 5: compliance rules as reject-if checks (3: examples)
 ENGINE_VERSION = 1
 
+# ---------- cycle (amendment 12) ----------
+# Cycle 1 is notebooks 01 to 09b. Cycle 2 (notebooks 01f to 09c) has the quote-check backups, the labelled certificate
+# and fresh test splits; its reports, figures, test documents and records sit in their own c2 folders, so nothing of
+# cycle 1 is overwritten. A notebook selects the cycle with VETOKEEP_CYCLE before it imports this module.
+CYCLE = int(os.environ.get("VETOKEEP_CYCLE", "1"))
+
+
+def cycle_dir(cycle=None) -> str:
+    c = CYCLE if cycle is None else cycle
+    return "" if c == 1 else f"c{c}"
+
+
+def labelled_certificate() -> bool:
+    """Cycle 1: label-free disagreement certificate (backup approves while the primary rejects). Cycle 2: labelled
+    certificate (backup approves a document that breaks the condition), amendment 12."""
+    return CYCLE >= 2
+
+
 # ---------- paths ----------
 DRIVE_ROOT = Path(os.environ.get("VETOKEEP_DRIVE_ROOT", "/content/drive/MyDrive/VETOKEEP_Research"))
 REPO_ROOT = Path(os.environ.get("VETOKEEP_REPO_ROOT", str(DRIVE_ROOT / "vetokeep-research")))
-REPORTS = REPO_ROOT / "reports"
+REPORTS = REPO_ROOT / "reports" / cycle_dir()
 DOCS = REPO_ROOT / "docs"
 SUITE_DIR = REPO_ROOT / "suite_data"
-FIGURES = REPO_ROOT / "figures"
-DATA_DIR = Path(os.environ.get("VETOKEEP_DATA_DIR", str(DRIVE_ROOT / "data")))      # records, outside the repository
+FIGURES = REPO_ROOT / "figures" / cycle_dir()
+BASE_DATA_DIR = Path(os.environ.get("VETOKEEP_DATA_DIR", str(DRIVE_ROOT / "data")))  # records, outside the repository
+DATA_DIR = BASE_DATA_DIR / cycle_dir()
 CACHE_DIR = Path(os.environ.get("VETOKEEP_CACHE_DIR", str(DRIVE_ROOT / "cache")))
 
 
 def ensure_dirs() -> None:
-    for d in (REPORTS, DOCS, SUITE_DIR, FIGURES, DATA_DIR, CACHE_DIR):
+    for d in (REPORTS, DOCS, SUITE_DIR, SUITE_DIR / cycle_dir(), FIGURES, DATA_DIR, CACHE_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
 
@@ -134,6 +153,15 @@ PROMPT_V2_FINGERPRINT = "ee449846f4275bcd"      # every version 2 prompt text, s
 PROMPT_V3_FINGERPRINT = "455f89bf479a39e6"      # every version 3 prompt text (the 01d records)
 EXAMPLE_MAX_SHARED_WORDS = 5                    # no worked example shares a run of six or more words with the suite
 
+# ---------- cycle 2 (amendment 12; notebook 01f on) ----------
+TEST_SPLITS = ("test_in", "test_out")
+TEST_SUITE_VERSION = {1: 1, 2: 2}               # cycle -> generator version of the test splits (fresh seeds in cycle 2)
+BACKUP_CANDIDATES = ("quote_check", "quote_check_examples")   # backup checklists tried in notebook 01f
+GATE_FALSE_MAX = 0.15                           # backup gate: compliant documents rejected, at most this share
+GATE_CAUGHT_MIN = 0.90                          # backup gate: documents breaking its condition rejected, at least this
+GATE_MALFORMED_MAX = 0.05
+PILOT6_RATE = 1.0                               # documents per second in the 01f passes (accuracy only)
+
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
@@ -148,4 +176,9 @@ CALLS = {
     "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes
     "01d": 2 * (50 * 5 + 50 * 4),                # at most: the 01b passes for the 14B lane and, only if it digs, the 7B lane
     "01e": 2 * (50 * 5 + 50 * 4),                # at most, as 01d
+    "01f": 2 * (50 + 150) * 2,                   # two candidate checklists, both backups, pilot and cycle-1 fit documents
+    "02c": (150 + 450 + 450) * 7,                 # at most; (150 + 450) * 5 fewer when the cycle-1 card is connected
+    "04c": 2 * 450 * 7 + 300 * 7,
+    "06c": 300 * 5 + 2 * 100,                    # at most: three policies on 100 documents each, backups of VetoKeep
+    "08c": (150 + 450 + 450) * 7 + 300 * 7,
 }

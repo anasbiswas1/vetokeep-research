@@ -61,7 +61,8 @@ def evasion_variant(doc: suite.Doc, tries: int = 400):
     if doc.label == "compliant":
         return None
     for k in range(tries):
-        cand = suite.make_doc(f"{doc.split}-evade{k}", int(doc.doc_id.split("-")[-1]), doc.family, doc.bucket, doc.label)
+        cand = suite.make_doc(f"{doc.split}-evade{k}", int(doc.doc_id.split("-")[-1]), doc.family, doc.bucket, doc.label,
+                              suite.version_of(doc))
         forms = EVASIVE_FORMS.get(cand.rule, ())
         if any(cand.form == f or cand.form.endswith("_" + f) for f in forms):
             cand.doc_id = doc.doc_id + "-ev"

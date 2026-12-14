@@ -78,7 +78,8 @@ def fig_framework(out_dir):
 
     off = [(2.5, "Fit split\nrecords"), (18.5, "Scales per role\nand cell (1)"), (34.5, "Envelope:\nadmitted\ncells (5)"),
            (50.5, "Calibration\nsplit records"), (66.5, "Conformal\ndeadlines and\nbackup windows\n(2-4)"),
-           (82.5, "Disagreement\ncertificate per\ngroup (6-8)")]
+           (82.5, ("Error certificate\nper group:\nbackup misses\n(6-8)" if config.labelled_certificate()
+                   else "Disagreement\ncertificate per\ngroup (6-8)"))]
     for x, t in off:
         box(x, 27.5, 13.5, 10, t, ec=BLUE)
     for (x0, _), (x1, _) in zip(off[:-1], off[1:]):
@@ -117,7 +118,9 @@ def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
     ax.text(eps, max(y) + 0.7, f"epsilon = {eps:g}", ha="center", fontsize=6.5, color=INK)
     ax.set_yticks(y); ax.set_yticklabels(c.label)
     ax.set_xlim(0, max(0.25, float(c.upper.max()) + 0.12))
-    ax.set_xlabel("Backup approves what the specialist rejects\n(dot: calibration rate; bar: certified upper limit)")
+    what = ("Backup approves a document that breaks the rule" if config.labelled_certificate()
+            else "Backup approves what the specialist rejects")
+    ax.set_xlabel(f"{what}\n(dot: calibration rate; bar: certified upper limit)")
     ax.grid(axis="y", visible=False)
     return save(fig, out_dir, "fig3_authority_map")
 
@@ -237,11 +240,17 @@ def fig_coverage(out_dir, cov: pd.DataFrame):
 # ---------- Fig. 1 mechanism ----------
 def pick_example(dec: pd.DataFrame, delta=30.0, baseline="B4"):
     """A violating in-distribution test document that the baseline releases under the targeted delay while VetoKeep
-    defers it (privacy first, then compliance; the first by document id)."""
+    does not: first one VetoKeep blocks on its backup's reject (privacy first, then compliance), then one it defers;
+    the first by document id."""
     g = _sel(dec, target="violated", delta=delta)
     g = g[g.label != "compliant"]
     base = g[(g.policy == baseline) & g.UR].set_index("doc_id")
     vk = g[(g.policy == "VetoKeep")].set_index("doc_id")
+    for label in ("privacy", "compliance"):
+        ids = sorted(d for d in base.index if base.loc[d, "label"] == label and vk.loc[d, "decision"] == co.BLOCK
+                     and str(vk.loc[d, "sent"]) not in ("", "nan"))
+        if ids:
+            return ids[0]
     for label in ("privacy", "compliance"):
         ids = sorted(d for d in base.index if base.loc[d, "label"] == label and vk.loc[d, "decision"] == co.DEFER)
         if ids:

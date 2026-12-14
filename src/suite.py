@@ -387,8 +387,11 @@ def assemble(fam, rng, ctx, target_words, insert=None, extras=(), notice_text=""
     return "\n\n".join(parts)
 
 
-def make_doc(split, index, fam, bucket, label):
-    rng = random.Random(config.seed_for(split, index, f"{fam}|{bucket}|{label}|v{config.SUITE_VERSION}"))
+def make_doc(split, index, fam, bucket, label, version=None):
+    """version: generator seed version. 1 (cycle 1) keeps the original documents and ids; 2 (amendment 12) draws fresh
+    documents with ids such as test_in-v2-0012, so the two cycles can never be mixed up."""
+    version = config.SUITE_VERSION if version is None else version
+    rng = random.Random(config.seed_for(split, index, f"{fam}|{bucket}|{label}|v{version}"))
     ctx = context(rng)
     lo, hi = config.LENGTH_TARGETS[bucket]
     target = rng.randint(lo, hi)
@@ -411,13 +414,14 @@ def make_doc(split, index, fam, bucket, label):
         target += (lo + hi) // 2 - w
     w = config.word_count(text)
     assert config.length_bucket(w) == bucket, (split, index, w, bucket)
-    doc = Doc(doc_id=f"{split}-{index:04d}", split=split, family=fam, bucket=bucket, words=w, label=label, rule=rule,
+    tag = "" if version == 1 else f"v{version}-"
+    doc = Doc(doc_id=f"{split}-{tag}{index:04d}", split=split, family=fam, bucket=bucket, words=w, label=label, rule=rule,
               form=form, evidence=evidence, org=ctx["org"], text=text, near_misses=near)
     doc.sha = hashlib.sha256(text.encode()).hexdigest()[:16]
     return doc
 
 
-def plan_split(split):
+def plan_split(split, version=1):
     """(family, bucket, label) for every index of a split, balanced over buckets and labels."""
     buckets = [b for b, _, _ in config.LENGTH_BUCKETS]
     if split == "pilot":
@@ -432,12 +436,20 @@ def plan_split(split):
     rows = []
     for j, cell in enumerate(cells):                       # the remainder goes one each to the first cells
         rows += [cell] * (base + (1 if j < extra else 0))
-    order = sorted(range(len(rows)), key=lambda i: config.seed_for(split, f"order|{i}"))
+    salt = "" if version == 1 else f"v{version}"
+    order = sorted(range(len(rows)), key=lambda i: config.seed_for(split, f"order|{i}", salt))
     return [(fams[j % len(fams)], *rows[i]) for j, i in enumerate(order)]
 
 
-def build_split(split):
-    return [make_doc(split, i, fam, b, lab) for i, (fam, b, lab) in enumerate(plan_split(split))]
+def build_split(split, version=None):
+    v = config.SUITE_VERSION if version is None else version
+    return [make_doc(split, i, fam, b, lab, v) for i, (fam, b, lab) in enumerate(plan_split(split, v))]
+
+
+def version_of(doc) -> int:
+    """Generator version of a document, read from its id (test_in-v2-0012 -> 2; test_in-0012 -> 1)."""
+    parts = doc.doc_id.split("-")
+    return int(parts[-2][1:]) if len(parts) >= 3 and parts[-2].startswith("v") and parts[-2][1:].isdigit() else 1
 
 
 def save(docs, path) -> str:

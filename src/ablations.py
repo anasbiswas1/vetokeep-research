@@ -11,10 +11,10 @@ import pandas as pd
 import calibrate
 import config
 import coordinator as co
+import recording
 import replay
 import serving
 import stats
-import suite
 
 INF = float("inf")
 SCHED = (("clean", "", 0.0), ("violated_30s", "violated", 30.0), ("all_primaries_30s", "all_primaries", 30.0))
@@ -33,25 +33,9 @@ def with_(tables: replay.Tables, **kw) -> replay.Tables:
     return replay.Tables(**d)
 
 
-def certificate(cal_i, cal_b, docs, eps=config.EPSILON, labelled=False) -> pd.DataFrame:
-    """Equations (6) to (8) at level eps. labelled: count backup approvals of documents that truly break the
-    condition, instead of approvals where the primary rejects (the label-free certificate of VetoKeep)."""
-    conf = 1 - config.ETA / config.N_GROUPS
-    rows = []
-    for c in config.CONDITIONS:
-        p = cal_i[cal_i.role == config.PRIMARY[c]].set_index("doc_id")
-        b = cal_b[cal_b.role == config.BACKUP[c]].set_index("doc_id")["verdict"]
-        both = pd.DataFrame({"p": p["verdict"], "label": p["label"], "b": b}).dropna()
-        both["bucket"] = [docs.loc[d, "bucket"] for d in both.index]
-        for bucket, _, _ in config.LENGTH_BUCKETS:
-            g = both[both.bucket == bucket]
-            bad = (g.label == c) if labelled else g.p.isin([config.REJECT, config.MALFORMED])
-            d = int((bad & (g.b == config.APPROVE)).sum())
-            n = int(len(g))
-            u = stats.cp_upper(d, n, conf)
-            rows.append({"condition": c, "bucket": bucket, "n": n, "disagree": d, "upper": u,
-                         "certified": bool(n > 0 and u <= eps)})
-    return pd.DataFrame(rows)
+def certificate(cal_i, cal_b, docs, eps=config.EPSILON, labelled=None) -> pd.DataFrame:
+    """Equations (6) to (8) at level eps; labelled None follows the cycle (calibrate.certificate)."""
+    return calibrate.certificate(cal_i, cal_b, docs, labelled=labelled, eps=eps)
 
 
 def global_deadline(tables, P, alpha=config.ALPHA) -> replay.Tables:
@@ -110,7 +94,7 @@ def scanner_verdict(text: str) -> str:
 
 def scanner_backups(bak: pd.DataFrame) -> pd.DataFrame:
     """The privacy backup's records replaced by the scanner (verdict from the text, 10 ms); compliance unchanged."""
-    texts = {d.doc_id: d.text for s in ("fit", "cal", "test_in", "test_out") for d in suite.build_split(s)}
+    texts = {d.doc_id: d.text for s in ("fit", "cal", "test_in", "test_out") for d in recording.docs(s)}
     b = bak.copy()
     m = b.role == config.BACKUP["privacy"]
     b.loc[m, "verdict"] = [scanner_verdict(texts[d]) for d in b.loc[m, "doc_id"]]
@@ -185,8 +169,9 @@ def run_all(ini, bak, tables, knobs, reps: int = 20) -> pd.DataFrame:
 
     add("frozen", "VetoKeep as frozen", tables)
     add("hold_backup", "backup approval held to D + Db", tables, decide=vetokeep_hold)
-    add("certificate", "labelled (true violations)", with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"],
-                                                                                    labelled=True)))
+    other = not config.labelled_certificate()
+    add("certificate", "labelled (true violations)" if other else "label-free (primary rejects)",
+        with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], labelled=other)))
     for eps in (0.05, 0.20):
         add("epsilon", f"epsilon {eps:g}", with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], eps=eps)))
     add("deadline", "one global deadline", global_deadline(tables, P))

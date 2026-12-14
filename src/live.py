@@ -36,9 +36,13 @@ INF = math.inf
 
 
 def live_docs() -> dict:
-    """The first 50 documents of each stream of the in-distribution test split (stream as in notebook 02)."""
+    """(policy, stream) -> documents. Cycle 1: the first 50 documents of each stream for all three policies (paired).
+    Cycle 2 (amendment 12): each policy gets its own 50 documents per stream, so no document is sent twice and the
+    server's prompt cache cannot make a later policy faster; the cache stays on, as in the recordings."""
     s = recording.stream_docs(recording.docs(SPLIT))
-    return {k: v[:PER_STREAM] for k, v in s.items()}
+    if config.CYCLE == 1:
+        return {(p, k): v[:PER_STREAM] for p in POLICIES for k, v in s.items()}
+    return {(p, k): v[i * PER_STREAM:(i + 1) * PER_STREAM] for i, p in enumerate(POLICIES) for k, v in s.items()}
 
 
 def units() -> list:
@@ -58,7 +62,7 @@ def seed_of(u) -> int:
 
 
 def block_docs(u, docs: dict) -> list:
-    return docs[u[1]][u[2] * BLOCK:(u[2] + 1) * BLOCK]
+    return docs[(u[0], u[1])][u[2] * BLOCK:(u[2] + 1) * BLOCK]
 
 
 def done(u) -> bool:
