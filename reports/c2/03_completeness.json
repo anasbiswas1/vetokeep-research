@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "splits": {
+    "fit": {
+      "initial": {
+        "documents": 150,
+        "calls": 750,
+        "complete_docs": 150
+      },
+      "backup": {
+        "documents": 150,
+        "calls": 300,
+        "complete_docs": 150
+      }
+    },
+    "cal": {
+      "initial": {
+        "documents": 450,
+        "calls": 2250,
+        "complete_docs": 450
+      },
+      "backup": {
+        "documents": 450,
+        "calls": 900,
+        "complete_docs": 450
+      }
+    },
+    "test_in": {
+      "initial": {
+        "documents": 300,
+        "calls": 1500,
+        "complete_docs": 300
+      },
+      "backup": {
+        "documents": 300,
+        "calls": 600,
+        "complete_docs": 300
+      }
+    },
+    "test_out": {
+      "initial": {
+        "documents": 150,
+        "calls": 750,
+        "complete_docs": 150
+      },
+      "backup": {
+        "documents": 150,
+        "calls": 300,
+        "complete_docs": 150
+      }
+    }
+  },
+  "records_sha256_16": "e4bfffc06ba3a4cd"
+}

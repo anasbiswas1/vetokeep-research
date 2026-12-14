@@ -1,0 +1,68 @@
+{
+  "plan": "v2",
+  "prompt_version": 4,
+  "cycle": 2,
+  "certificate": "labelled",
+  "records": {
+    "file": "reports/c2/02_records.csv",
+    "sha256_16": "e4bfffc06ba3a4cd",
+    "complete": true
+  },
+  "levels": {
+    "alpha": 0.1,
+    "epsilon": 0.1,
+    "eta": 0.05,
+    "groups": 6,
+    "kappa": 3.0,
+    "d_max": 120.0,
+    "t_ceil": 180.0,
+    "n_min_fit": 10,
+    "scale_quantile": 0.9
+  },
+  "tables_sha256_16": "30aa3421a1cc3fc0",
+  "knobs": {
+    "target_p95": 10.735308999000154,
+    "tau_open": 10.75,
+    "tau_closed": 10.75,
+    "hedge": 0.25
+  },
+  "policies": [
+    "VetoKeep",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B9"
+  ],
+  "attacks": {
+    "delays": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      30
+    ],
+    "targets": [
+      "violated",
+      "random_role",
+      "all_primaries"
+    ],
+    "adaptive_queries": 20
+  },
+  "test_splits": {
+    "in_distribution": "test_in",
+    "held_out_families": "test_out"
+  },
+  "claims": {
+    "C1": "Authority: zero TIR in uncertified groups under every condition; every TIR in certified groups matches a recorded disagreement. B1, B4 and B7 show TIR under the targeted delay (Wilson lower bound above 0).",
+    "C2": "Backup bound (amendment 12): under the all-primaries worst-case delay, the share of documents per certified group that break the group's condition and are released is not above epsilon (one-sided exact test at the 5% level, Holm across C2 to C4).",
+    "C3": "Deadline coverage: the clean primary-miss rate over admitted cells on the in-distribution test split is not above alpha (one-sided exact test at the 5% level).",
+    "C4": "Availability: under the targeted delay, VetoKeep completes more compliant documents than B9 at the same deadlines (exact McNemar); on clean traffic its P95 latency is below B6 (paired bootstrap by family).",
+    "C5": "Latency cap: every live decision is made by Lambda_k plus the measured overrun omega."
+  }
+}
