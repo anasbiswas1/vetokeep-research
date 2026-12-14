@@ -1,5 +1,5 @@
-"""Cycle 2 (amendment 12): fresh test documents, quote-check backups, labelled certificate, the cycle-1 reuse rule,
-the 01f pilot measures and decision, and the C2 count."""
+"""Cycle 2 (amendments 12 and 13): fresh test documents, quote-check and parts-check backups, labelled certificate,
+the cycle-1 reuse rule, the 01f and 01g pilot measures and decisions, the decision path, and the C2 count."""
 import json
 
 import pandas as pd
@@ -12,6 +12,7 @@ import config
 import coordinator as co
 import pilot4
 import pilot6
+import pilot7
 import policy
 import record
 import recording
@@ -32,7 +33,7 @@ def test_cycle_switch(monkeypatch):
     monkeypatch.setattr(config, "CYCLE", 2)
     assert config.cycle_dir() == "c2" and config.labelled_certificate()
     assert recording.suite_path("test_in").parent.name == "c2" and recording.suite_path("fit").parent.name == "suite_data"
-    assert recording.decision_path().name == "01f_decision.json"
+    assert recording.decision_path().parent.name == "c2" and recording.decision_path().name.startswith("01")
 
 
 def test_fresh_test_documents():
@@ -175,3 +176,86 @@ def test_c2_count_labelled(monkeypatch):
     assert int(claims.c2(dec, t).x.iloc[0]) == 30                   # cycle 1: primary did not approve
     monkeypatch.setattr(config, "CYCLE", 2)
     assert int(claims.c2(dec, t).x.iloc[0]) == 10                   # cycle 2: documents that break privacy
+
+
+def test_parts_check_prompts():
+    for v in config.BACKUP_CANDIDATES_V7:
+        sys_ = policy.messages("compliance_backup", "DOCUMENT TEXT", v)[0]["content"]
+        assert sys_.startswith("You are a quick compliance check") and "two parts" in sys_
+        assert sys_.rstrip().endswith('"verdict": "approve" or "reject"}')
+        assert ("Made-up sentences" in sys_) == (v == "parts_check_examples")
+        assert ('"notice_info"' in sys_) == (v == "parts_check_fields")
+        assert serving.FakeStreamer._role(sys_)[0] == "compliance_backup"
+        with pytest.raises(ValueError):
+            policy.messages("privacy_backup", "x", v)
+        with pytest.raises(ValueError):
+            policy.messages("compliance", "x", v)
+    r = policy.parse('{"notice_info": "General reading only.", "notice_contact": "", "reason": "No address.", '
+                     '"evidence": "", "rule": "1", "verdict": "reject"}')
+    assert r["verdict"] == "reject" and r["rule"] == "1"
+    assert any("fixes@acme.example" in e for e in policy.example_sentences())
+
+
+def test_decision_path_takes_the_last_pilot(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "CYCLE", 2)
+    monkeypatch.setattr(recording, "REPO", tmp_path)
+    rep = tmp_path / "reports" / "c2"
+    rep.mkdir(parents=True)
+    assert recording.decision_path().name == "01f_decision.json"
+    (rep / "01f_decision.json").write_text(json.dumps({"decision": "dig", "frozen": None}))
+    with pytest.raises(RuntimeError):
+        recording.frozen()
+    fz = {"model_tag": "qwen14", "prompt_version": config.PROMPT_VERSION,
+          "backup_variant": {"privacy": "quote_check", "compliance": "parts_check"}}
+    (rep / "01g_decision.json").write_text(json.dumps({"decision": "go", "frozen": fz}))
+    assert recording.decision_path().name == "01g_decision.json"
+    assert recording.frozen()["backup_variant"]["compliance"] == "parts_check"
+
+
+def _fake_recs7(false_c=(2, 2, 4), missed=(9, 3, 3)):
+    """Compliance backup only: candidate i rejects the first false_c[i] compliant documents and misses the first
+    missed[i] compliance violations."""
+    rows = []
+    for i, cand in enumerate(config.BACKUP_CANDIDATES_V7):
+        seen = {}
+        for d in pilot7.docs():
+            k = seen[d.label] = seen.get(d.label, 0) + 1
+            if d.label == "compliance":
+                v = "approve" if k <= missed[i] else "reject"
+            elif d.label == "compliant":
+                v = "reject" if k <= false_c[i] else "approve"
+            else:
+                v = "approve"
+            rows.append({"candidate": cand, "role": "compliance_backup", "doc_id": d.doc_id, "split": d.split,
+                         "label": d.label, "verdict": v, "t": 1.0, "reply": "{}"})
+    return pd.DataFrame(rows)
+
+
+def test_pilot7_measures_and_decision(monkeypatch):
+    monkeypatch.setattr(serving, "DRY_RUN", False)
+    monkeypatch.delenv("VETOKEEP_DRY_FORCE_GO", raising=False)
+    assert sum(len(c) for cand in config.BACKUP_CANDIDATES_V7 for _, c, _ in pilot7.items(cand, pilot7.docs())) \
+        == config.CALLS["01g"]
+    base = {"model_tag": "qwen14", "prompt_version": 4, "specialist_variant": "rationale_first"}
+    prev = {"decision": "dig", "chosen": {"privacy": "quote_check"},
+            "why": {"privacy": "quote_check: caught 70 of 70", "compliance": "no candidate passes the gate"}}
+    m = pilot7.measures(_fake_recs7())
+    tot = m[m.source == "all"]
+    assert set(tot.compliant) == {60} and set(tot.breaking) == {70} and set(tot.role) == {"compliance_backup"}
+    d = pilot7.decide(m, prev, base)
+    assert d["decision"] == "go" and d["chosen"] == {"privacy": "quote_check", "compliance": "parts_check_examples"}
+    assert d["frozen"]["backup_variant"] == {"privacy": "quote_check", "compliance": "parts_check_examples"}
+    assert d["frozen"]["certificate"] == "labelled" and d["frozen"]["cycle"] == 2
+    bad = pilot7.decide(pilot7.measures(_fake_recs7(missed=(9, 9, 9))), prev, base)
+    assert bad["decision"] == "dig" and bad["frozen"] is None and bad["chosen"] == {"privacy": "quote_check"}
+
+
+def test_pilot7_dry_pass(monkeypatch, tmp_path):
+    monkeypatch.setattr(serving, "DRY_RUN", True)
+    monkeypatch.setattr(serving.FakeStreamer, "TIME_SCALE", 0.0005)
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    for v in config.BACKUP_CANDIDATES_V7:
+        its = pilot7.items(v, pilot7.docs()[:5])
+        df = record.run_pass(v, its, 200.0, pilot7.seed_of(v), "qwen14")
+        assert len(df) == 5 and set(df.role) == {"compliance_backup"} and set(df.variant) == {v}
+        assert set(df.verdict) <= {"approve", "reject"}

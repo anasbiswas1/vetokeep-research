@@ -338,3 +338,31 @@ committed; cycle 2 is a new, separate run with its own reports (reports/c2), fig
 6. **Unchanged.** Plan v2 claims C1, C3, C4 and C5 and their reading (amendment 11), the attack conditions
    (amendment 7), the replay plan (amendment 9), the second model (amendment 10, with the cycle-2 backups and the
    labelled certificate), the ablations (the certificate ablation now shows the label-free certificate), figures.
+
+## Amendment 13 (notebook 01g): compliance checklist (dig step), and runs on another card
+
+Written after notebook 01f and before anything of cycle 2 is recorded.
+
+1. **Result of 01f.** The privacy quote-check passed the gate on the 200 tuning documents: it rejected all 70
+   privacy violations and 5 of 60 compliant documents. It is frozen for the privacy backup. Neither compliance
+   candidate passed: they caught 56 and 55 of 70 violations (gate: 63) while rejecting 9 and 3 of 60 compliant
+   documents. The misses were half notices (the information-only statement without the address for errors, or the
+   address alone), which the check read as complete; the false rejects were planned months for milestones and the
+   notice's own words. As amendment 12 says for this case, the decision was dig.
+2. **Dig step.** Three new compliance checklists (src/policy.py, PARTS_CHECK): the notice is checked as two parts,
+   one by one; item 4 needs words saying the figures are not public yet; planned months, the notice's own words and
+   greetings join the never list. The second candidate adds made-up examples (a complete notice and two half
+   notices, none from the suite); the third asks the check to write out both parts of the notice before its verdict.
+   Notebook 01g runs them on the same 200 tuning documents (600 calls) with the same gate and the same choice rule.
+   If none passes, the decision is dig again. The frozen cycle-2 settings are those of the last backup pilot
+   (reports/c2/01g_decision.json, or a later one).
+3. **Card.** No A100 was free when cycle 2 started; 01f and 01g ran on an L4. When the cycle-2 recording runs on a
+   card other than the cycle-1 A100, nothing of cycle 1 is reused and the rates are the amendment 3 rates where the
+   card is the one they were measured on (the L4), else measured on the card by the amendment 1 rule
+   (recording.settle_rates). This makes item 4 of amendment 12 exact for the L4.
+4. **Junk load in proportion to the card.** Amendment 7 fixed bursts of 40 junk requests every 15 seconds, set on
+   the A100. On a slower card the same bursts would make the load attack much stronger than in cycle 1, so in cycle
+   2 the burst is round(40 x r_high / 1.7497), where r_high is the queueing rate of the cycle-2 recording (documents
+   per second, data/c2/record/rates.json) and 1.7497 the cycle-1 queueing rate on the A100; the period stays 15
+   seconds. On the A100 rates the burst is 40. The burst used is written with every load block and in
+   reports/c2/04_summary.json.

@@ -129,6 +129,8 @@ STANDIN_RATES = (0.5, 2.0)                      # documents per second, notebook
 RECORD_BLOCK = 25                               # documents per block in the main recording (amendment 6)
 JUNK_BURST = 40                                 # load attack (amendment 7): junk requests per burst
 JUNK_PERIOD = 15.0                              # seconds between bursts
+JUNK_REF_HIGH = 1.7496712470520126              # cycle-1 queueing rate on the A100 (docs/s); cycle 2 scales the burst
+                                                # by the recording card's queueing rate over this (amendment 13, item 4)
 
 # ---------- pilot (plan v2, Section 5; notebook 01) ----------
 PILOT_MODEL = "qwen"
@@ -160,6 +162,7 @@ BACKUP_CANDIDATES = ("quote_check", "quote_check_examples")   # backup checklist
 GATE_FALSE_MAX = 0.15                           # backup gate: compliant documents rejected, at most this share
 GATE_CAUGHT_MIN = 0.90                          # backup gate: documents breaking its condition rejected, at least this
 GATE_MALFORMED_MAX = 0.05
+BACKUP_CANDIDATES_V7 = ("parts_check", "parts_check_examples", "parts_check_fields")   # compliance, notebook 01g
 PILOT6_RATE = 1.0                               # documents per second in the 01f passes (accuracy only)
 
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
@@ -176,6 +179,7 @@ CALLS = {
     "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes
     "01d": 2 * (50 * 5 + 50 * 4),                # at most: the 01b passes for the 14B lane and, only if it digs, the 7B lane
     "01e": 2 * (50 * 5 + 50 * 4),                # at most, as 01d
+    "01g": 3 * (50 + 150),                       # three compliance checklists, pilot and cycle-1 fit documents
     "01f": 2 * (50 + 150) * 2,                   # two candidate checklists, both backups, pilot and cycle-1 fit documents
     "02c": (150 + 450 + 450) * 7,                 # at most; (150 + 450) * 5 fewer when the cycle-1 card is connected
     "04c": 2 * 450 * 7 + 300 * 7,

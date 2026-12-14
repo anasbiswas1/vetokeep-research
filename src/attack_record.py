@@ -154,12 +154,21 @@ async def _with_junk(pass_name, items, rate, seed, tag, burst, period, texts):
     return rows, j.sent
 
 
-def run_unit(u, items, rate, tag, texts) -> tuple:
+def junk_burst(rates: dict) -> int:
+    """Cycle 1: 40 junk requests per burst (amendment 7). Cycle 2 (amendment 13, item 4): in proportion to the
+    recording card's queueing rate, round(40 x r_high / 1.7497); on the cycle-1 A100 rates it is 40."""
+    if config.CYCLE == 1:
+        return config.JUNK_BURST
+    return max(1, round(config.JUNK_BURST * float(rates["high"]) / config.JUNK_REF_HIGH))
+
+
+def run_unit(u, items, rate, tag, texts, burst=None) -> tuple:
     """One block: under junk load for the load condition, as in notebook 02 otherwise. Returns (records, junk calls)."""
+    burst = config.JUNK_BURST if burst is None else burst
     if u[0] != "load":
         return record.run_pass(name(u), items, rate, seed_of(u), tag).assign(inflight_junk=0), 0
     with ThreadPoolExecutor(1) as ex:
-        rows, n = ex.submit(lambda: asyncio.run(_with_junk(name(u), items, rate, seed_of(u), tag, config.JUNK_BURST,
+        rows, n = ex.submit(lambda: asyncio.run(_with_junk(name(u), items, rate, seed_of(u), tag, burst,
                                                            config.JUNK_PERIOD, texts))).result()
     return pd.DataFrame(rows).sort_values(["doc_id", "role", "variant"]).reset_index(drop=True), n
 
@@ -169,12 +178,13 @@ def run_all(server, card: dict, rates: dict, fz: dict, sets: dict, rate_scale: f
     again once after a server restart, then the loop stops. Returns the number of blocks recorded."""
     tag = fz["model_tag"]
     texts = [d.text for d in recording.docs("fit")]
+    burst = junk_burst(rates)
     n = 0
     for u in todo(sets):
         items = unit_items(u, sets, fz)
         for attempt in (1, 2):
             t0 = time.time()
-            df, junk = run_unit(u, items, rates[u[3]] * rate_scale, tag, texts)
+            df, junk = run_unit(u, items, rates[u[3]] * rate_scale, tag, texts, burst)
             if not recording.failed(df):
                 break
             log(f"{name(u)}: {recording.server_failures(df)} server failures in {len(df)} calls; restarting the server")
@@ -185,7 +195,7 @@ def run_all(server, card: dict, rates: dict, fz: dict, sets: dict, rate_scale: f
         df["prompt_version"] = config.PROMPT_VERSION
         df["model"] = config.MODELS[tag]["model"]
         record.save(STORE, name(u), df, {"rows": len(df), "seconds": round(time.time() - t0, 1), "rate": rates[u[3]],
-                                         "card": card, "attempt": attempt, "junk_calls": junk})
+                                         "card": card, "attempt": attempt, "junk_calls": junk, "junk_burst": burst})
         n += 1
         log(f"{name(u)}: {len(items)} documents, {len(df)} calls, junk {junk}, {time.time() - t0:.0f} s | verdicts "
             f"{df.verdict.value_counts().to_dict()} | ceiling {int((df.error == 'ceiling').sum())} | median t "

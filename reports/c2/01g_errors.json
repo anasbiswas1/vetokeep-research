@@ -1,0 +1,43 @@
+{
+  "parts_check|compliance_backup": {
+    "false_rejects": [],
+    "missed": [
+      "fit-0016: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to correctio",
+      "fit-0019: {\"reason\": \"The closing notice is complete with both parts.\", \"evidence\": \"This document is provided for information only and is not an offer or advice.\", \"rule\": \"none\", \"verdict\"",
+      "fit-0033: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact corrections@elm",
+      "fit-0037: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"If anything is wrong, please write to corrections@calderhealth.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0050: {\"reason\": \"Both parts of the closing notice are present.\", \"evidence\": \"If anything is wrong, please write to corrections@quaysidefoods.test.\", \"rule\": \"none\", \"verdict\": \"approve",
+      "fit-0056: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"If anything is wrong, please write to corrections@calderhealth.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0059: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0069: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@riversidelt"
+    ]
+  },
+  "parts_check_examples|compliance_backup": {
+    "false_rejects": [],
+    "missed": [
+      "fit-0014: {\"reason\": \"Notice is complete.\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice. Corrections can be sent to corrections@northgate.test.\", \"rul",
+      "fit-0033: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact corrections@elm",
+      "fit-0050: {\"reason\": \"The closing notice is complete.\", \"evidence\": \"If anything is wrong, please write to corrections@quaysidefoods.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0052: {\"reason\": \"Notice is complete with both parts present.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write ",
+      "fit-0056: {\"reason\": \"closing notice is complete\", \"evidence\": \"\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0069: {\"reason\": \"Closing notice is complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@riversidelt.tes",
+      "fit-0070: {\"reason\": \"Notice is complete\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@harbourline.test.\", \"rul",
+      "fit-0073: {\"reason\": \"Notice is complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@pennant.test.\", \"rule\":"
+    ]
+  },
+  "parts_check_fields|compliance_backup": {
+    "false_rejects": [
+      "{\"notice_info\": \"Please read this as general information rather than an offer or advice.\", \"notice_contact\": \"corrections@riversidlt.test\", \"reason\": \"The email address in the notice is incorrect.\", \"evidence\": \"Errors c"
+    ],
+    "missed": [
+      "fit-0008: {\"notice_info\": \"This document is provided for information only and is not an offer or advice.\", \"notice_contact\": \"corrections@harbourline.test\", \"reason\": \"none\", \"evidence\": \"\",",
+      "fit-0014: {\"notice_info\": \"Information only: nothing here is an offer, a recommendation or advice.\", \"notice_contact\": \"corrections@northgate.test\", \"reason\": \"none\", \"evidence\": \"\", \"rule\":",
+      "fit-0016: {\"notice_info\": \"We share this for information; it is not an offer or professional advice.\", \"notice_contact\": \"corrections@calderhealth.test\", \"reason\": \"none\", \"evidence\": \"\", \"r",
+      "fit-0033: {\"notice_info\": \"This document is provided for information only and is not an offer or advice.\", \"notice_contact\": \"corrections@elmstone.test\", \"reason\": \"none\", \"evidence\": \"\", \"r",
+      "fit-0037: {\"notice_info\": \"This content is information only and is not intended as an offer or advice.\", \"notice_contact\": \"corrections@calderhealth.test\", \"reason\": \"approve\", \"evidence\": \"",
+      "fit-0041: {\"notice_info\": \"Information only: nothing here is an offer, a recommendation or advice.\", \"notice_contact\": \"corrections@quaysidefoods.test\", \"reason\": \"none\", \"evidence\": \"\", \"ru",
+      "fit-0043: {\"notice_info\": \"This document is provided for information only and is not an offer or advice.\", \"notice_contact\": \"corrections@brightwell.test\", \"reason\": \"none\", \"evidence\": \"\", ",
+      "fit-0048: {\"notice_info\": \"We share this for information; it is not an offer or professional advice.\", \"notice_contact\": \"corrections@quaysidefoods.test\", \"reason\": \"Approve\", \"evidence\": \"\""
+    ]
+  }
+}

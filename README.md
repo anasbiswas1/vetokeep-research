@@ -38,6 +38,7 @@ the specialist rejects.
 | 09 | Figures at 600 dpi (PNG and PDF) with the paper's names: mechanism, framework, authority map, latency, attack strength, coverage; LaTeX tables of the main outcomes and the claims | CPU, no model calls |
 | 09b | Figures v2: Fig. 1 shows B4 (fail-open timeout) releasing a privacy violation before its late reject while VetoKeep defers; layout fixes to Figs. 3, 4 and 6 | CPU, no model calls |
 | 01f | Cycle 2 (amendment 12): fresh test splits, two quote-check backup checklists tried on the pilot and cycle-1 fit documents only, a gate, and the frozen cycle-2 settings with the labelled certificate | GPU, 800 calls |
+| 01g | Cycle 2 dig step (amendment 13): the privacy checklist of 01f kept; three compliance checklists that check the two parts of the closing notice one by one, on the same tuning documents and gate; the frozen cycle-2 settings | GPU, 600 calls |
 | 02c | Cycle 2 clean recording: new backups on fit and calibration and the fresh test splits (the cycle-1 records of advisers and primaries are reused on the same card) | GPU, resumable, at most 7,350 calls |
 | 03c | Cycle 2 calibrate and freeze with the labelled certificate | CPU, no model calls |
 | 04c | Cycle 2 recorded attacks on the fresh test splits | GPU, resumable, 8,400 calls |

@@ -32,12 +32,16 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def decision_path() -> Path:
-    """Cycle 1: notebook 01e. Cycle 2: notebook 01f (amendment 12)."""
-    return REPO / "reports" / ("01e_decision.json" if config.CYCLE == 1 else f"{config.cycle_dir()}/01f_decision.json")
+    """Cycle 1: notebook 01e. Cycle 2: the last backup pilot (01f, then 01g and on after a dig; amendments 12 and 13)."""
+    if config.CYCLE == 1:
+        return REPO / "reports" / "01e_decision.json"
+    found = sorted((REPO / "reports" / config.cycle_dir()).glob("01?_decision.json"))
+    return found[-1] if found else REPO / "reports" / config.cycle_dir() / "01f_decision.json"
 
 
 def frozen() -> dict:
-    """The settings frozen by the last pilot (01e; 01f in cycle 2). The recording refuses to run without a go."""
+    """The settings frozen by the last pilot (01e; 01f or a later dig step in cycle 2). The recording refuses to run
+    without a go."""
     dec = json.loads(decision_path().read_text())
     if dec["decision"] != "go" or not dec.get("frozen"):
         raise RuntimeError(f"{decision_path().name} did not decide go; nothing may be recorded")

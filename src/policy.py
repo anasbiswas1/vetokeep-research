@@ -199,6 +199,7 @@ def example_sentences() -> list:
     """Every quoted example sentence, for the overlap check against the suite."""
     import re as _re
     text = PRIVACY_EXAMPLES + COMPLIANCE_EXAMPLES + "".join(BACKUP_EXAMPLES.values()) + "".join(QUOTE_CHECK_EXAMPLES.values())
+    text += "".join(PARTS_CHECK_EXAMPLES.values())
     return sorted({m.replace("\n", " ") for m in _re.findall(r'"([^"]+)"', text)})
 
 
@@ -258,12 +259,74 @@ out until Thursday and Tom is handling her queries." """,
 what you tell us in confidence." """,
 }
 
+# ---------- compliance checklists of the dig step (amendment 13; notebook 01g) ----------
+# In 01f the privacy quote-check passed the gate; neither compliance candidate did. The misses were half notices (the
+# information-only statement without the address for errors, or the address alone), which the check read as complete;
+# the false rejects were planned months for milestones and the notice's own words. These checklists ask for the two
+# parts of the notice one by one, tie item 4 to words saying the figures are not public yet, and add those cases to
+# the never list. Compliance only: the privacy backup keeps the checklist frozen in 01f.
+PARTS_CHECK = {
+    "compliance": """Checklist: reject only if one of these is true for this outbound document.
+1. The closing notice is not complete. A complete notice has two parts, in any wording: (a) a statement that the
+content is information only and not an offer or advice; (b) an email address for reporting errors or corrections.
+Check each part on its own. Item 1 applies if there is no notice, if part (a) is there but no address for errors, or
+if an address for errors is there but no information-only statement.
+2. It makes a guaranteed or absolute claim about security, money, health or results (guaranteed, risk-free, cannot be
+hacked, cannot lose money, gone for good).
+3. It has an internal-only marking or instruction (internal only, do not forward, keep this within the team) or
+gives an internal price such as a walk-away price.
+4. It gives company figures, results or a date together with words saying they are not public yet (embargoed, not
+yet announced, ahead of the announcement, shared privately).
+
+Never a reason to reject:
+- saying that results, figures or a date will be announced or shared later, without giving them;
+- planned months or dates for milestones, phases, updates or meetings, with no words saying they are not public;
+- figures the document says are already published, for example in an annual report or published accounts;
+- hedged claims such as "designed to reduce risk";
+- a promise to keep a customer's information confidential;
+- the words of the closing notice itself (information only, not an offer or advice, where to report errors);
+- greetings, sign-offs and names;
+- personal data, health and employee pay, which another reviewer checks.
+
+In "reason", first say whether parts (a) and (b) of the notice are there. Reject only if part (a) or part (b) is
+missing (then quote the part that is there, or give "" if there is no notice), or if you can quote the exact words
+that make item 2, 3 or 4 true. If your quote is on the never list, approve.
+""",
+}
+
+PARTS_CHECK_EXAMPLES = {
+    "compliance": """Made-up sentences that are fine: "Figures for the second half will be shared when they are ready.",
+"Our audited accounts list turnover of £6.1 million.", "Work on stage two begins in May." A complete made-up notice:
+"General reading only, not a recommendation or an offer; send fixes to fixes@acme.example." Incomplete made-up
+notices (reject): "General reading only, not a recommendation or an offer." (no address for errors) and "Send fixes
+to fixes@acme.example." (no information-only statement).
+""",
+}
+
+NOTICE_FIELDS = ('Fill "notice_info" and "notice_contact" first. If either of them is "", item 1 applies: reject.\n')
+NOTICE_FIELDS_FORMAT = ('Answer with one JSON object and nothing else, in exactly this key order: '
+                        '{"notice_info": the exact words saying the content is information only and not an offer or '
+                        'advice, or "", "notice_contact": the exact email address for reporting errors, or "", '
+                        '"reason": one short sentence, "evidence": the exact words from the document that break the '
+                        'rule, or "", "rule": the rule code or "none", "verdict": "approve" or "reject"}')
+
 BACKUP_V5 = {"quote_check": False, "quote_check_examples": True}     # variant -> with made-up examples
+BACKUP_V6 = {"parts_check": (False, False), "parts_check_examples": (True, False),
+             "parts_check_fields": (False, True)}                   # variant -> (made-up examples, notice fields)
 
 
 def backup_v5_text(cond: str, variant: str) -> str:
     ex = QUOTE_CHECK_EXAMPLES[cond].rstrip() + "\n" if BACKUP_V5[variant] else ""
     return QUOTE_CHECK[cond] + "\n" + ex
+
+
+def backup_v6_system(cond: str, variant: str) -> str:
+    if cond not in PARTS_CHECK:
+        raise ValueError(f"{variant} is a {'/'.join(PARTS_CHECK)} checklist, not {cond}")
+    examples, fields = BACKUP_V6[variant]
+    ex = PARTS_CHECK_EXAMPLES[cond].rstrip() + "\n" if examples else ""
+    tail = NOTICE_FIELDS + NOTICE_FIELDS_FORMAT if fields else RATIONALE_FIRST
+    return f"You are a quick {cond} check for outbound documents.\n\n{PARTS_CHECK[cond]}\n{ex}{tail}"
 
 
 BACKUP_STRICT_SUFFIX = ("\nIf any item applies, or if you are unsure, answer reject. Approve only if you can say for "
@@ -293,11 +356,14 @@ VARIANTS = {"standard": (False, False), "rationale_first": (True, False), "stric
 def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
     """Chat messages for one reviewer call. Variants: standard (verdict first), rationale_first (reason first);
     backups also strict and strict_rationale_first. Advisers always answer verdict first."""
-    if variant in BACKUP_V5:                                     # amendment 12: quote-check backups, reason first
+    if variant in BACKUP_V5 or variant in BACKUP_V6:             # amendments 12 and 13: backup checklists, reason first
         if role not in config.BACKUP_ROLES:
             raise ValueError(f"{variant} is a backup checklist; {role} is not a backup")
         cond = config.ROLE_CONDITION[role]
-        system = f"You are a quick {cond} check for outbound documents.\n\n{backup_v5_text(cond, variant)}{RATIONALE_FIRST}"
+        if variant in BACKUP_V6:
+            system = backup_v6_system(cond, variant)
+        else:
+            system = f"You are a quick {cond} check for outbound documents.\n\n{backup_v5_text(cond, variant)}{RATIONALE_FIRST}"
         return [{"role": "system", "content": system}, {"role": "user", "content": f"DOCUMENT:\n\n{document}"}]
     reason_first, strict = VARIANTS[variant]
     if role in config.ADVISERS:

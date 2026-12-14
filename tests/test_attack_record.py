@@ -97,3 +97,10 @@ def test_run_all_and_measures(dry, sets, monkeypatch):
     summ = A.docset_summary(sets)
     assert summ[summ.condition == "evasion"].skipped.sum() == 0
     assert record.info(A.STORE, A.name(A.units(small)[0]))["junk_calls"] >= 2
+
+
+def test_junk_burst_follows_the_card(monkeypatch):
+    assert A.junk_burst({"high": 0.7362}) == config.JUNK_BURST            # cycle 1: fixed
+    monkeypatch.setattr(config, "CYCLE", 2)
+    assert A.junk_burst({"high": config.JUNK_REF_HIGH}) == 40
+    assert A.junk_burst({"high": 0.7362279447512107}) == 17                # the L4 rates of amendment 3
