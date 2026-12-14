@@ -1,0 +1,4 @@
+{
+  "reused": false,
+  "why": "cycle-1 card {'gpu': 'NVIDIA A100-SXM4-80GB', 'vllm': '0.35.0'} differs from this session {'gpu': 'NVIDIA L4', 'vllm': '0.35.0'}"
+}
