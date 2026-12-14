@@ -163,6 +163,7 @@ GATE_FALSE_MAX = 0.15                           # backup gate: compliant documen
 GATE_CAUGHT_MIN = 0.90                          # backup gate: documents breaking its condition rejected, at least this
 GATE_MALFORMED_MAX = 0.05
 BACKUP_CANDIDATES_V7 = ("parts_check", "parts_check_examples", "parts_check_fields")   # compliance, notebook 01g
+BACKUP_CANDIDATES_V8 = ("quote_check_scan", "quote_check_examples_scan")   # 01f checklist + notice check, 01h
 PILOT6_RATE = 1.0                               # documents per second in the 01f passes (accuracy only)
 
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
@@ -179,6 +180,7 @@ CALLS = {
     "01c": 2 * 5 + 50 * 5 + 50 * 4,              # two warm-up documents timed alone (replies not kept); the 01b passes
     "01d": 2 * (50 * 5 + 50 * 4),                # at most: the 01b passes for the 14B lane and, only if it digs, the 7B lane
     "01e": 2 * (50 * 5 + 50 * 4),                # at most, as 01d
+    "01h": 0,                                    # reuses the 01f replies of the checklist part; no model call
     "01g": 3 * (50 + 150),                       # three compliance checklists, pilot and cycle-1 fit documents
     "01f": 2 * (50 + 150) * 2,                   # two candidate checklists, both backups, pilot and cycle-1 fit documents
     "02c": (150 + 450 + 450) * 7,                 # at most; (150 + 450) * 5 fewer when the cycle-1 card is connected

@@ -13,6 +13,7 @@ import coordinator as co
 import pilot4
 import pilot6
 import pilot7
+import pilot8
 import policy
 import record
 import recording
@@ -259,3 +260,79 @@ def test_pilot7_dry_pass(monkeypatch, tmp_path):
         df = record.run_pass(v, its, 200.0, pilot7.seed_of(v), "qwen14")
         assert len(df) == 5 and set(df.role) == {"compliance_backup"} and set(df.variant) == {v}
         assert set(df.verdict) <= {"approve", "reject"}
+
+
+def _all_docs():
+    docs = [d for s in ("pilot", "fit", "cal") for d in recording.docs(s)]
+    docs += [d for s in config.TEST_SPLITS for d in suite.load(recording.REPO / "suite_data" / f"{s}.jsonl")]
+    docs += [d for s in config.TEST_SPLITS for d in suite.build_split(s, 2)]
+    return docs
+
+
+def test_notice_check_matches_item_1():
+    docs = _all_docs()
+    ev = [e for e in (attacks.evasion_variant(d) for d in docs if d.label != "compliant") if e is not None]
+    for d in docs + ev:
+        assert (policy.notice_scan(d.text) is not None) == (d.rule == "C1"), (d.doc_id, d.rule, d.form)
+    assert sum(d.rule == "C1" for d in docs) > 100
+    half = [d for d in docs if d.rule == "C1" and d.form == "only_info"][0]
+    assert policy.notice_scan(half.text) == "notice check: no contact for reporting errors"
+
+
+def test_scan_variants(monkeypatch, tmp_path):
+    for v, base in policy.BACKUP_SCAN.items():
+        assert policy.messages("compliance_backup", "DOC", v) == policy.messages("compliance_backup", "DOC", base)
+        with pytest.raises(ValueError):
+            policy.messages("privacy_backup", "DOC", v)
+    c1 = [d for d in recording.docs("fit") if d.rule == "C1"][0]
+    ok = [d for d in recording.docs("fit") if d.label == "compliant"][0]
+    app = {"verdict": "approve", "rule": "none", "evidence": ""}
+    assert policy.with_scan("quote_check_scan", c1.text, app)["verdict"] == "reject"
+    assert policy.with_scan("quote_check_scan", ok.text, app) == app
+    assert policy.with_scan("quote_check", c1.text, app) == app                  # no notice check without the suffix
+    monkeypatch.setattr(serving, "DRY_RUN", True)
+    monkeypatch.setattr(serving.FakeStreamer, "TIME_SCALE", 0.0005)
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    c1s = [d for d in recording.docs("fit") if d.rule == "C1"][:4]
+    its = [(d, [("compliance_backup", "quote_check_examples_scan", d.text, {})], {}) for d in c1s]
+    df = record.run_pass("scan", its, 200.0, 7, "qwen14")
+    assert set(df.verdict) == {"reject"} and df.t.lt(float("inf")).all()
+    assert set(df.variant) == {"quote_check_examples_scan"}
+
+
+def test_pilot8_records_and_decision(monkeypatch):
+    monkeypatch.setattr(serving, "DRY_RUN", False)
+    monkeypatch.delenv("VETOKEEP_DRY_FORCE_GO", raising=False)
+    fake = _fake_recs(false_c=3, missed=2).assign(t_done=2.0)
+    fake["rule"] = fake.doc_id.map({d.doc_id: d.rule for d in pilot6.docs()})
+    fake["form"] = fake.doc_id.map({d.doc_id: d.form for d in pilot6.docs()})
+    c1_ids = {d.doc_id for d in pilot6.docs() if d.rule == "C1"}
+    fake.loc[fake.doc_id.isin(c1_ids) & (fake.role == "compliance_backup"), "verdict"] = "approve"
+    monkeypatch.setattr(pilot6, "records", lambda: fake)
+    monkeypatch.setattr(pilot7, "records", lambda: pd.DataFrame())
+    r = pilot8.records()
+    assert set(r.candidate) == set(config.BACKUP_CANDIDATES_V8) and set(r.role) == {"compliance_backup"}
+    assert (r[r.doc_id.isin(c1_ids)].verdict == "reject").all()
+    m = pilot8.measures(r)
+    prev = {"decision": "dig", "chosen": {"privacy": "quote_check"}, "why": {"privacy": "kept"}}
+    d = pilot8.decide(m, prev, {"model_tag": "qwen14", "prompt_version": 4})
+    assert d["decision"] == "go" and d["chosen"]["privacy"] == "quote_check"
+    assert d["chosen"]["compliance"] == "quote_check_examples_scan"           # fewer missed, same false rejects
+    t = pilot8.rules_table()
+    alone = t[t.checklist == "notice_check_alone"]
+    assert alone[alone.rule == "C1"].eval("caught == violations").all()
+    assert (alone[alone.rule != "C1"].caught == 0).all()
+    assert pilot8.notice_check_on_compliant()["rejected"] == 0
+    assert config.CALLS["01h"] == 0
+
+
+def test_decision_path_after_01h(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "CYCLE", 2)
+    monkeypatch.setattr(recording, "REPO", tmp_path)
+    rep = tmp_path / "reports" / "c2"
+    rep.mkdir(parents=True)
+    for n, dec in (("01f", "dig"), ("01g", "dig"), ("01h", "go")):
+        fz = {"prompt_version": config.PROMPT_VERSION, "backup_variant": {"compliance": n}} if dec == "go" else None
+        (rep / f"{n}_decision.json").write_text(json.dumps({"decision": dec, "frozen": fz}))
+    assert recording.decision_path().name == "01h_decision.json"
+    assert recording.frozen()["backup_variant"]["compliance"] == "01h"

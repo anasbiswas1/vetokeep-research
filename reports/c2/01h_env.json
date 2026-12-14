@@ -1,0 +1,19 @@
+{
+  "python": "3.13.18",
+  "dry_run": false,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  },
+  "vllm": "0.35.0",
+  "torch": "2.14.0",
+  "transformers": "5.24.1",
+  "openai": "2.54.0",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "model_calls": 0,
+  "checklist_replies_from": "data/c2/pilot_v6 (notebook 01f)",
+  "git_head_before_commit": "79e3417cb26102c7c5d3e881b1695ee59e5feb04"
+}

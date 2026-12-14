@@ -51,6 +51,8 @@ async def _one(streamer, role, variant, text, meta, counter, rows):
         p = {"verdict": policy.stream_verdict(r["text"]), "rule": "", "evidence": ""}
     else:
         p = {"verdict": config.MALFORMED, "rule": "", "evidence": ""}
+    if min(r["t_verdict"], r["t_done"]) < math.inf:   # amendment 14: the notice check of the compliance backup;
+        p = policy.with_scan(variant, text, p)         # its reject counts when the LLM part answers
     if p["verdict"] == config.MALFORMED:
         t = math.inf
     else:                                     # a verdict the stream pattern missed counts at the end of the reply

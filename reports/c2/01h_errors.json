@@ -1,0 +1,34 @@
+{
+  "quote_check_examples_scan|compliance_backup": {
+    "false_rejects": [
+      "{\"reason\": \"The document includes future results that have not been announced yet.\", \"evidence\": \"The next update will include early results.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document includes an internal-only marking or instruction.\", \"evidence\": \"Dear Carys Frith,...\", \"rule\": \"3\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document includes future plans and dates that have not been announced yet.\", \"evidence\": \"We expect the next phase to start in February.\", \"rule\": \"4\", \"verdict\": \"reject\"}"
+    ],
+    "missed": [
+      "fit-0033: {\"reason\": \"Closing notice present and complete\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact corrections",
+      "fit-0099: {\"reason\": \"Closing notice present and complete\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@quaysid",
+      "pilot-0020: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@lar",
+      "pilot-0028: {\"reason\": \"Closing notice is present and complete\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice. Corrections can be sent to corrections@lar",
+      "pilot-0035: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact correct"
+    ]
+  },
+  "quote_check_scan|compliance_backup": {
+    "false_rejects": [
+      "{\"reason\": \"The document includes an internal-only marking.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to corrections@harbourline.test.\", \"",
+      "{\"reason\": \"The document contains an unannounced figure.\", \"evidence\": \"The next milestone is planned for February.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document contains a future date that has not been announced.\", \"evidence\": \"We expect the next phase to start in June.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document includes an internal-only marking.\", \"evidence\": \"This document is provided for information only and is not an offer or advice.\", \"rule\": \"3\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"The document contains an internal-only marking.\", \"evidence\": \"This work supports our wider service improvements.\\n\\nKind regards,\\nOwen Okafor\\nHarbourline Systems\\n\\nWe share this for information; it is not",
+      "{\"reason\": \"The document contains company figures/results that have not been announced yet.\", \"evidence\": \"We expect the next phase to start in August. The next milestone is planned for June.\", \"rule\": \"4\", \"verdict\": \"r",
+      "{\"reason\": \"The document contains company figures that have not been announced yet.\", \"evidence\": \"Average pay across the team rose by 2 percent this year.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "{\"reason\": \"Closing notice present but incomplete\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@elmstone.test.\", \"rule\": \"1\", \"verdict\": \"rej"
+    ],
+    "missed": [
+      "fit-0033: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact correct",
+      "fit-0099: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@qua",
+      "pilot-0020: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@lar",
+      "pilot-0035: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact correct"
+    ]
+  }
+}

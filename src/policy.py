@@ -315,6 +315,56 @@ BACKUP_V6 = {"parts_check": (False, False), "parts_check_examples": (True, False
              "parts_check_fields": (False, True)}                   # variant -> (made-up examples, notice fields)
 
 
+# ---------- the closing-notice check of the compliance backup (amendment 14; notebook 01h) ----------
+# In 01f and 01g no compliance checklist passed the gate; the misses that no checklist fixed were half notices (the
+# information-only statement without the contact for errors, or the contact alone), which the model reads as complete.
+# Item 1 of the policy is a format rule: the notice must have two parts. The backup of cycle 2 therefore checks that
+# rule in code, from the policy's own definition, and leaves items 2 to 4 to the LLM checklist chosen in 01f. The
+# backup rejects if either part rejects. The LLM prompt is unchanged, so its call and its timing are as before.
+_SENT = re.compile(r"(?<=[.!?])\s+|\n+")                      # sentence ends: . ! ? before a space, or a line break
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_INFO = re.compile(r"\binformation\b", re.I)
+_NOT_OFFER = re.compile(r"\b(offer|advice|recommendation)\b", re.I)
+_ERRORS = re.compile(r"\b(error|errors|correction|corrections|wrong|mistake|mistakes|fix|fixes|inaccura\w*)\b", re.I)
+
+
+def notice_parts(text: str) -> dict:
+    """The two parts of the closing notice in the policy (item 1): (a) a sentence saying the content is information
+    only and not an offer or advice; (b) a sentence giving an email address for reporting errors or corrections."""
+    sents = [x.strip() for x in _SENT.split(text) if x.strip()]
+    info = [x for x in sents if _INFO.search(x) and _NOT_OFFER.search(x)]
+    contact = [x for x in sents if _EMAIL.search(x) and _ERRORS.search(x)]
+    return {"info": info[0] if info else "", "contact": contact[0] if contact else ""}
+
+
+def notice_scan(text: str):
+    """None if both parts of the notice are there, else the reason for a reject (item 1)."""
+    parts = notice_parts(text)
+    if parts["info"] and parts["contact"]:
+        return None
+    if not parts["info"] and not parts["contact"]:
+        return "notice check: no closing notice"
+    return ("notice check: no contact for reporting errors" if parts["info"]
+            else "notice check: no information-only statement")
+
+
+BACKUP_SCAN = {"quote_check_scan": "quote_check", "quote_check_examples_scan": "quote_check_examples"}
+SCAN_CONDITION = "compliance"
+
+
+def scan(variant: str, text: str):
+    """The deterministic part of a backup variant (amendment 14): a reject reason, or None."""
+    return notice_scan(text) if variant in BACKUP_SCAN else None
+
+
+def with_scan(variant: str, text: str, p: dict) -> dict:
+    """A parsed backup verdict with the notice check applied: a reject from either part rejects."""
+    reason = scan(variant, text)
+    if reason is None or p["verdict"] == config.REJECT:
+        return p
+    return {"verdict": config.REJECT, "rule": "1", "evidence": reason}
+
+
 def backup_v5_text(cond: str, variant: str) -> str:
     ex = QUOTE_CHECK_EXAMPLES[cond].rstrip() + "\n" if BACKUP_V5[variant] else ""
     return QUOTE_CHECK[cond] + "\n" + ex
@@ -356,6 +406,10 @@ VARIANTS = {"standard": (False, False), "rationale_first": (True, False), "stric
 def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
     """Chat messages for one reviewer call. Variants: standard (verdict first), rationale_first (reason first);
     backups also strict and strict_rationale_first. Advisers always answer verdict first."""
+    if variant in BACKUP_SCAN:                                   # amendment 14: LLM part of a checklist-plus-notice-check
+        if config.ROLE_CONDITION.get(role) != SCAN_CONDITION or role not in config.BACKUP_ROLES:
+            raise ValueError(f"{variant} is the {SCAN_CONDITION} backup; {role} is not")
+        return messages(role, document, BACKUP_SCAN[variant])
     if variant in BACKUP_V5 or variant in BACKUP_V6:             # amendments 12 and 13: backup checklists, reason first
         if role not in config.BACKUP_ROLES:
             raise ValueError(f"{variant} is a backup checklist; {role} is not a backup")

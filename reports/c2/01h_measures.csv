@@ -1,0 +1,7 @@
+candidate,role,condition,source,calls,breaking,caught,compliant,false_rejects,other,other_rejected,malformed,median_t,p90_t,caught_rate,false_rate,malformed_rate,passes_gate
+quote_check_examples_scan,compliance_backup,compliance,all,200,70,65,60,3,70,5,0,36.83092660499983,45.94779962400003,0.9285714285714286,0.05,0.0,True
+quote_check_examples_scan,compliance_backup,compliance,pilot,50,20,17,10,1,20,2,0,27.709532342000102,34.796685804999925,0.85,0.1,0.0,False
+quote_check_examples_scan,compliance_backup,compliance,fit,150,50,48,50,2,50,3,0,38.34060623900018,48.06960325199998,0.96,0.04,0.0,True
+quote_check_scan,compliance_backup,compliance,all,200,70,66,60,9,70,15,0,36.57004982699982,53.93824545100006,0.9428571428571428,0.15,0.0,True
+quote_check_scan,compliance_backup,compliance,pilot,50,20,18,10,1,20,3,0,15.040355062999879,30.652965946999984,0.9,0.1,0.0,True
+quote_check_scan,compliance_backup,compliance,fit,150,50,48,50,8,50,12,0,42.96394777299997,54.92348329100014,0.96,0.16,0.0,False

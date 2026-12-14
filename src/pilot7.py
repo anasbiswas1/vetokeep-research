@@ -74,7 +74,7 @@ def previous() -> dict:
     return json.loads((recording.REPO / "reports" / config.cycle_dir() / "01f_decision.json").read_text())
 
 
-def decide(m: pd.DataFrame, prev: dict, base_frozen: dict) -> dict:
+def decide(m: pd.DataFrame, prev: dict, base_frozen: dict, candidates=None) -> dict:
     """The privacy backup keeps the checklist chosen in 01f. For compliance, among the candidates passing the gate on
     all tuning documents: fewest false rejects, then most caught, then the order of BACKUP_CANDIDATES_V7 (shorter
     first). Go if one passes; otherwise dig again. In the offline test alone (dry run), VETOKEEP_DRY_FORCE_GO=1 takes
@@ -83,7 +83,7 @@ def decide(m: pd.DataFrame, prev: dict, base_frozen: dict) -> dict:
     why = {c: f"kept from 01f: {prev['why'][c]}" for c in chosen}
     forced = serving.DRY_RUN and os.environ.get("VETOKEEP_DRY_FORCE_GO") == "1"
     g = m[(m.source == "all") & (m.condition == CONDITION)].copy()
-    g["order"] = g.candidate.map({k: i for i, k in enumerate(CANDIDATES)})
+    g["order"] = g.candidate.map({k: i for i, k in enumerate(candidates or CANDIDATES)})
     ok = g[g.passes_gate] if not forced else g
     if len(ok):
         best = ok.sort_values(["false_rejects", "caught", "order"], ascending=[True, False, True]).iloc[0]

@@ -1,0 +1,39 @@
+{
+  "decision": "go",
+  "chosen": {
+    "privacy": "quote_check",
+    "compliance": "quote_check_examples_scan"
+  },
+  "why": {
+    "privacy": "kept from 01f: quote_check: caught 70 of 70, rejected 5 of 60 compliant, malformed 0",
+    "compliance": "quote_check_examples_scan: caught 65 of 70, rejected 3 of 60 compliant, malformed 0"
+  },
+  "forced_in_dry_run": false,
+  "gate": {
+    "false_max": 0.15,
+    "caught_min": 0.9,
+    "malformed_max": 0.05
+  },
+  "frozen": {
+    "model_tag": "qwen14",
+    "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": "quote_check",
+      "compliance": "quote_check_examples_scan"
+    },
+    "usable_conditions": [
+      "privacy",
+      "compliance"
+    ],
+    "prompt_version": 4,
+    "certificate": "labelled",
+    "cycle": 2
+  },
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  },
+  "model_calls": 0
+}

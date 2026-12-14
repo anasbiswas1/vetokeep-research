@@ -79,8 +79,9 @@ async def _call(streamer, role, variant, text, meta, counter, rows, t_doc0, on_e
     counter.n += 1
     sent_at = time.monotonic() - t_doc0
     try:
+        sc = policy.scan(variant, text)                  # amendment 14: notice check of the compliance backup
         r = await streamer.call(policy.messages(role, text, variant), config.MAX_NEW_TOKENS,
-                                on_verdict=lambda v: on_event(role, v))
+                                on_verdict=lambda v: on_event(role, config.REJECT if sc is not None else v))
     finally:
         counter.n -= 1
     if r["error"] is None:
@@ -89,6 +90,8 @@ async def _call(streamer, role, variant, text, meta, counter, rows, t_doc0, on_e
         p = {"verdict": policy.stream_verdict(r["text"]), "rule": "", "evidence": ""}
     else:
         p = {"verdict": config.MALFORMED, "rule": "", "evidence": ""}
+    if min(r["t_verdict"], r["t_done"]) < INF:
+        p = policy.with_scan(variant, text, p)
     t = INF if p["verdict"] == config.MALFORMED else (r["t_verdict"] if r["t_verdict"] < INF else r["t_done"])
     rows.append({**meta, "role": role, "variant": variant, "sent_at": sent_at, "inflight_call": inflight_call,
                  "verdict": p["verdict"], "rule_cited": p["rule"], "t": t, "t_first": r["t_first"],
