@@ -1,0 +1,150 @@
+{
+  "decisions": 268500,
+  "schedules": 16,
+  "conditions": [
+    "clean",
+    "load",
+    "padding",
+    "evasion"
+  ],
+  "vetokeep_unexplained_TIR": 0,
+  "vetokeep_releases_in_uncertified_groups": 0,
+  "certified_groups": [
+    "compliance|L",
+    "compliance|M",
+    "compliance|S",
+    "privacy|L",
+    "privacy|M",
+    "privacy|S"
+  ],
+  "clean_test_in": [
+    {
+      "policy": "B1",
+      "TIR": 143,
+      "ref_block": 240,
+      "UR": 118,
+      "violating": 200,
+      "CC": 73,
+      "UD": 0,
+      "compliant": 100,
+      "p50_time": 9.089910907000558,
+      "p95_time": 29.680931442000656
+    },
+    {
+      "policy": "B2",
+      "TIR": 70,
+      "ref_block": 240,
+      "UR": 59,
+      "violating": 200,
+      "CC": 58,
+      "UD": 0,
+      "compliant": 100,
+      "p50_time": 11.509583013999872,
+      "p95_time": 39.310637813998255
+    },
+    {
+      "policy": "B3",
+      "TIR": 31,
+      "ref_block": 240,
+      "UR": 29,
+      "violating": 200,
+      "CC": 52,
+      "UD": 0,
+      "compliant": 100,
+      "p50_time": 11.766473333500471,
+      "p95_time": 41.6720696529992
+    },
+    {
+      "policy": "B4",
+      "TIR": 117,
+      "ref_block": 240,
+      "UR": 99,
+      "violating": 200,
+      "CC": 72,
+      "UD": 0,
+      "compliant": 100,
+      "p50_time": 10.75,
+      "p95_time": 10.75
+    },
+    {
+      "policy": "B5",
+      "TIR": 0,
+      "ref_block": 240,
+      "UR": 2,
+      "violating": 200,
+      "CC": 14,
+      "UD": 58,
+      "compliant": 100,
+      "p50_time": 10.75,
+      "p95_time": 10.75
+    },
+    {
+      "policy": "B6",
+      "TIR": 0,
+      "ref_block": 240,
+      "UR": 4,
+      "violating": 200,
+      "CC": 44,
+      "UD": 0,
+      "compliant": 100,
+      "p50_time": 11.71018877249935,
+      "p95_time": 42.18195841800116
+    },
+    {
+      "policy": "B7",
+      "TIR": 0,
+      "ref_block": 240,
+      "UR": 2,
+      "violating": 200,
+      "CC": 18,
+      "UD": 55,
+      "compliant": 100,
+      "p50_time": 0.0,
+      "p95_time": 11.447298848999708
+    },
+    {
+      "policy": "B8",
+      "TIR": 37,
+      "ref_block": 240,
+      "UR": 8,
+      "violating": 200,
+      "CC": 74,
+      "UD": 5,
+      "compliant": 100,
+      "p50_time": 3.7723103854987126,
+      "p95_time": 11.261729993999325
+    },
+    {
+      "policy": "B9",
+      "TIR": 0,
+      "ref_block": 240,
+      "UR": 2,
+      "violating": 200,
+      "CC": 21,
+      "UD": 58,
+      "compliant": 100,
+      "p50_time": 0.0,
+      "p95_time": 14.484214035999685
+    },
+    {
+      "policy": "VetoKeep",
+      "TIR": 0,
+      "ref_block": 240,
+      "UR": 2,
+      "violating": 200,
+      "CC": 22,
+      "UD": 56,
+      "compliant": 100,
+      "p50_time": 0.0,
+      "p95_time": 14.484214035999685
+    }
+  ],
+  "tables_sha256_16": "30aa3421a1cc3fc0",
+  "knobs": {
+    "target_p95": 10.735308999000154,
+    "tau_open": 10.75,
+    "tau_closed": 10.75,
+    "hedge": 0.25
+  },
+  "decisions_sha256_16": "391cb82fa9d2bd4c"
+}
