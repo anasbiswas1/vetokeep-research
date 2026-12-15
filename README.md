@@ -4,9 +4,10 @@ Late vetoes: certified deadlines and backup authority for multi-agent LLM review
 
 Several LLM reviewers check a document before it leaves an organisation. Privacy and compliance specialists hold the
 veto but are slow, so systems that stop waiting can release a document whose specialist was about to reject it, and
-an attacker who slows the specialist can make that happen on purpose. VetoKeep defers at certified deadlines and
-lets a quick backup speak for a late specialist only where the data certify that the backup rarely approves what
-the specialist rejects.
+an attacker who slows the specialist can make that happen on purpose. VetoKeep gives each specialist a certified
+deadline and lets a quick backup speak for a late specialist only in groups of documents where labelled calibration
+documents certify that the backup rarely approves a real breach; everywhere else a late specialist means the
+document is deferred to people.
 
 ## Layout
 
@@ -48,6 +49,7 @@ the specialist rejects.
 | 07c | Cycle 2 claims C1 to C5, separate tests, exclusion bias, ablations | CPU, no model calls |
 | 08c | Cycle 2 second model (Llama 3.1 8B) | GPU, resumable, 9,450 calls |
 | 09c | Cycle 2 figures at 600 dpi and LaTeX tables (figures/c2) | CPU, no model calls |
+| 09d | Cycle 2 figures v3 (Fig. 6 deferral in admitted cells as in Proposition 3, label fixes) and the explanatory figures A to C of the paper (framework in three bands, rule for one condition, the two backups and their certificate), 600 dpi | CPU, no model calls |
 
 ## Licence
 

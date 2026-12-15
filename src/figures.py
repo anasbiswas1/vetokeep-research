@@ -30,7 +30,7 @@ POLICY_STYLE = {
 }
 NAMES = {"VetoKeep": "VetoKeep", "B1": "B1 first three", "B2": "B2 first four", "B3": "B3 random three",
          "B4": "B4 fail-open timeout", "B5": "B5 fail-closed timeout", "B6": "B6 wait for all",
-         "B7": "B7 v1 rule", "B8": "B8 hedged backup", "B9": "B9 strict approval"}
+         "B7": "B7 earlier rule", "B8": "B8 hedged backup", "B9": "B9 strict approval"}
 COND = {"privacy": "Privacy", "compliance": "Compliance"}
 BUCKET = {"S": "short", "M": "medium", "L": "long"}
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
@@ -115,7 +115,7 @@ def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
         ax.text(max(r.upper, eps) + 0.01, yi, f"{r.disagree} of {r.n}  ({'certified' if r.certified else 'strict'})",
                 va="center", fontsize=6.5, color=INK)
     ax.axvline(eps, color=INK, lw=1, ls="--")
-    ax.text(eps, max(y) + 0.7, f"epsilon = {eps:g}", ha="center", fontsize=6.5, color=INK)
+    ax.text(eps, max(y) + 0.7, f"\u03b5 = {eps:g}", ha="center", fontsize=6.5, color=INK)
     ax.set_yticks(y); ax.set_yticklabels(c.label)
     ax.set_xlim(0, max(0.25, float(c.upper.max()) + 0.12))
     what = ("Backup approves a document that breaks the rule" if config.labelled_certificate()
@@ -175,7 +175,7 @@ def fig_attack(out_dir, out: pd.DataFrame, split="test_in", policies=("VetoKeep"
                          "p95": r.p95_time})
     df = pd.DataFrame(rows)
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.5))
-    panels = (("TIR", "Timing-induced releases\n(share the full review blocks)"),
+    panels = (("TIR", "Timing-induced releases\n(share of the blocked documents)"),
               ("CC", "Compliant documents completed\nwithin the cap (share)"),
               ("p95", "P95 decision time (s)"))
     xs = list(range(len(config.DELAYS)))
@@ -214,26 +214,34 @@ def coverage_vs_alpha(ini, bak, tables, alphas=(0.05, 0.10, 0.15, 0.20, 0.30), s
         cov = calibrate.coverage(ini[ini.split == split], docs, D, replay.PRIMARY_ROLES, tables.admitted)
         x, n = int(cov.miss.sum()) if len(cov) else 0, int(len(cov))
         dfr = sum(co.vetokeep(c, t.params(c)).decision == co.DEFER for c in cases)
+        adm = [c for c in cases if t.params(c).admitted]                 # Proposition 3 is about admitted cells
+        dadm = sum(co.vetokeep(c, t.params(c)).decision == co.DEFER for c in adm)
         lo, hi = stats.wilson(x, n)
         dlo, dhi = stats.wilson(dfr, len(cases))
+        alo, ahi = stats.wilson(dadm, len(adm))
         rows.append({"alpha": a, "miss": x, "n": n, "miss_rate": _rate(x, n), "miss_lo": lo, "miss_hi": hi,
                      "deferred": dfr, "documents": len(cases), "defer_rate": dfr / len(cases), "defer_lo": dlo,
-                     "defer_hi": dhi})
+                     "defer_hi": dhi, "deferred_admitted": dadm, "admitted_documents": len(adm),
+                     "defer_admitted_rate": _rate(dadm, len(adm)), "defer_admitted_lo": alo,
+                     "defer_admitted_hi": ahi})
     return pd.DataFrame(rows)
 
 
 def fig_coverage(out_dir, cov: pd.DataFrame):
+    """Proposition 3 on clean test documents in admitted cells: specialist misses and VetoKeep deferrals against
+    alpha (deadlines recomputed per alpha from the calibration split)."""
     fig, ax = plt.subplots(figsize=(3.6, 2.7))
     a = cov.alpha.tolist()
-    ax.plot([0, max(a) * 1.05], [0, max(a) * 1.05], color=MUTED, lw=1, ls="--", label="target: miss = alpha")
+    ax.plot([0, max(a) * 1.05], [0, max(a) * 1.05], color=MUTED, lw=1, ls="--", label="target: rate = \u03b1")
     ax.errorbar(a, cov.miss_rate, yerr=[cov.miss_rate - cov.miss_lo, cov.miss_hi - cov.miss_rate], color=BLUE,
-                marker="o", ms=4.5, capsize=2, lw=1.6, label="specialist misses the deadline")
-    ax.errorbar(a, cov.defer_rate, yerr=[cov.defer_rate - cov.defer_lo, cov.defer_hi - cov.defer_rate], color=ORANGE,
-                marker="s", ms=4.5, capsize=2, lw=1.6, ls="--", label="VetoKeep defers the document")
-    ax.set_xlabel("Target miss level alpha")
-    ax.set_ylabel("Share of clean test documents")
+                marker="o", ms=4.5, capsize=2, lw=1.6, label="a specialist misses its deadline")
+    ax.errorbar(a, cov.defer_admitted_rate, yerr=[cov.defer_admitted_rate - cov.defer_admitted_lo,
+                cov.defer_admitted_hi - cov.defer_admitted_rate], color=ORANGE, marker="s", ms=4.5, capsize=2,
+                lw=1.6, ls="--", label="VetoKeep defers the document")
+    ax.set_xlabel("Target miss level \u03b1")
+    ax.set_ylabel("Share of clean test documents\nin admitted cells")
     ax.legend(fontsize=6, loc="upper left")
-    ax.set_ylim(bottom=0)
+    ax.set_ylim(0, max(0.4, float(cov.miss_hi.max()) * 1.1))
     return save(fig, out_dir, "fig6_coverage")
 
 
@@ -283,7 +291,7 @@ def fig_mechanism(out_dir, case, tables, knobs, delta=30.0, baseline="B4"):
             ax.axvline(p.D[c], color=MUTED, lw=0.8, ls=":")
         ax.axvline(o.time, color=INK, lw=1.4)
         if pol == "B4":
-            ax.text(o.time - tmax * 0.01, len(rows) + 0.2, "timeout", fontsize=5.8, color=MUTED, ha="right")
+            ax.text(o.time - tmax * 0.01, len(rows) + 0.9, "timeout", fontsize=5.8, color=MUTED, ha="right")
         ax.text(o.time + tmax * 0.01, len(rows) + 0.9, f"{NAMES[pol]}: {o.decision.lower()} at {o.time:.1f} s",
                 fontsize=6.5, color=INK, ha="left")
         ax.set_yticks([ypos[r] for r in rows])
