@@ -1,0 +1,39 @@
+{
+  "python": "3.13.18",
+  "dry_run": false,
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  },
+  "vllm": "0.35.0",
+  "torch": "2.14.0",
+  "transformers": "5.24.1",
+  "openai": "2.54.0",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+  "serve": {
+    "port": 8000,
+    "frac": 0.8,
+    "max_len": 4096,
+    "dtype": "float16",
+    "overhead_gib": 1.5
+  },
+  "lock": {
+    "gpu": "NVIDIA L4",
+    "vllm": "0.35.0"
+  },
+  "kernel_lines": [
+    "(APIServer pid=71883) INFO 12-14 19:35:32 [startup.py:38]   \u2588\u2584\u2588\u2580 \u2588     \u2588     \u2588     \u2588  model   Qwen/Qwen2.5-14B-Instruct-AWQ",
+    "erver pid=71883) INFO 12-14 19:35:32 [startup.py:96] non-default args: {'model': 'Qwen/Qwen2.5-14B-Instruct-AWQ', 'dtype': 'float16', 'max_model_len': 4096, 'served_model_name': ['qwen14'], 'gpu_memory_utilization': 0.8}",
+    "nd='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)",
+    "(EngineCore pid=72031) INFO 12-14 19:36:04 [utils.py:415] Backends selected for TransformersForCausalLM (Qwen/Qwen2.5-14B-Instruct-AWQ):",
+    "(EngineCore pid=72031) INFO 12-14 19:36:04 [utils.py:415]   linear    |   192 | MarlinLinearKernel      | model.layers.[0-47].self_attn.{o_proj,qkv_proj}, model.layers.[0-47].mlp.{down_proj,gate_up_proj}",
+    "(EngineCore pid=72031) INFO 12-14 19:36:04 [utils.py:428] Using LBNHC KV cache layout.",
+    "(EngineCore pid=72031) INFO 12-14 19:36:39 [gpu_worker.py:866] Available KV cache memory: 7.6 GiB",
+    "emory_utilization config with `--kv-cache-memory=7222841344` (6.73 GiB) to fit into requested memory, or `--kv-cache-memory=11682041856` (10.88 GiB) to fully utilize gpu memory. Current kv cache memory in use is 7.6 GiB."
+  ],
+  "git_head_before_commit": "ae71ade5891ce15236975708f1a45d3866173e87"
+}
