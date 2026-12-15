@@ -1,0 +1,6 @@
+{
+  "target_p95": 5.0,
+  "tau_open": 5.0,
+  "tau_closed": 5.0,
+  "hedge": 0.25
+}
