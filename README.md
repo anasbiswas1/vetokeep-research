@@ -58,6 +58,7 @@ document is deferred to people.
 | 08e | Cycle 3 second model (Llama 3.1 8B) on fresh test_in documents with the burst check | GPU, resumable, 2,100 calls |
 | 09e | Cycle 3 figures at 600 dpi, LaTeX tables and the explanatory figures (figures/c3) | CPU, no model calls |
 | 09f | Cycle 3 label fixes in Figs. 1 and 4 (figures/c3) | CPU, no model calls |
+| 09g | Cycle 3 explanatory figures (framework, backups, rule for one condition) redrawn from icons (figures/c3) | CPU, no model calls |
 
 ## Licence
 
