@@ -126,6 +126,9 @@ def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
 
 
 # ---------- Fig. 4 latency ----------
+LOAD = {"low": "light", "high": "busy"}                     # the paper's names for the two load levels
+
+
 def fig_latency(out_dir, ini: pd.DataFrame, tables, split="test_in"):
     docs = calibrate.doc_table(ini, tables.split_value)
     t = calibrate.times(ini[ini.split == split])
@@ -147,14 +150,14 @@ def fig_latency(out_dir, ini: pd.DataFrame, tables, split="test_in"):
             cens = (len(v) - len(fin)) / len(v) if v else 0
             adm = "" if tables.admitted[cell] else ", outside envelope"
             nv = f", {round(100 * cens)} in 100 no verdict" if cens else ""
-            ax.set_title(f"{BUCKET[cell[0]]}, {cell[1]} load\n(n={len(v)}{nv}{adm})", fontsize=5.8, color=INK)
+            ax.set_title(f"{BUCKET[cell[0]]}, {LOAD.get(cell[1], cell[1])} load\n(n={len(v)}{nv}{adm})", fontsize=5.8, color=INK)
             ax.set_ylim(0, 1.02)
             ax.tick_params(labelsize=6)
             if j == 0:
                 ax.set_ylabel(f"{COND[c]} specialist\nshare with verdict", fontsize=6.5)
             if i == 1:
                 ax.set_xlabel("seconds", fontsize=6.5)
-    fig.suptitle("Specialist response time on clean in-distribution test documents; dashed line: certified deadline",
+    fig.suptitle("Specialist answer time on clean in-distribution test documents; dashed line: certified deadline",
                  fontsize=7.5, color=INK, y=1.02)
     fig.tight_layout()
     return save(fig, out_dir, "fig4_latency")
@@ -287,12 +290,12 @@ def fig_mechanism(out_dir, case, tables, knobs, delta=30.0, baseline="B4"):
                 col = ORANGE if v == config.REJECT else BLUE
                 ax.plot([0, t], [y, y], color=GRID, lw=1.5)
                 ax.plot([t], [y], marker="X" if v == config.REJECT else "o", color=col, ms=6, mec="white", mew=0.8)
-                ax.text(t + tmax * 0.01, y, v, fontsize=5.8, va="center", color=INK)
-        for c in config.CONDITIONS:
-            ax.axvline(start[c], color=MUTED, lw=0.8, ls=":")
-        ax.axvline(o.time, color=INK, lw=1.4)
-        if pol == "B4":
-            ax.text(o.time - tmax * 0.01, len(rows) + 0.9, "timeout", fontsize=5.8, color=MUTED, ha="right")
+                ax.text(t + tmax * 0.01, y, v, fontsize=5.8, va="center", color=INK, zorder=4,
+                        bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none"))
+        if pol == "VetoKeep":                                       # certified deadlines belong to VetoKeep only
+            for c in config.CONDITIONS:
+                ax.axvline(start[c], color=MUTED, lw=0.8, ls=":", zorder=1)
+        ax.axvline(o.time, color=INK, lw=1.4, zorder=2)
         ax.text(o.time + tmax * 0.01, len(rows) + 0.9, f"{NAMES[pol]}: {o.decision.lower()} at {o.time:.1f} s",
                 fontsize=6.5, color=INK, ha="left")
         ax.set_yticks([ypos[r] for r in rows])
