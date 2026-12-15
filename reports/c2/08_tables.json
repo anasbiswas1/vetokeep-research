@@ -1,0 +1,139 @@
+{
+  "split_value": 9.5,
+  "q_primary": {
+    "privacy|S/low": 3.7593296580016613,
+    "privacy|S/high": 25.895952799997758,
+    "privacy|M/low": 20.05307113299932,
+    "privacy|M/high": 28.608665750005457,
+    "privacy|L/low": 5.516515636001714,
+    "privacy|L/high": 25.22391027899721,
+    "compliance|S/low": 4.078457652998622,
+    "compliance|S/high": 31.011986232995696,
+    "compliance|M/low": 18.219527424000262,
+    "compliance|M/high": 29.90439098200295,
+    "compliance|L/low": 6.31168730599893,
+    "compliance|L/high": 28.963957140003913
+  },
+  "q_backup": {
+    "privacy_backup|S/low": 1.288503786003275,
+    "privacy_backup|S/high": 8.470294375998492,
+    "privacy_backup|M/low": 2.067138544996851,
+    "privacy_backup|M/high": 9.8306140900022,
+    "privacy_backup|L/low": 2.073604901997896,
+    "privacy_backup|L/high": 9.096613497000362,
+    "compliance_backup|S/low": 1.4426608369976741,
+    "compliance_backup|S/high": 9.041793030999543,
+    "compliance_backup|M/low": 2.322588636998262,
+    "compliance_backup|M/high": 10.118429311994987,
+    "compliance_backup|L/low": 2.748690819003968,
+    "compliance_backup|L/high": 9.796280267997645
+  },
+  "admitted": {
+    "S/low": true,
+    "S/high": false,
+    "M/low": true,
+    "M/high": false,
+    "L/low": true,
+    "L/high": true
+  },
+  "lambda": {
+    "S/low": 3.2001370992800457,
+    "S/high": 1.0590936816968368,
+    "M/low": 0.25679850092247386,
+    "M/high": 1.0098723751909593,
+    "L/low": 2.520046276363303,
+    "L/high": 1.1406133480418708
+  },
+  "deadline": {
+    "privacy|S/low": 12.030370306994882,
+    "compliance|S/low": 13.051623643203513,
+    "privacy|S/high": 27.426239991997136,
+    "compliance|S/high": 32.84459867623503,
+    "privacy|M/low": 5.14959860584596,
+    "compliance|M/low": 4.678747329999169,
+    "privacy|M/high": 28.891101232002256,
+    "compliance|M/high": 30.199618349634424,
+    "privacy|L/low": 13.901874687006057,
+    "compliance|L/low": 15.905744093052132,
+    "privacy|L/high": 28.770728754034764,
+    "compliance|L/high": 33.03667612600111
+  },
+  "lambda_backup": {
+    "S/low": 2.4187928295498105,
+    "S/high": 0.682254332282395,
+    "M/low": 1.2937018286992337,
+    "M/high": 0.7354298229799949,
+    "L/low": 1.524223165152462,
+    "L/high": 0.7889033663313055
+  },
+  "backup_window": {
+    "privacy|S/low": 3.116623718432505,
+    "compliance|S/low": 3.489497688002302,
+    "privacy|S/high": 5.7788950337321765,
+    "compliance|S/high": 6.168802467000205,
+    "privacy|M/low": 2.6742609158370994,
+    "compliance|M/low": 3.004737167000712,
+    "privacy|M/high": 7.229726779994962,
+    "compliance|M/high": 7.441394677756065,
+    "privacy|L/low": 3.160636626998894,
+    "compliance|L/low": 4.189618220167741,
+    "privacy|L/high": 7.176349009998375,
+    "compliance|L/high": 7.728318480948286
+  },
+  "certificate": [
+    {
+      "condition": "privacy",
+      "bucket": "S",
+      "n": 150,
+      "disagree": 13,
+      "upper": 0.1571166641087099,
+      "certified": false,
+      "mode": "labelled"
+    },
+    {
+      "condition": "privacy",
+      "bucket": "M",
+      "n": 150,
+      "disagree": 24,
+      "upper": 0.24430319977421022,
+      "certified": false,
+      "mode": "labelled"
+    },
+    {
+      "condition": "privacy",
+      "bucket": "L",
+      "n": 150,
+      "disagree": 16,
+      "upper": 0.18163271899951147,
+      "certified": false,
+      "mode": "labelled"
+    },
+    {
+      "condition": "compliance",
+      "bucket": "S",
+      "n": 150,
+      "disagree": 0,
+      "upper": 0.03141265235708823,
+      "certified": true,
+      "mode": "labelled"
+    },
+    {
+      "condition": "compliance",
+      "bucket": "M",
+      "n": 150,
+      "disagree": 2,
+      "upper": 0.05631519618962777,
+      "certified": true,
+      "mode": "labelled"
+    },
+    {
+      "condition": "compliance",
+      "bucket": "L",
+      "n": 150,
+      "disagree": 1,
+      "upper": 0.04477173689431901,
+      "certified": true,
+      "mode": "labelled"
+    }
+  ]
+}

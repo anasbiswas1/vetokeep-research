@@ -1,0 +1,19 @@
+{
+  "alone_seconds": 2.2215220385005523,
+  "alone_all": [
+    2.393378095999651,
+    2.0496659810014535
+  ],
+  "low": 0.2250709159462051,
+  "high": 1.3504254956772306,
+  "factors": {
+    "low": 0.5,
+    "high": 3.0
+  },
+  "card": {
+    "gpu": "NVIDIA L4",
+    "capability": "8.9",
+    "memory_gib": 22.03
+  },
+  "source": "measured on the recording card (amendment 10)"
+}
