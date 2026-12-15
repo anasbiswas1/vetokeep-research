@@ -1,0 +1,7 @@
+{
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "git_head_before_commit": "49441d0a28b93a79c2270779c2191fca82cf6b59"
+}
