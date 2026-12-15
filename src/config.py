@@ -26,6 +26,17 @@ def cycle_dir(cycle=None) -> str:
     return "" if c == 1 else f"c{c}"
 
 
+def burst_rule() -> bool:
+    """Cycle 3 (amendment 15): the load reading of a document is the largest number of other calls in flight from its
+    admission to BURST_H seconds after it, and no timer acts before BURST_H."""
+    return CYCLE >= 3
+
+
+def hold() -> float:
+    """Seconds before any timer may act (amendment 15); 0 before cycle 3."""
+    return BURST_H if burst_rule() else 0.0
+
+
 def labelled_certificate() -> bool:
     """Cycle 1: label-free disagreement certificate (backup approves while the primary rejects). Cycle 2: labelled
     certificate (backup approves a document that breaks the condition), amendment 12."""
@@ -157,7 +168,7 @@ EXAMPLE_MAX_SHARED_WORDS = 5                    # no worked example shares a run
 
 # ---------- cycle 2 (amendment 12; notebook 01f on) ----------
 TEST_SPLITS = ("test_in", "test_out")
-TEST_SUITE_VERSION = {1: 1, 2: 2}               # cycle -> generator version of the test splits (fresh seeds in cycle 2)
+TEST_SUITE_VERSION = {1: 1, 2: 2, 3: 3}         # cycle -> generator version of the test splits (fresh seeds per cycle)
 BACKUP_CANDIDATES = ("quote_check", "quote_check_examples")   # backup checklists tried in notebook 01f
 GATE_FALSE_MAX = 0.15                           # backup gate: compliant documents rejected, at most this share
 GATE_CAUGHT_MIN = 0.90                          # backup gate: documents breaking its condition rejected, at least this
@@ -165,6 +176,11 @@ GATE_MALFORMED_MAX = 0.05
 BACKUP_CANDIDATES_V7 = ("parts_check", "parts_check_examples", "parts_check_fields")   # compliance, notebook 01g
 BACKUP_CANDIDATES_V8 = ("quote_check_scan", "quote_check_examples_scan")   # 01f checklist + notice check, 01h
 PILOT6_RATE = 1.0                               # documents per second in the 01f passes (accuracy only)
+
+# ---------- cycle 3 (amendment 15; notebooks 02e to 09e) ----------
+BURST_H = 5.0                                   # seconds watched after admission; chosen on fit and calibration only
+BURST_H_GRID = (0.0, 2.0, 3.0, 5.0, 8.0)        # the values compared on fit and calibration (reports/c3/03_burst_choice.csv)
+PREVIOUS_CYCLE = 2                              # fit and calibration records and the frozen backups come from cycle 2
 
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
@@ -187,4 +203,8 @@ CALLS = {
     "04c": 2 * 450 * 7 + 300 * 7,
     "06c": 300 * 5 + 2 * 100,                    # at most: three policies on 100 documents each, backups of VetoKeep
     "08c": (150 + 450 + 450) * 7 + 300 * 7,
+    "02e": (300 + 150) * 7 + 300 * 7,           # fresh clean test splits, then the load attack on test_in (amendment 15);
+                                                # (150 + 450) * 7 more if the cycle-2 card and server are not connected
+    "06e": 300 * 5 + 2 * 100,                   # at most: three policies on 100 documents each, backups of VetoKeep
+    "08e": 300 * 7,                             # Llama: fresh test_in; (150 + 450) * 7 more on another card
 }

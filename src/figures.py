@@ -141,7 +141,7 @@ def fig_latency(out_dir, ini: pd.DataFrame, tables, split="test_in"):
             if fin:
                 ys = [(k + 1) / len(v) for k in range(len(fin))]
                 ax.step(fin, ys, where="post", color=BLUE, lw=1.6)
-            D = tables.D[(c, cell)]
+            D = max(tables.D[(c, cell)], config.hold())             # amendment 15: deadlines are max(D, hold)
             if D < INF:
                 ax.axvline(D, color=ORANGE, lw=1.2, ls="--")
             cens = (len(v) - len(fin)) / len(v) if v else 0
@@ -274,12 +274,13 @@ def fig_mechanism(out_dir, case, tables, knobs, delta=30.0, baseline="B4"):
     roles = list(config.INITIAL_ROLES)
     rows = roles + [config.BACKUP[c] for c in config.CONDITIONS]
     fig, axes = plt.subplots(2, 1, figsize=(7.2, 3.3), sharex=True)
-    tmax = max([t for _, t in arr.values() if t < INF] + [max(p.D.values()) + max(p.Db.values())]) * 1.1
+    start = {c: max(p.D[c], p.hold) for c in config.CONDITIONS}       # amendment 15: deadlines are max(D, hold)
+    tmax = max([t for _, t in arr.values() if t < INF] + [max(start.values()) + max(p.Db.values())]) * 1.1
     for ax, pol in zip(axes, (baseline, "VetoKeep")):
         o = co.decide(pol, case, p, knobs, dl)
         ypos = {r: len(rows) - k for k, r in enumerate(rows)}
         events = [(r, arr[r][0], arr[r][1]) for r in roles]
-        events += [(config.BACKUP[c], case.backups[c][0], p.D[c] + case.backups[c][1]) for c in o.backups]
+        events += [(config.BACKUP[c], case.backups[c][0], start[c] + case.backups[c][1]) for c in o.backups]
         for r, v, t in events:
             if t < INF and v != config.MALFORMED:
                 y = ypos[r]
@@ -288,7 +289,7 @@ def fig_mechanism(out_dir, case, tables, knobs, delta=30.0, baseline="B4"):
                 ax.plot([t], [y], marker="X" if v == config.REJECT else "o", color=col, ms=6, mec="white", mew=0.8)
                 ax.text(t + tmax * 0.01, y, v, fontsize=5.8, va="center", color=INK)
         for c in config.CONDITIONS:
-            ax.axvline(p.D[c], color=MUTED, lw=0.8, ls=":")
+            ax.axvline(start[c], color=MUTED, lw=0.8, ls=":")
         ax.axvline(o.time, color=INK, lw=1.4)
         if pol == "B4":
             ax.text(o.time - tmax * 0.01, len(rows) + 0.9, "timeout", fontsize=5.8, color=MUTED, ha="right")

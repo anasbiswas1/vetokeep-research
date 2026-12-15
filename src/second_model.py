@@ -33,11 +33,21 @@ def frozen() -> dict:
 
 
 # ---------- units ----------
+def clean_splits() -> tuple:
+    """Cycle 3 (amendment 15): the fresh in-distribution test split only when the cycle-2 Llama card is connected,
+    else fit, calibration and that test split."""
+    if config.CYCLE < 3:
+        return recording.SPLITS
+    return ("test_in",) if recording.reused(STORE) else ("fit", "cal", "test_in")
+
+
 def clean_units() -> list:
-    return [("clean",) + u for u in recording.units()]
+    return [("clean",) + u for u in recording.units(clean_splits())]
 
 
 def evasion_units(sets: dict) -> list:
+    if config.CYCLE >= 3:                       # cycle 3 replays the cycle-2 evasion recording (amendment 15)
+        return []
     return [u for u in attack_record.units(sets) if u[0] == "evasion"]
 
 
@@ -77,6 +87,8 @@ def todo(sets: dict) -> list:
 
 def expected_calls(sets: dict) -> int:
     per = {"initial": len(config.INITIAL_ROLES), "backup": len(config.BACKUP_ROLES)}
+    if config.CYCLE >= 3:
+        return sum(config.SPLIT_SIZES[s] for s in clean_splits()) * sum(per.values())
     ev = sum(len(sets[("evasion", s, st)]) * per[k] for s in attack_record.SPLITS for st in recording.STREAMS
              for k in recording.KINDS)
     return config.CALLS["02"] + ev
@@ -164,11 +176,18 @@ def analyse(clean: pd.DataFrame, evasion: pd.DataFrame) -> tuple:
     """Calibration and freeze on the Llama fit and calibration records (as notebook 03), then the replay of every
     policy on the Llama test records, clean and evasion, under every schedule (as notebook 05)."""
     ini, bak = clean[clean.kind == "initial"], clean[clean.kind == "backup"]
+    if config.burst_rule():                     # amendment 15: the burst reading replaces the admission count
+        import burst
+        ini, bak = burst.apply(ini, bak)
     tables, knobs, _ = freeze.freeze(ini, bak)
-    cases = {("clean", s): replay.cases(ini, bak, tables.split_value, s) for s in replay_all.SPLITS}
+    splits = [s for s in replay_all.SPLITS if (ini.split == s).any()]
+    cases = {("clean", s): replay.cases(ini, bak, tables.split_value, s) for s in splits}
     if len(evasion):
         ei, eb = evasion[evasion.kind == "initial"], evasion[evasion.kind == "backup"]
-        cases.update({("evasion", s): replay.cases(ei, eb, tables.split_value, s) for s in replay_all.SPLITS})
+        if config.burst_rule():
+            ei, eb = burst.apply(ei, eb)
+        esplits = [s for s in replay_all.SPLITS if (ei.split == s).any()]
+        cases.update({("evasion", s): replay.cases(ei, eb, tables.split_value, s) for s in esplits})
     return tables, knobs, cases, replay_all.run_schedules(cases, tables, knobs)
 
 

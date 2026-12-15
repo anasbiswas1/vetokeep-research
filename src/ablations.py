@@ -108,7 +108,7 @@ def vetokeep_hold(case, p, delays=None) -> co.Outcome:
     o = co.vetokeep(case, p, delays)
     if o.decision != co.RELEASE or not o.backups:
         return o
-    t_hold = max(p.D[c] + p.Db[c] for c in o.backups)
+    t_hold = max(max(p.D[c], p.hold) + p.Db[c] for c in o.backups)
     arr = co._shift(case.arrivals, delays)
     late = sorted(t for r, (v, t) in arr.items() if r in config.ROLE_CONDITION and v == config.REJECT
                   and o.time < t <= t_hold + co.EPS)

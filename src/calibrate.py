@@ -144,6 +144,7 @@ def coverage(test: pd.DataFrame, docs: pd.DataFrame, D: dict, roles_by_condition
         if not admitted.get(cell, False):
             continue
         t = dict(zip(g["role"], g["T"]))
-        miss = any(t.get(roles_by_condition[c], INF) > D[(c, cell)] for c in config.CONDITIONS)
+        h = config.hold()                                           # amendment 15: deadlines are max(D, hold)
+        miss = any(t.get(roles_by_condition[c], INF) > max(D[(c, cell)], h) for c in config.CONDITIONS)
         rows.append({"doc_id": doc_id, "cell": cell, "miss": miss})
     return pd.DataFrame(rows)

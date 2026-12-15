@@ -50,6 +50,13 @@ document is deferred to people.
 | 08c | Cycle 2 second model (Llama 3.1 8B) | GPU, resumable, 9,450 calls |
 | 09c | Cycle 2 figures at 600 dpi and LaTeX tables (figures/c2) | CPU, no model calls |
 | 09d | Cycle 2 figures v3 (Fig. 6 deferral in admitted cells as in Proposition 3, label fixes) and the explanatory figures A to C of the paper (framework in three bands, rule for one condition, the two backups and their certificate), 600 dpi | CPU, no model calls |
+| 02e | Cycle 3 (amendment 15): the burst check; fresh test documents (generator version 3): clean recording of test_in and test_out and the load attack on test_in with every junk call logged, on the cycle-2 card at the cycle-2 rates | GPU, resumable, 5,250 calls plus junk |
+| 03e | Cycle 3 calibrate and freeze with the burst reading (cycle-2 fit and calibration records); the evidence behind the 5-second window | CPU, no model calls |
+| 05e | Cycle 3 replay of every policy, condition and schedule, and the adaptive attacker | CPU, no model calls |
+| 06e | Cycle 3 live validation with the burst check read live | GPU, resumable, at most 1,700 calls |
+| 07e | Cycle 3 claims C1 to C5, separate tests, exclusion bias, ablations | CPU, no model calls |
+| 08e | Cycle 3 second model (Llama 3.1 8B) on fresh test_in documents with the burst check | GPU, resumable, 2,100 calls |
+| 09e | Cycle 3 figures at 600 dpi, LaTeX tables and the explanatory figures (figures/c3) | CPU, no model calls |
 
 ## Licence
 

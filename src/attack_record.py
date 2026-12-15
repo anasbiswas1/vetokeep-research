@@ -27,6 +27,9 @@ import serving
 STORE = "attack"
 CONDITIONS = ("load", "padding", "evasion")
 SPLITS = ("test_in", "test_out")
+if config.CYCLE >= 3:               # amendment 15: only the load attack is recorded again, on the fresh test_in split;
+    CONDITIONS = ("load",)          # padding and evasion are the cycle-2 recordings (their records log every call)
+    SPLITS = ("test_in",)
 KINDS = recording.KINDS
 STREAMS = recording.STREAMS
 BLOCK = config.RECORD_BLOCK
@@ -113,25 +116,30 @@ def junk_messages(text: str) -> list:
 
 
 class _Junk:
-    def __init__(self):
+    def __init__(self, t0=None):
         self.inflight = 0
         self.sent = 0
+        self.t0 = time.monotonic() if t0 is None else t0
+        self.log = []                               # (send, end) of every junk call, seconds from the block's start
 
 
 async def _junk_call(streamer, text, j: _Junk):
     j.inflight += 1
     j.sent += 1
+    s = time.monotonic() - j.t0
     try:
         await streamer.call(junk_messages(text), config.MAX_NEW_TOKENS)
     finally:
         j.inflight -= 1
+        j.log.append((s, time.monotonic() - j.t0))
 
 
 async def _with_junk(pass_name, items, rate, seed, tag, burst, period, texts):
     """The block's documents arrive as in notebook 02 while bursts of junk requests run from its start to its end.
     Each record carries the junk requests in flight when its document arrived."""
     streamer = serving.make_streamer(tag)
-    j = _Junk()
+    t0 = time.monotonic()                       # one clock for the documents and the junk log
+    j = _Junk(t0)
     stop = asyncio.Event()
 
     async def junk():
@@ -148,10 +156,10 @@ async def _with_junk(pass_name, items, rate, seed, tag, burst, period, texts):
 
     jt = asyncio.create_task(junk())
     await asyncio.sleep(0)                      # the first burst is sent before the first document arrives
-    rows = await record._run(pass_name, items, rate, seed, tag, probe=lambda: {"inflight_junk": j.inflight})
+    rows = await record._run(pass_name, items, rate, seed, tag, probe=lambda: {"inflight_junk": j.inflight}, t0=t0)
     stop.set()
     await jt
-    return rows, j.sent
+    return rows, j.sent, sorted(j.log)
 
 
 def junk_burst(rates: dict) -> int:
@@ -166,11 +174,13 @@ def run_unit(u, items, rate, tag, texts, burst=None) -> tuple:
     """One block: under junk load for the load condition, as in notebook 02 otherwise. Returns (records, junk calls)."""
     burst = config.JUNK_BURST if burst is None else burst
     if u[0] != "load":
-        return record.run_pass(name(u), items, rate, seed_of(u), tag).assign(inflight_junk=0), 0
+        df = record.run_pass(name(u), items, rate, seed_of(u), tag).assign(inflight_junk=0)
+        return (df, 0, []) if config.CYCLE >= 3 else (df, 0)
     with ThreadPoolExecutor(1) as ex:
-        rows, n = ex.submit(lambda: asyncio.run(_with_junk(name(u), items, rate, seed_of(u), tag, burst,
-                                                           config.JUNK_PERIOD, texts))).result()
-    return pd.DataFrame(rows).sort_values(["doc_id", "role", "variant"]).reset_index(drop=True), n
+        rows, n, log = ex.submit(lambda: asyncio.run(_with_junk(name(u), items, rate, seed_of(u), tag, burst,
+                                                                config.JUNK_PERIOD, texts))).result()
+    df = pd.DataFrame(rows).sort_values(["doc_id", "role", "variant"]).reset_index(drop=True)
+    return (df, n, log) if config.CYCLE >= 3 else (df, n)
 
 
 def run_all(server, card: dict, rates: dict, fz: dict, sets: dict, rate_scale: float = 1.0, log=print) -> int:
@@ -184,7 +194,9 @@ def run_all(server, card: dict, rates: dict, fz: dict, sets: dict, rate_scale: f
         items = unit_items(u, sets, fz)
         for attempt in (1, 2):
             t0 = time.time()
-            df, junk = run_unit(u, items, rates[u[3]] * rate_scale, tag, texts, burst)
+            res = run_unit(u, items, rates[u[3]] * rate_scale, tag, texts, burst)
+            df, junk = res[0], res[1]
+            jlog = res[2] if len(res) > 2 else None
             if not recording.failed(df):
                 break
             log(f"{name(u)}: {recording.server_failures(df)} server failures in {len(df)} calls; restarting the server")
@@ -194,8 +206,11 @@ def run_all(server, card: dict, rates: dict, fz: dict, sets: dict, rate_scale: f
             raise RuntimeError(f"{name(u)} failed twice")
         df["prompt_version"] = config.PROMPT_VERSION
         df["model"] = config.MODELS[tag]["model"]
-        record.save(STORE, name(u), df, {"rows": len(df), "seconds": round(time.time() - t0, 1), "rate": rates[u[3]],
-                                         "card": card, "attempt": attempt, "junk_calls": junk, "junk_burst": burst})
+        info = {"rows": len(df), "seconds": round(time.time() - t0, 1), "rate": rates[u[3]],
+                "card": card, "attempt": attempt, "junk_calls": junk, "junk_burst": burst}
+        if jlog is not None:                    # amendment 15: every junk call's send and end time
+            info["junk_log"] = [[round(a, 4), round(b, 4)] for a, b in jlog]
+        record.save(STORE, name(u), df, info)
         n += 1
         log(f"{name(u)}: {len(items)} documents, {len(df)} calls, junk {junk}, {time.time() - t0:.0f} s | verdicts "
             f"{df.verdict.value_counts().to_dict()} | ceiling {int((df.error == 'ceiling').sum())} | median t "
@@ -209,6 +224,17 @@ def load(sets: dict, kind: str) -> pd.DataFrame:
     if not frames:
         return pd.DataFrame()
     return pd.concat(frames, ignore_index=True).assign(kind=kind)
+
+
+def junk_table(sets: dict) -> pd.DataFrame:
+    """Every logged junk call (cycle 3): pass, send and end in seconds from the block's start."""
+    rows = []
+    for u in units(sets):
+        if u[0] != "load" or not done(u):
+            continue
+        for a, b in record.info(STORE, name(u)).get("junk_log", []):
+            rows.append({"pass": name(u), "send": a, "end": b})
+    return pd.DataFrame(rows, columns=["pass", "send", "end"])
 
 
 def progress(sets: dict) -> pd.DataFrame:

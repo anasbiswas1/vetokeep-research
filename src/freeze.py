@@ -23,13 +23,18 @@ INF = float("inf")
 EXPECTED = {"initial": len(config.INITIAL_ROLES), "backup": len(config.BACKUP_ROLES)}
 
 
-def load_records(path: Path) -> tuple:
+def load_records(path: Path, junk: pd.DataFrame | None = None) -> tuple:
+    """Initial and backup records. In cycle 3 (amendment 15) "inflight" is replaced by the burst reading of each
+    document (junk calls included when their log is given); the admission count stays as "inflight_arrival"."""
     df = pd.read_csv(path, low_memory=False)
     for col in ("t", "t_first", "t_done"):
         if col in df:
             df[col] = pd.to_numeric(df[col], errors="coerce").fillna(INF)
     ini = df[df["kind"] == "initial"].reset_index(drop=True)
     bak = df[df["kind"] == "backup"].reset_index(drop=True)
+    if config.burst_rule():
+        import burst
+        ini, bak = burst.apply(ini, bak, junk)
     return ini, bak
 
 

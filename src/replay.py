@@ -37,12 +37,12 @@ class Tables:
                for c in config.CONDITIONS}
         return co.Params(D={c: self.D[(c, cell)] for c in config.CONDITIONS},
                          Db={c: self.Db[(c, cell)] for c in config.CONDITIONS},
-                         substitute=sub, admitted=bool(self.admitted[cell]))
+                         substitute=sub, admitted=bool(self.admitted[cell]), hold=config.hold())
 
     def cap(self, case: co.Case) -> float:
-        """Lambda_k of Proposition 4 for this document."""
+        """Lambda_k of Proposition 4 for this document (deadlines no earlier than the hold of amendment 15)."""
         p = self.params(case)
-        return max(p.D[c] + (p.Db[c] if p.substitute[c] else 0.0) for c in config.CONDITIONS)
+        return max(max(p.D[c], p.hold) + (p.Db[c] if p.substitute[c] else 0.0) for c in config.CONDITIONS)
 
     def summary(self) -> dict:
         return {"split_value": self.split_value,

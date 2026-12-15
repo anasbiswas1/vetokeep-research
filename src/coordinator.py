@@ -38,6 +38,7 @@ class Params:
     substitute: dict                            # condition -> backup may stand in (certified group)
     admitted: bool = True
     advisers_bind: bool = False                 # True only for the v1 rule (baseline B7)
+    hold: float = 0.0                           # amendment 15: no timer acts before this time (the burst check)
 
 
 @dataclass
@@ -61,8 +62,9 @@ def reference(case: Case) -> str:
 
 def vetokeep(case: Case, p: Params, delays=None) -> Outcome:
     """Algorithm 1. With substitute all False this is strict approval (B9); with all True and advisers_bind it is
-    the v1 rule (B7)."""
-    if not p.admitted:
+    the v1 rule (B7). With hold > 0 (amendment 15) rejects and approvals act at any time, but no timer acts before
+    hold: deadlines are max(D, hold), and a document outside the envelope is deferred at hold."""
+    if not p.admitted and p.hold <= 0:
         return Outcome(DEFER, 0.0, "envelope")
     arr = _shift(case.arrivals, delays)
     heap, seq = [], 0
@@ -75,10 +77,16 @@ def vetokeep(case: Case, p: Params, delays=None) -> Outcome:
         if v != MALFORMED and t < INF:
             push(t, "verdict", role, v)
     close, sat, sent, heard = {}, {}, [], set()
+    start = {c: max(p.D[c], p.hold) for c in config.CONDITIONS}
     for c in config.CONDITIONS:
-        close[c] = p.D[c]
         sat[c] = False
-        push(p.D[c], "deadline", c)
+        if p.admitted:
+            close[c] = start[c]
+            push(start[c], "deadline", c)
+        else:
+            close[c] = INF                                          # approvals before hold still count
+    if not p.admitted:
+        push(p.hold, "envelope", None)
     while heap:
         t0 = heap[0][0]
         batch = []
@@ -100,19 +108,22 @@ def vetokeep(case: Case, p: Params, delays=None) -> Outcome:
         if all(sat.values()):
             return Outcome(RELEASE, t0, "all conditions approved", tuple(sent))
         for (_, _, kind, c, _) in batch:                            # 3. timers
+            if kind == "envelope":
+                return Outcome(DEFER, t0, "envelope", tuple(sent))
             if kind == "deadline" and not sat[c] and c not in heard:
                 if p.substitute[c]:
                     sent.append(c)
-                    close[c] = p.D[c] + p.Db[c]
+                    close[c] = start[c] + p.Db[c]
                     bv, bt = case.backups.get(c, (MALFORMED, INF))
                     if bv != MALFORMED and bt < INF:
-                        push(p.D[c] + bt, "verdict", config.BACKUP[c], bv)
+                        push(start[c] + bt, "verdict", config.BACKUP[c], bv)
                     push(close[c], "close", c)
                 else:
                     return Outcome(DEFER, t0, f"{c} late", tuple(sent))
             elif kind == "close" and not sat[c]:
                 return Outcome(DEFER, t0, f"{c} unverified", tuple(sent))
-    return Outcome(DEFER, max(close.values()), "no events", tuple(sent))
+    return Outcome(DEFER, max(v for v in close.values() if v < INF) if any(v < INF for v in close.values())
+                   else p.hold, "no events", tuple(sent))
 
 
 def first_k(case: Case, k: int, delays=None, voters=None, ceiling=config.T_CEIL) -> Outcome:
@@ -178,14 +189,14 @@ def decide(policy: str, case: Case, cell_params: Params, knobs: dict, delays=Non
     if policy == "B6":
         return first_k(case, len(config.INITIAL_ROLES), delays)
     if policy == "B7":
-        p = Params(cell_params.D, cell_params.Db, allc, cell_params.admitted, advisers_bind=True)
+        p = Params(cell_params.D, cell_params.Db, allc, cell_params.admitted, advisers_bind=True, hold=cell_params.hold)
         return vetokeep(case, p, delays)
     if policy == "B8":
         h = knobs["hedge"]
         p = Params({c: h for c in config.CONDITIONS}, cell_params.Db, allc, True)
         return vetokeep(case, p, delays)
     if policy == "B9":
-        p = Params(cell_params.D, cell_params.Db, nonec, cell_params.admitted)
+        p = Params(cell_params.D, cell_params.Db, nonec, cell_params.admitted, hold=cell_params.hold)
         return vetokeep(case, p, delays)
     raise ValueError(policy)
 

@@ -65,14 +65,14 @@ async def _one(streamer, role, variant, text, meta, counter, rows):
                  "finish": r["finish"], "error": r["error"], "reply": r["text"][:600]})
 
 
-async def _run(pass_name, items, rate, seed, tag, probe=None):
+async def _run(pass_name, items, rate, seed, tag, probe=None, t0=None):
     """items: list of (doc, calls, extra); calls: list of (role, variant, text, call_extra). Every call of an item is
     sent at the item's arrival. probe(), if given, returns extra fields read at each arrival (notebook 04: the junk
-    requests in flight)."""
+    requests in flight). t0, if given, is the block's clock start (cycle 3: shared with the junk log)."""
     streamer = serving.make_streamer(tag)
     counter, rows, tasks = _Counter(), [], []
     sched = arrivals(len(items), rate, seed)
-    t0 = time.monotonic()
+    t0 = time.monotonic() if t0 is None else t0
     for (doc, calls, extra), at in zip(items, sched):
         delay = t0 + at - time.monotonic()
         if delay > 0:

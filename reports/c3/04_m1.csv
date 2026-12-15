@@ -1,0 +1,8 @@
+condition,split,kind,role,calls,malformed,ceiling,server_errors
+load,test_in,backup,compliance_backup,300,0,0,0
+load,test_in,backup,privacy_backup,300,0,0,0
+load,test_in,initial,compliance,300,0,0,0
+load,test_in,initial,content,300,0,0,0
+load,test_in,initial,formatting,300,0,0,0
+load,test_in,initial,general,300,0,0,0
+load,test_in,initial,privacy,300,0,0,0

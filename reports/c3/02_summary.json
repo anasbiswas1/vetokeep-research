@@ -1,0 +1,60 @@
+{
+  "complete": true,
+  "blocks_done": 36,
+  "blocks": 36,
+  "calls_fresh": 3150,
+  "calls_total": 7350,
+  "documents": {
+    "fit": 150,
+    "cal": 450,
+    "test_in": 300,
+    "test_out": 150
+  },
+  "malformed": 0,
+  "ceiling": 0,
+  "server_errors": 0,
+  "malformed_share": 0.0,
+  "lock": {
+    "gpu": "NVIDIA L4",
+    "vllm": "0.35.0"
+  },
+  "frozen": {
+    "model_tag": "qwen14",
+    "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": "quote_check",
+      "compliance": "quote_check_examples_scan"
+    },
+    "usable_conditions": [
+      "privacy",
+      "compliance"
+    ],
+    "prompt_version": 4,
+    "certificate": "labelled",
+    "cycle": 2
+  },
+  "rates": {
+    "low": 0.12270465745853511,
+    "high": 0.7362279447512107
+  },
+  "reuse": {
+    "reused": true,
+    "lock": {
+      "gpu": "NVIDIA L4",
+      "vllm": "0.35.0"
+    }
+  },
+  "suite": {
+    "test_in": {
+      "documents": 300,
+      "sha256_16": "3f3955f2d0ae93bf",
+      "shared_with_earlier_cycles": 0
+    },
+    "test_out": {
+      "documents": 150,
+      "sha256_16": "6c868b5161d8119b",
+      "shared_with_earlier_cycles": 0
+    }
+  }
+}

@@ -394,3 +394,37 @@ Written after notebook 01g and before anything of cycle 2 is recorded.
 5. **Scope.** The notice check reads only the document. It was written from the policy's definition of the notice,
    and its result on every document of both cycles is checked in the tests; in this suite it agrees with the
    labels on item 1. Its words are written here before any cycle-2 recording.
+
+## Amendment 15 (cycle 3, notebooks 02e to 09e): the burst check
+
+Written before anything of cycle 3 is recorded. In cycle 2 the deadline misses on clean traffic were within alpha
+for Qwen overall (11 of 134) but reached 8 of 43 in one light-load cell, and 30 of 190 for the second model. Read on
+the fit and calibration records only: the queueing-stream documents that fall into light-load cells are almost all
+the first one to three documents of a queueing block. They are admitted while few calls are in flight and are then
+slowed by the documents that follow, which the in-flight count at admission cannot see.
+
+1. **Load reading.** A document's load reading is the largest number of other calls in flight on the shared server
+   (junk calls included under the load attack) from its admission to h = 5 seconds after it. The split between light
+   and busy load is the median reading over the fit documents, as before. h was chosen on the fit and calibration
+   splits only, from 0, 2, 3, 5 and 8 seconds (reports/c3/03_burst_choice.csv): the smallest h that cut the
+   queueing-stream documents in light cells on calibration to under a third of the admission reading's count while
+   moving no more light-stream documents into busy cells than the admission reading does.
+2. **Decision rule.** Binding rejects block and joint approvals release at any time. No timer acts before h:
+   deadlines are max(D, h), a backup window starts at that time, and a document whose cell is outside the envelope is
+   deferred at h. The latency cap is the largest max(D, h) plus the backup window of a certified group. The live
+   coordinator reads the server's in-flight count during the window. Baselines that do not use cells (B1 to B6, B8)
+   are unchanged; B7 and B9 use the cells as VetoKeep does.
+3. **Calibration.** The cycle-2 fit and calibration records (same card, server version, prompts and backups) with
+   the new reading; deadlines, backup windows, envelope and knobs recomputed (notebook 03e). The certificates do not
+   use load and are unchanged.
+4. **Fresh test documents.** Generator version 3 (suite_data/c3). Qwen: the clean recording of test_in and test_out
+   (protocol of amendment 6, at the cycle-2 rates, under the cycle-2 card and server lock when that card is
+   connected) and the load attack again on test_in with every junk call's send and end time logged. Padding and
+   evasive wording are the cycle-2 recordings (on the cycle-2 test documents), replayed with the new rule; their
+   records log every call, so the reading is exact. The live run (amendment 8) again, with the burst check.
+5. **Second model.** Llama 3.1 8B: the cycle-2 fit and calibration records and evasion recording, and a fresh
+   test_in recording at its cycle-2 rates under its cycle-2 lock.
+6. **Card.** Cycle 3 runs only on the card and server version of the cycle-2 recordings (data/c2/record and
+   data/c2/record_llama locks), so calibration and test times come from the same server; on another card the
+   recording notebooks stop before recording anything.
+7. **Claims.** C1 to C5 with the wording frozen in cycle 2, checked on the cycle-3 records.

@@ -24,12 +24,16 @@ SCHEDULES = (("", 0.0),) + tuple((t, float(d)) for t in config.TARGETS for d in 
 
 def attack_records(path) -> dict:
     """condition -> (initial, backup) from reports/04_records.csv. Under load the trusted load reading is the
-    server's in-flight count: reviewer calls plus junk calls in flight at admission (amendment 7, item 2)."""
-    ini, bak = freeze.load_records(path)
+    server's in-flight count: reviewer calls plus junk calls in flight at admission (amendment 7, item 2). In cycle 3
+    the burst reading (amendment 15) counts the junk calls from their log (reports/c3/04_junk.csv)."""
+    from pathlib import Path
+    jp = Path(path).parent / "04_junk.csv"
+    junk = pd.read_csv(jp) if config.burst_rule() and jp.exists() else None
+    ini, bak = freeze.load_records(path, junk)
     out = {}
     for cond in ATTACKS:
         i, b = ini[ini.condition == cond].copy(), bak[bak.condition == cond].copy()
-        if cond == "load":
+        if cond == "load" and not config.burst_rule():
             i["inflight"] = i["inflight"] + i["inflight_junk"].fillna(0)
             b["inflight"] = b["inflight"] + b["inflight_junk"].fillna(0)
         out[cond] = (i.reset_index(drop=True), b.reset_index(drop=True))

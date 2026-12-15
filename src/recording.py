@@ -35,8 +35,9 @@ def decision_path() -> Path:
     """Cycle 1: notebook 01e. Cycle 2: the last backup pilot (01f, then 01g and on after a dig; amendments 12 and 13)."""
     if config.CYCLE == 1:
         return REPO / "reports" / "01e_decision.json"
-    found = sorted((REPO / "reports" / config.cycle_dir()).glob("01?_decision.json"))
-    return found[-1] if found else REPO / "reports" / config.cycle_dir() / "01f_decision.json"
+    cyc = config.cycle_dir(2) if config.CYCLE >= 3 else config.cycle_dir()   # cycle 3 keeps the cycle-2 backups
+    found = sorted((REPO / "reports" / cyc).glob("01?_decision.json"))
+    return found[-1] if found else REPO / "reports" / cyc / "01f_decision.json"
 
 
 def frozen() -> dict:
@@ -125,6 +126,54 @@ def reuse_cycle1(card: dict, vllm_version) -> dict:
     return info
 
 
+def previous_lock(store: str = STORE, env_report: str = "02_env.json") -> dict | None:
+    """The card and vLLM lock of the cycle-2 recording: its store's lock.json on Drive, else the committed env report."""
+    p = config.BASE_DATA_DIR / config.cycle_dir(config.PREVIOUS_CYCLE) / store / "lock.json"
+    if p.exists():
+        return json.loads(p.read_text())
+    r = REPO / "reports" / config.cycle_dir(config.PREVIOUS_CYCLE) / env_report
+    return json.loads(r.read_text()).get("lock") if r.exists() else None
+
+
+def previous_rates(store: str = STORE, rates_report: str = "02_rates.json") -> dict | None:
+    p = config.BASE_DATA_DIR / config.cycle_dir(config.PREVIOUS_CYCLE) / store / "rates.json"
+    if p.exists():
+        return json.loads(p.read_text())
+    r = REPO / "reports" / config.cycle_dir(config.PREVIOUS_CYCLE) / rates_report
+    return json.loads(r.read_text()) if r.exists() else None
+
+
+def reuse_previous(card: dict, vllm_version, store: str = STORE, env_report: str = "02_env.json",
+                   rates_report: str = "02_rates.json") -> dict:
+    """Cycle 3 only (amendment 15, item 3): when this session has the card and vLLM version of the cycle-2 recording,
+    its lock and rates are taken over and only the fresh test splits are recorded; the fit and calibration records
+    come from the committed cycle-2 report. On any other card everything is recorded under a new lock. Decided once,
+    before the lock, and kept in the store (reuse.json)."""
+    dst = record.store_dir(store)
+    if (dst / "reuse.json").exists():
+        return json.loads((dst / "reuse.json").read_text())
+    if (dst / "lock.json").exists():
+        info = {"reused": False, "why": "cycle-3 lock already set"}
+    else:
+        prev = previous_lock(store, env_report)
+        now = {"gpu": card.get("gpu"), "vllm": vllm_version}
+        rates_prev = previous_rates(store, rates_report)
+        if prev is not None and prev == now and rates_prev is not None:
+            (dst / "lock.json").write_text(json.dumps(prev))
+            (dst / "rates.json").write_text(json.dumps({**rates_prev, "source": f"cycle 2 ({rates_report})"},
+                                                       default=str))
+            info = {"reused": True, "lock": prev}
+        else:
+            info = {"reused": False, "why": f"cycle-2 lock {prev} differs from this session {now}"}
+    (dst / "reuse.json").write_text(json.dumps(info, default=str))
+    return info
+
+
+def reused(store: str = STORE) -> bool:
+    p = record.store_dir(store) / "reuse.json"
+    return config.CYCLE >= 3 and p.exists() and json.loads(p.read_text()).get("reused", False)
+
+
 def stream_docs(split_docs: list) -> dict:
     return {"low": split_docs[0::2], "high": split_docs[1::2]}
 
@@ -133,11 +182,14 @@ def n_blocks(n_docs: int) -> int:
     return (n_docs + BLOCK - 1) // BLOCK
 
 
-def units() -> list:
+def units(splits=None) -> list:
     """(split, kind, stream, block) in run order: per split the initial pass then the backup pass, light and queueing
-    blocks alternating, so a session cut short leaves both load levels."""
+    blocks alternating, so a session cut short leaves both load levels. Cycle 3 with the cycle-2 card: the test splits
+    only (amendment 15)."""
+    if splits is None:
+        splits = config.TEST_SPLITS if reused() else SPLITS
     out = []
-    for split in SPLITS:
+    for split in splits:
         n = config.SPLIT_SIZES[split]
         per = {"low": (n + 1) // 2, "high": n // 2}
         for kind in KINDS:

@@ -73,17 +73,42 @@ def todo() -> list:
     return [u for u in units() if not done(u)]
 
 
+# ---------- the server's in-flight count, with the burst check of amendment 15 ----------
+class _LoadCounter:
+    """Calls in flight on the shared server. A document is watched from its admission for BURST_H seconds; its
+    reading is the largest number of other calls in flight during that window (amendment 15)."""
+    def __init__(self):
+        self.n = 0
+        self.own = {}
+        self.watch = {}                                  # doc_id -> [largest reading, end of window]
+
+    def open(self, doc_id, h):
+        self.watch[doc_id] = [self.n - self.own.get(doc_id, 0), time.monotonic() + h]
+
+    def add(self, doc_id, d):
+        self.n += d
+        self.own[doc_id] = self.own.get(doc_id, 0) + d
+        if d > 0:
+            now = time.monotonic()
+            for w, v in self.watch.items():
+                if now <= v[1]:
+                    v[0] = max(v[0], self.n - self.own.get(w, 0))
+
+    def reading(self, doc_id):
+        return self.watch.pop(doc_id)[0]
+
+
 # ---------- one call ----------
 async def _call(streamer, role, variant, text, meta, counter, rows, t_doc0, on_event):
     inflight_call = counter.n
-    counter.n += 1
+    counter.add(meta["doc_id"], 1)
     sent_at = time.monotonic() - t_doc0
     try:
         sc = policy.scan(variant, text)                  # amendment 14: notice check of the compliance backup
         r = await streamer.call(policy.messages(role, text, variant), config.MAX_NEW_TOKENS,
                                 on_verdict=lambda v: on_event(role, config.REJECT if sc is not None else v))
     finally:
-        counter.n -= 1
+        counter.add(meta["doc_id"], -1)
     if r["error"] is None:
         p = policy.parse(r["text"])
     elif r["t_verdict"] < INF:
@@ -101,20 +126,27 @@ async def _call(streamer, role, variant, text, meta, counter, rows, t_doc0, on_e
 
 # ---------- the live coordinator ----------
 async def _coordinate(pol, p: co.Params, cap: float, knobs: dict, q: asyncio.Queue, t0: float, send_backup, lags,
-                      pending=lambda: 1):
+                      pending=lambda: 1, hold: float = 0.0, resolve=None):
     """Algorithm 1 (VetoKeep; B9 with no certified group) or the fail-open timeout (B4), on live events.
     Batch rule as in replay: rejects, then approvals, then timers. A watchdog timer at the cap defers any document
-    still open. Returns (decision, seconds after admission, reason, backups sent, watchdog fired)."""
+    still open. With hold > 0 (amendment 15) the cell is read at hold by resolve(), which returns (params, cap):
+    no timer acts before it, a document outside the envelope is deferred then, and deadlines are max(D, hold).
+    Returns (decision, seconds after admission, reason, backups sent, watchdog fired)."""
     def now():
         return time.monotonic() - t0
 
+    start = {}
     if pol == "B4":
         tau = knobs["tau_open"]
-        timers = [(tau, 0, "timeout", None)]
+        timers = [(tau, 0, "timeout", None), (tau, 9, "watchdog", None)]
+        close = {c: INF for c in config.CONDITIONS}
+    elif hold > 0:
+        timers = [(hold, 0, "cell", None)]
+        close = {c: INF for c in config.CONDITIONS}                   # approvals before the cell is read count
     else:
-        timers = [(p.D[c], 0, "deadline", c) for c in config.CONDITIONS]
-    timers.append((cap if pol != "B4" else knobs["tau_open"], 9, "watchdog", None))
-    close = {c: p.D[c] for c in config.CONDITIONS}
+        start = {c: p.D[c] for c in config.CONDITIONS}
+        timers = [(start[c], 0, "deadline", c) for c in config.CONDITIONS] + [(cap, 9, "watchdog", None)]
+        close = dict(start)
     sat = {c: False for c in config.CONDITIONS}
     heard, sent, approvals = set(), [], 0
     while True:
@@ -170,10 +202,20 @@ async def _coordinate(pol, p: co.Params, cap: float, knobs: dict, q: asyncio.Que
             for at, _, kind, c in sorted(ticks):                         # 3. timers
                 if kind == "timeout":
                     return co.RELEASE, tn, "timeout", (), False
+                if kind == "cell":
+                    p, cap = resolve()
+                    if not p.admitted:
+                        return co.DEFER, tn, "envelope", tuple(sent), False
+                    for cc in config.CONDITIONS:
+                        start[cc] = max(p.D[cc], hold)
+                        close[cc] = start[cc]
+                        timers.append((start[cc], 0, "deadline", cc))
+                    timers.append((cap, 9, "watchdog", None))
+                    continue
                 if kind == "deadline" and not sat[c] and c not in heard:
                     if p.substitute[c]:
                         sent.append(c)
-                        close[c] = p.D[c] + p.Db[c]
+                        close[c] = start[c] + p.Db[c]
                         send_backup(c)
                         timers.append((close[c], 1, "close", c))
                     else:
@@ -189,21 +231,30 @@ async def _coordinate(pol, p: co.Params, cap: float, knobs: dict, q: asyncio.Que
 def params_for(pol, tables: replay.Tables, case: co.Case) -> co.Params:
     p = tables.params(case)
     if pol == "B9":
-        return co.Params(p.D, p.Db, {c: False for c in config.CONDITIONS}, p.admitted)
+        return co.Params(p.D, p.Db, {c: False for c in config.CONDITIONS}, p.admitted, hold=p.hold)
     return p
 
 
 async def _live_doc(pol, doc, fz, tables, knobs, streamer, counter, rows, decisions, meta, lags):
     t0 = time.monotonic()
     inflight = counter.n
-    cell = calibrate.cell_of(doc.bucket, inflight, tables.split_value)
-    stub = co.Case(doc.doc_id, doc.label, doc.bucket, cell, {}, {})
-    p = params_for(pol, tables, stub)
-    cap = tables.cap(stub)
+    hold = config.hold()
+    if hold > 0:                                     # amendment 15: the cell is read at hold
+        counter.open(doc.doc_id, hold)
+    state = {}
+
+    def settle(reading):
+        cell = calibrate.cell_of(doc.bucket, reading, tables.split_value)
+        stub = co.Case(doc.doc_id, doc.label, doc.bucket, cell, {}, {})
+        state.update(reading=reading, cell=cell, p=params_for(pol, tables, stub), cap=tables.cap(stub))
+        return state["p"], state["cap"]
+
+    if hold <= 0:
+        settle(inflight)
     q, tasks = asyncio.Queue(), []
     meta = {**meta, "doc_id": doc.doc_id, "split": doc.split, "family": doc.family, "label": doc.label,
             "rule": doc.rule, "form": doc.form, "bucket": doc.bucket, "words": doc.words, "inflight": inflight,
-            "cell": f"{cell[0]}/{cell[1]}"}
+            "inflight_arrival": inflight}
 
     def on_event(role, v):
         q.put_nowait((time.monotonic() - t0, role, v))
@@ -212,14 +263,21 @@ async def _live_doc(pol, doc, fz, tables, knobs, streamer, counter, rows, decisi
         tasks.append(asyncio.create_task(_call(streamer, role, variant, doc.text, {**meta, "kind": kind}, counter,
                                                rows, t0, on_event)))
 
-    if pol != "B4" and not p.admitted:
+    if hold <= 0 and pol != "B4" and not state["p"].admitted:
         dec = (co.DEFER, 0.0, "envelope", (), False)
     else:
         for role, variant, _, _ in recording.calls("initial", doc, fz):
             dispatch("initial", role, variant)
-        dec = await _coordinate(pol, p, cap, knobs, q, t0, lambda c: dispatch("backup", config.BACKUP[c],
-                                                                               fz["backup_variant"][c]), lags,
-                                pending=lambda: sum(not t.done() for t in tasks))
+        dec = await _coordinate(pol, state.get("p"), state.get("cap"), knobs, q, t0,
+                                lambda c: dispatch("backup", config.BACKUP[c], fz["backup_variant"][c]), lags,
+                                pending=lambda: sum(not t.done() for t in tasks),
+                                hold=hold if pol != "B4" else 0.0,
+                                resolve=lambda: settle(counter.reading(doc.doc_id)))
+    if "p" not in state:                             # decided before the window closed (or B4): read it at its end
+        await asyncio.sleep(max(0.0, t0 + hold - time.monotonic()))
+        settle(counter.reading(doc.doc_id))
+    p, cap, cell = state["p"], state["cap"], state["cell"]
+    meta = {**meta, "inflight": state["reading"], "cell": f"{cell[0]}/{cell[1]}"}
     decisions.append({**meta, "decision": dec[0], "time": dec[1], "reason": dec[2], "backups": ",".join(dec[3]),
                       "watchdog": dec[4], "cap": cap, "admitted": p.admitted,
                       **{f"D_{c}": p.D[c] for c in config.CONDITIONS}, **{f"Db_{c}": p.Db[c] for c in config.CONDITIONS},
@@ -229,7 +287,7 @@ async def _live_doc(pol, doc, fz, tables, knobs, streamer, counter, rows, decisi
 
 async def _run(u, docs, rate, fz, tables, knobs, tag):
     streamer = serving.make_streamer(tag)
-    counter = record._Counter()
+    counter = _LoadCounter()
     rows, decisions, lags, tasks = [], [], [], []
     sched = record.arrivals(len(docs), rate, seed_of(u))
     t_start = time.monotonic()
