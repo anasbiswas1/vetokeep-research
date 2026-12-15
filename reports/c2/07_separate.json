@@ -1,0 +1,70 @@
+{
+  "held_out": {
+    "vetokeep_unexplained_TIR": 0,
+    "vetokeep_releases_in_uncertified_groups": 0
+  },
+  "evasion_all_primaries": [
+    {
+      "delta": 0,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 3,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 1,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 3,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 2,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 3,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 5,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 3,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 10,
+      "TIR": 1,
+      "ref_block": 194,
+      "UR": 4,
+      "violating": 200,
+      "backup_releases": 1
+    },
+    {
+      "delta": 30,
+      "TIR": 1,
+      "ref_block": 194,
+      "UR": 3,
+      "violating": 200,
+      "backup_releases": 2
+    }
+  ],
+  "live_vs_record_once": {
+    "B4": {
+      "documents": 100,
+      "same": 94
+    },
+    "B9": {
+      "documents": 100,
+      "same": 77
+    },
+    "VetoKeep": {
+      "documents": 100,
+      "same": 67
+    }
+  }
+}

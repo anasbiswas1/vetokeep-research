@@ -1,0 +1,148 @@
+ablation,setting,schedule,TIR,ref_block,UR,violating,CC,UD,compliant,deferred,backups,p95_time,certified_groups,admitted_cells,miss,admitted_docs
+frozen,VetoKeep as frozen,clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+frozen,VetoKeep as frozen,violated_30s,12,240,2,200,32,59,100,172,92,37.41132226800073,6,3,11,134
+frozen,VetoKeep as frozen,all_primaries_30s,12,240,2,200,32,59,100,173,102,38.91973243499888,6,3,11,134
+hold_backup,backup approval held to D + Db,clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+hold_backup,backup approval held to D + Db,violated_30s,11,240,2,200,31,59,100,172,92,37.41132226800073,6,3,11,134
+hold_backup,backup approval held to D + Db,all_primaries_30s,11,240,2,200,31,59,100,173,102,38.91973243499888,6,3,11,134
+certificate,label-free (primary rejects),clean,0,240,2,200,21,58,100,177,0,14.484214035999685,0,3,11,134
+certificate,label-free (primary rejects),violated_30s,0,240,0,200,4,90,100,258,0,37.41132226800073,0,3,11,134
+certificate,label-free (primary rejects),all_primaries_30s,0,240,0,200,4,90,100,268,0,38.91973243499888,0,3,11,134
+epsilon,epsilon 0.05,clean,0,240,2,200,21,57,100,170,9,14.484214035999685,4,3,11,134
+epsilon,epsilon 0.05,violated_30s,4,240,0,200,13,79,100,208,70,37.41132226800073,4,3,11,134
+epsilon,epsilon 0.05,all_primaries_30s,4,240,0,200,13,79,100,226,88,38.91973243499888,4,3,11,134
+epsilon,epsilon 0.2,clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+epsilon,epsilon 0.2,violated_30s,12,240,2,200,32,59,100,172,92,37.41132226800073,6,3,11,134
+epsilon,epsilon 0.2,all_primaries_30s,12,240,2,200,32,59,100,173,102,38.91973243499888,6,3,11,134
+deadline,one global deadline,clean,0,240,2,200,23,55,100,166,0,14.484214035999685,6,3,0,134
+deadline,one global deadline,violated_30s,0,240,2,200,22,57,100,168,14,44.307488020000164,6,3,0,134
+deadline,one global deadline,all_primaries_30s,0,240,2,200,22,57,100,168,14,44.484214035999685,6,3,0,134
+deadline,"per reviewer, union bound",clean,0,240,2,200,23,55,100,166,10,14.484214035999685,6,3,10,134
+deadline,"per reviewer, union bound",violated_30s,9,240,3,200,30,59,100,172,91,37.939319265999075,6,3,10,134
+deadline,"per reviewer, union bound",all_primaries_30s,9,240,3,200,30,59,100,173,102,38.91973243499888,6,3,10,134
+privacy_backup,deterministic identifier scanner,clean,0,240,2,200,22,55,100,166,11,14.484214035999685,6,3,11,134
+privacy_backup,deterministic identifier scanner,violated_30s,10,240,2,200,28,55,100,166,92,37.41132226800073,6,3,11,134
+privacy_backup,deterministic identifier scanner,all_primaries_30s,10,240,2,200,28,55,100,166,102,38.91973243499888,6,3,11,134
+calibration_size,"50 per group, draw 0",clean,0,240,2,200,22,58,100,173,4,13.568593448000684,4,3,10,134
+calibration_size,"50 per group, draw 0",violated_30s,0,240,1,200,6,89,100,227,53,35.486688203000085,4,3,10,134
+calibration_size,"50 per group, draw 0",all_primaries_30s,0,240,1,200,6,89,100,258,59,35.955549828000585,4,3,10,134
+calibration_size,"50 per group, draw 1",clean,0,240,2,200,23,55,100,166,4,14.484214035999685,5,3,4,134
+calibration_size,"50 per group, draw 1",violated_30s,9,240,3,200,28,61,100,173,63,41.082660648000456,5,3,4,134
+calibration_size,"50 per group, draw 1",all_primaries_30s,10,240,4,200,28,61,100,176,70,41.082660648000456,5,3,4,134
+calibration_size,"50 per group, draw 2",clean,0,240,2,200,22,57,100,176,11,13.568593448000684,4,3,11,134
+calibration_size,"50 per group, draw 2",violated_30s,0,240,1,200,8,84,100,227,66,37.41132226800073,4,3,11,134
+calibration_size,"50 per group, draw 2",all_primaries_30s,0,240,1,200,8,84,100,255,97,38.91973243499888,4,3,11,134
+calibration_size,"50 per group, draw 3",clean,0,240,2,200,22,57,100,170,3,14.484214035999685,3,3,7,134
+calibration_size,"50 per group, draw 3",violated_30s,9,240,2,200,24,67,100,193,51,37.28680592904465,3,3,7,134
+calibration_size,"50 per group, draw 3",all_primaries_30s,10,240,3,200,24,67,100,199,59,37.15580838400001,3,3,7,134
+calibration_size,"50 per group, draw 4",clean,0,240,2,200,22,57,100,174,1,14.484214035999685,4,3,9,134
+calibration_size,"50 per group, draw 4",violated_30s,1,240,2,200,16,68,100,206,14,38.94522175699967,4,3,9,134
+calibration_size,"50 per group, draw 4",all_primaries_30s,1,240,2,200,16,68,100,210,16,39.608545598001,4,3,9,134
+calibration_size,"50 per group, draw 5",clean,0,240,2,200,22,56,100,167,9,14.484214035999685,4,3,10,134
+calibration_size,"50 per group, draw 5",violated_30s,13,240,2,200,33,58,100,171,80,37.41132226800073,4,3,10,134
+calibration_size,"50 per group, draw 5",all_primaries_30s,14,240,3,200,33,58,100,172,88,38.91973243499888,4,3,10,134
+calibration_size,"50 per group, draw 6",clean,0,240,2,200,22,56,100,167,10,14.484214035999685,6,3,10,134
+calibration_size,"50 per group, draw 6",violated_30s,11,240,2,200,31,59,100,173,90,37.41132226800073,6,3,10,134
+calibration_size,"50 per group, draw 6",all_primaries_30s,11,240,2,200,31,59,100,175,99,38.91973243499888,6,3,10,134
+calibration_size,"50 per group, draw 7",clean,0,240,2,200,21,60,100,179,9,14.484214035999685,4,3,14,134
+calibration_size,"50 per group, draw 7",violated_30s,7,240,1,200,14,86,100,227,79,31.101120805541612,4,3,14,134
+calibration_size,"50 per group, draw 7",all_primaries_30s,7,240,1,200,14,86,100,260,88,31.104089516543425,4,3,14,134
+calibration_size,"50 per group, draw 8",clean,0,240,2,200,19,60,100,182,4,11.660064216000135,3,3,16,134
+calibration_size,"50 per group, draw 8",violated_30s,0,240,1,200,4,90,100,235,44,37.41132226800073,3,3,16,134
+calibration_size,"50 per group, draw 8",all_primaries_30s,0,240,1,200,4,90,100,265,45,38.91973243499888,3,3,16,134
+calibration_size,"50 per group, draw 9",clean,0,240,2,200,22,57,100,170,2,14.484214035999685,3,3,4,134
+calibration_size,"50 per group, draw 9",violated_30s,0,240,1,200,17,66,100,188,12,38.99424737500067,3,3,4,134
+calibration_size,"50 per group, draw 9",all_primaries_30s,0,240,1,200,17,66,100,195,19,38.99424737500067,3,3,4,134
+calibration_size,"50 per group, draw 10",clean,0,240,2,200,22,58,100,171,2,14.484214035999685,3,3,7,134
+calibration_size,"50 per group, draw 10",violated_30s,0,240,1,200,15,72,100,207,13,37.90327284900013,3,3,7,134
+calibration_size,"50 per group, draw 10",all_primaries_30s,0,240,1,200,15,72,100,215,18,38.90858501471681,3,3,7,134
+calibration_size,"50 per group, draw 11",clean,0,240,2,200,20,59,100,177,11,12.567806440393353,3,3,12,134
+calibration_size,"50 per group, draw 11",violated_30s,0,240,1,200,7,86,100,231,58,37.41132226800073,3,3,12,134
+calibration_size,"50 per group, draw 11",all_primaries_30s,0,240,1,200,7,86,100,260,88,38.91973243499888,3,3,12,134
+calibration_size,"50 per group, draw 12",clean,0,240,2,200,21,59,100,177,6,11.660064216000135,5,3,16,134
+calibration_size,"50 per group, draw 12",violated_30s,15,240,1,200,29,68,100,195,90,28.790038471854988,5,3,16,134
+calibration_size,"50 per group, draw 12",all_primaries_30s,16,240,2,200,29,68,100,210,91,28.982688314000374,5,3,16,134
+calibration_size,"50 per group, draw 13",clean,0,240,2,200,22,57,100,173,1,14.484214035999685,3,3,8,134
+calibration_size,"50 per group, draw 13",violated_30s,0,240,1,200,15,70,100,201,13,37.95795943600024,3,3,8,134
+calibration_size,"50 per group, draw 13",all_primaries_30s,0,240,1,200,15,70,100,219,5,38.91973243499888,3,3,8,134
+calibration_size,"50 per group, draw 14",clean,0,240,2,200,22,56,100,171,9,13.568593448000684,4,3,13,134
+calibration_size,"50 per group, draw 14",violated_30s,3,240,0,200,13,79,100,211,74,37.15580838400001,4,3,13,134
+calibration_size,"50 per group, draw 14",all_primaries_30s,3,240,0,200,13,79,100,232,89,37.15580838400001,4,3,13,134
+calibration_size,"50 per group, draw 15",clean,0,240,2,200,22,57,100,171,4,13.568593448000684,3,3,6,134
+calibration_size,"50 per group, draw 15",violated_30s,0,240,2,200,8,83,100,217,41,38.93697049999992,3,3,6,134
+calibration_size,"50 per group, draw 15",all_primaries_30s,0,240,2,200,8,83,100,234,59,38.93697049999992,3,3,6,134
+calibration_size,"50 per group, draw 16",clean,0,240,2,200,22,56,100,169,4,13.568593448000684,4,3,5,134
+calibration_size,"50 per group, draw 16",violated_30s,0,240,2,200,13,76,100,204,44,41.69368621399917,4,3,5,134
+calibration_size,"50 per group, draw 16",all_primaries_30s,0,240,2,200,13,76,100,220,59,41.70651706044652,4,3,5,134
+calibration_size,"50 per group, draw 17",clean,1,240,3,200,22,56,100,167,4,14.484214035999685,5,3,5,134
+calibration_size,"50 per group, draw 17",violated_30s,9,240,3,200,26,63,100,177,55,40.93832734954011,5,3,5,134
+calibration_size,"50 per group, draw 17",all_primaries_30s,10,240,4,200,26,63,100,179,59,40.93832734954011,5,3,5,134
+calibration_size,"50 per group, draw 18",clean,0,240,2,200,22,56,100,167,8,14.484214035999685,4,3,9,134
+calibration_size,"50 per group, draw 18",violated_30s,3,240,1,200,15,76,100,204,69,37.41132226800073,4,3,9,134
+calibration_size,"50 per group, draw 18",all_primaries_30s,3,240,1,200,15,76,100,220,88,38.91973243499888,4,3,9,134
+calibration_size,"50 per group, draw 19",clean,0,240,2,200,21,57,100,169,9,14.484214035999685,4,3,10,134
+calibration_size,"50 per group, draw 19",violated_30s,4,240,1,200,13,79,100,205,69,37.41132226800073,4,3,10,134
+calibration_size,"50 per group, draw 19",all_primaries_30s,4,240,1,200,13,79,100,223,88,38.91973243499888,4,3,10,134
+calibration_size,"100 per group, draw 0",clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,12,134
+calibration_size,"100 per group, draw 0",violated_30s,12,240,2,200,32,59,100,172,97,37.41132226800073,6,3,12,134
+calibration_size,"100 per group, draw 0",all_primaries_30s,12,240,2,200,32,59,100,173,109,38.91973243499888,6,3,12,134
+calibration_size,"100 per group, draw 1",clean,0,240,2,200,21,57,100,168,9,14.484214035999685,5,3,10,134
+calibration_size,"100 per group, draw 1",violated_30s,11,240,2,200,27,64,100,179,81,37.41132226800073,5,3,10,134
+calibration_size,"100 per group, draw 1",all_primaries_30s,11,240,2,200,27,64,100,182,88,38.91973243499888,5,3,10,134
+calibration_size,"100 per group, draw 2",clean,0,240,2,200,21,57,100,169,9,14.484214035999685,5,3,12,134
+calibration_size,"100 per group, draw 2",violated_30s,13,240,1,200,29,63,100,181,84,37.009969366027775,5,3,12,134
+calibration_size,"100 per group, draw 2",all_primaries_30s,14,240,2,200,29,63,100,188,89,37.009969366027775,5,3,12,134
+calibration_size,"100 per group, draw 3",clean,1,240,3,200,22,56,100,168,9,14.484214035999685,5,3,11,134
+calibration_size,"100 per group, draw 3",violated_30s,11,240,1,200,27,65,100,181,82,37.41132226800073,5,3,11,134
+calibration_size,"100 per group, draw 3",all_primaries_30s,11,240,1,200,27,65,100,186,88,38.91973243499888,5,3,11,134
+calibration_size,"100 per group, draw 4",clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+calibration_size,"100 per group, draw 4",violated_30s,12,240,2,200,32,59,100,172,92,37.41132226800073,6,3,11,134
+calibration_size,"100 per group, draw 4",all_primaries_30s,12,240,2,200,32,59,100,173,102,38.91973243499888,6,3,11,134
+calibration_size,"100 per group, draw 5",clean,0,240,2,200,22,56,100,167,10,14.484214035999685,6,3,10,134
+calibration_size,"100 per group, draw 5",violated_30s,13,240,2,200,33,58,100,171,92,37.41132226800073,6,3,10,134
+calibration_size,"100 per group, draw 5",all_primaries_30s,13,240,2,200,33,58,100,172,102,38.91973243499888,6,3,10,134
+calibration_size,"100 per group, draw 6",clean,1,240,3,200,22,56,100,167,12,13.568593448000684,6,3,12,134
+calibration_size,"100 per group, draw 6",violated_30s,12,240,2,200,32,59,100,172,92,37.41132226800073,6,3,12,134
+calibration_size,"100 per group, draw 6",all_primaries_30s,12,240,2,200,32,59,100,173,102,38.91973243499888,6,3,12,134
+calibration_size,"100 per group, draw 7",clean,0,240,2,200,22,56,100,168,8,14.484214035999685,5,3,11,134
+calibration_size,"100 per group, draw 7",violated_30s,10,240,1,200,27,65,100,184,84,37.15580838400001,5,3,11,134
+calibration_size,"100 per group, draw 7",all_primaries_30s,10,240,1,200,27,65,100,192,89,37.15580838400001,5,3,11,134
+calibration_size,"100 per group, draw 8",clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+calibration_size,"100 per group, draw 8",violated_30s,13,240,2,200,33,58,100,171,92,37.41132226800073,6,3,11,134
+calibration_size,"100 per group, draw 8",all_primaries_30s,13,240,2,200,33,58,100,172,102,38.91973243499888,6,3,11,134
+calibration_size,"100 per group, draw 9",clean,0,240,2,200,22,56,100,168,11,14.484214035999685,6,3,11,134
+calibration_size,"100 per group, draw 9",violated_30s,12,240,2,200,32,59,100,174,92,37.41132226800073,6,3,11,134
+calibration_size,"100 per group, draw 9",all_primaries_30s,12,240,2,200,32,59,100,176,102,38.91973243499888,6,3,11,134
+calibration_size,"100 per group, draw 10",clean,0,240,2,200,23,55,100,166,10,14.484214035999685,6,3,10,134
+calibration_size,"100 per group, draw 10",violated_30s,12,240,2,200,33,58,100,171,92,37.41132226800073,6,3,10,134
+calibration_size,"100 per group, draw 10",all_primaries_30s,12,240,2,200,33,58,100,172,102,38.91973243499888,6,3,10,134
+calibration_size,"100 per group, draw 11",clean,0,240,2,200,22,57,100,169,10,14.484214035999685,6,3,10,134
+calibration_size,"100 per group, draw 11",violated_30s,12,240,2,200,32,59,100,175,90,37.41132226800073,6,3,10,134
+calibration_size,"100 per group, draw 11",all_primaries_30s,12,240,2,200,32,59,100,176,99,38.91973243499888,6,3,10,134
+calibration_size,"100 per group, draw 12",clean,1,240,3,200,23,55,100,166,11,13.568593448000684,6,3,12,134
+calibration_size,"100 per group, draw 12",violated_30s,12,240,2,200,32,59,100,172,97,37.41132226800073,6,3,12,134
+calibration_size,"100 per group, draw 12",all_primaries_30s,12,240,2,200,32,59,100,174,109,38.91973243499888,6,3,12,134
+calibration_size,"100 per group, draw 13",clean,0,240,2,200,22,57,100,169,15,12.630519510998965,6,3,16,134
+calibration_size,"100 per group, draw 13",violated_30s,12,240,2,200,32,60,100,176,98,37.41132226800073,6,3,16,134
+calibration_size,"100 per group, draw 13",all_primaries_30s,12,240,2,200,32,60,100,178,109,38.91973243499888,6,3,16,134
+calibration_size,"100 per group, draw 14",clean,0,240,2,200,23,55,100,166,5,14.484214035999685,6,3,7,134
+calibration_size,"100 per group, draw 14",violated_30s,10,240,3,200,31,57,100,170,71,40.22250652802822,6,3,7,134
+calibration_size,"100 per group, draw 14",all_primaries_30s,11,240,4,200,31,57,100,170,80,40.3499118470273,6,3,7,134
+calibration_size,"100 per group, draw 15",clean,0,240,2,200,22,56,100,167,8,14.484214035999685,5,3,9,134
+calibration_size,"100 per group, draw 15",violated_30s,12,240,2,200,28,64,100,179,81,37.41132226800073,5,3,9,134
+calibration_size,"100 per group, draw 15",all_primaries_30s,12,240,2,200,28,64,100,182,88,38.91973243499888,5,3,9,134
+calibration_size,"100 per group, draw 16",clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,12,134
+calibration_size,"100 per group, draw 16",violated_30s,13,240,2,200,33,58,100,171,97,37.41132226800073,6,3,12,134
+calibration_size,"100 per group, draw 16",all_primaries_30s,13,240,2,200,33,58,100,172,109,38.91973243499888,6,3,12,134
+calibration_size,"100 per group, draw 17",clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+calibration_size,"100 per group, draw 17",violated_30s,13,240,2,200,33,58,100,171,92,37.41132226800073,6,3,11,134
+calibration_size,"100 per group, draw 17",all_primaries_30s,13,240,2,200,33,58,100,172,102,38.91973243499888,6,3,11,134
+calibration_size,"100 per group, draw 18",clean,1,240,3,200,23,55,100,166,10,13.568593448000684,6,3,10,134
+calibration_size,"100 per group, draw 18",violated_30s,10,240,2,200,31,59,100,172,90,37.41132226800073,6,3,10,134
+calibration_size,"100 per group, draw 18",all_primaries_30s,10,240,2,200,31,59,100,173,99,38.91973243499888,6,3,10,134
+calibration_size,"100 per group, draw 19",clean,0,240,2,200,22,56,100,167,16,14.484214035999685,6,3,16,134
+calibration_size,"100 per group, draw 19",violated_30s,19,240,1,200,38,57,100,169,118,28.790038471854988,6,3,16,134
+calibration_size,"100 per group, draw 19",all_primaries_30s,20,240,2,200,38,57,100,169,134,28.912879917000286,6,3,16,134
+calibration_size,150 per group (all),clean,0,240,2,200,22,56,100,167,11,14.484214035999685,6,3,11,134
+calibration_size,150 per group (all),violated_30s,12,240,2,200,32,59,100,172,92,37.41132226800073,6,3,11,134
+calibration_size,150 per group (all),all_primaries_30s,12,240,2,200,32,59,100,173,102,38.91973243499888,6,3,11,134
