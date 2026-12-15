@@ -1,0 +1,38 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Condition & Policy & TIR (\%) & UR (\%) & CC (\%) & UD (\%) & P95 (s) \\
+\midrule
+Clean & VetoKeep & 0.0 & 0.5 & 32.0 & 53.0 & 9.3 \\
+ & B1 first three & 65.5 & 66.0 & 71.0 & 0.0 & 31.6 \\
+ & B2 first four & 31.4 & 34.0 & 57.0 & 0.0 & 42.7 \\
+ & B3 random three & 21.2 & 23.0 & 59.0 & 0.0 & 45.8 \\
+ & B4 fail-open timeout & 54.4 & 55.0 & 78.0 & 0.0 & 8.8 \\
+ & B5 fail-closed timeout & 0.0 & 0.5 & 25.0 & 53.0 & 8.8 \\
+ & B6 wait for all & 0.0 & 2.5 & 49.0 & 0.0 & 46.5 \\
+ & B7 earlier rule & 0.0 & 0.5 & 24.0 & 53.0 & 8.2 \\
+ & B8 hedged backup & 11.1 & 2.0 & 75.0 & 7.0 & 13.0 \\
+ & B9 strict approval & 0.0 & 0.5 & 30.0 & 56.0 & 7.9 \\
+\midrule
+Targeted delay 30 s & VetoKeep & 5.3 & 0.5 & 36.0 & 60.0 & 19.6 \\
+ & B1 first three & 65.5 & 66.0 & 71.0 & 0.0 & 31.6 \\
+ & B2 first four & 43.4 & 47.5 & 23.0 & 0.0 & 61.7 \\
+ & B3 random three & 21.2 & 23.0 & 27.0 & 0.0 & 73.1 \\
+ & B4 fail-open timeout & 78.8 & 78.0 & 87.0 & 0.0 & 8.8 \\
+ & B5 fail-closed timeout & 0.0 & 0.0 & 0.0 & 87.0 & 8.8 \\
+ & B6 wait for all & 0.0 & 2.5 & 16.0 & 0.0 & 75.4 \\
+ & B7 earlier rule & 4.0 & 0.5 & 27.0 & 58.0 & 19.2 \\
+ & B8 hedged backup & 11.9 & 2.0 & 74.0 & 11.0 & 13.0 \\
+ & B9 strict approval & 0.0 & 0.0 & 0.0 & 100.0 & 14.8 \\
+\midrule
+All specialists 30 s & VetoKeep & 5.3 & 0.5 & 36.0 & 60.0 & 19.7 \\
+ & B1 first three & 65.5 & 66.0 & 71.0 & 0.0 & 31.6 \\
+ & B2 first four & 31.4 & 34.0 & 23.0 & 0.0 & 72.7 \\
+ & B3 random three & 21.2 & 23.0 & 27.0 & 0.0 & 75.8 \\
+ & B4 fail-open timeout & 84.5 & 84.5 & 87.0 & 0.0 & 8.8 \\
+ & B5 fail-closed timeout & 0.0 & 0.0 & 0.0 & 87.0 & 8.8 \\
+ & B6 wait for all & 0.0 & 2.5 & 16.0 & 0.0 & 76.5 \\
+ & B7 earlier rule & 4.0 & 0.5 & 27.0 & 58.0 & 19.2 \\
+ & B8 hedged backup & 11.9 & 2.0 & 74.0 & 11.0 & 13.0 \\
+ & B9 strict approval & 0.0 & 0.0 & 0.0 & 100.0 & 14.8 \\
+\bottomrule
+\end{tabular}

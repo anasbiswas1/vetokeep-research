@@ -84,7 +84,7 @@ def fig_architecture(out_dir):
     _band(ax, 0.01, 0.255, 0.98, 0.405, "Online: the coordinator decides one document", ON_FILL, ON_EDGE)
     y, h2 = 0.455, 0.14
     _box(ax, 0.03, y + 0.02, 0.11, 0.1, "Outgoing\ndocument", ON_EDGE, ON_FILL, bold=True)
-    _box(ax, 0.165, y + 0.02, 0.13, 0.1, "Trusted\nfeatures: word\ncount, load", ON_EDGE, size=6.8)
+    _box(ax, 0.165, y + 0.02, 0.13, 0.1, "Trusted features:\nword count, load\nin the first 5 s", ON_EDGE, size=6.8)
     _box(ax, 0.32, y + 0.02, 0.14, 0.1, "Look-up: cell,\ndeadlines, group\ncertified or not", ON_EDGE, size=6.8)
     _box(ax, 0.49, y + 0.08, 0.15, 0.06, "Privacy specialist", ON_EDGE, size=6.8)
     _box(ax, 0.49, y, 0.15, 0.06, "Compliance specialist", ON_EDGE, size=6.8)
@@ -127,7 +127,7 @@ def fig_architecture(out_dir):
 def fig_condition_rule(out_dir):
     fig, ax = _canvas(7.2, 3.3)
     _box(ax, 0.02, 0.42, 0.17, 0.16, "Specialist of\ncondition c\nis asked", ON_EDGE, ON_FILL, bold=True)
-    _box(ax, 0.26, 0.42, 0.17, 0.16, "Wait until the\ndeadline D(c, k)", ON_EDGE)
+    _box(ax, 0.26, 0.42, 0.17, 0.16, "Wait until the\ndeadline, at least\n5 s (cell known)", ON_EDGE)
     _box(ax, 0.50, 0.70, 0.2, 0.13, "Approves in time:\ncondition c satisfied", DEC["RELEASE"][1], DEC["RELEASE"][0])
     _box(ax, 0.50, 0.10, 0.2, 0.13, "Rejects (at any time):\nblock the document", DEC["BLOCK"][1], DEC["BLOCK"][0])
     _box(ax, 0.50, 0.42, 0.2, 0.16, "Silent at the deadline:\nis group (c, length)\ncertified?", ON_EDGE)
