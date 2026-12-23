@@ -148,8 +148,14 @@ CLAIMS_C2 = {**CLAIMS,
                    "exact test at the 5% level, Holm across C2 to C4)."}
 
 
+CLAIMS_C4 = {**CLAIMS_C2,
+             "C4": "Availability (amendment 16): under the targeted delay, VetoKeep completes more compliant documents "
+                   "than B9 at the same deadlines (exact McNemar), and its P95 decision time under that delay is below "
+                   "B6's (paired bootstrap by family)."}
+
+
 def claims_text() -> dict:
-    return CLAIMS if config.CYCLE == 1 else CLAIMS_C2
+    return CLAIMS if config.CYCLE == 1 else CLAIMS_C2 if config.CYCLE < 4 else CLAIMS_C4
 
 
 def claim_file(tables: replay.Tables, knobs: dict, records_sha: str, complete: dict) -> dict:

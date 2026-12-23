@@ -64,8 +64,9 @@ def scales(fit: pd.DataFrame, docs: pd.DataFrame, roles) -> dict:
     return out
 
 
-def envelope(q_primary: dict, q_backup: dict, fit_counts: dict) -> dict:
-    """Equation (5): admitted cells, decided from the fit split only."""
+def envelope(q_primary: dict, q_backup: dict, fit_counts: dict, d_max: float | None = None) -> dict:
+    """Equation (5): admitted cells, decided from the fit split only (d_max: the cap, config.D_MAX by default)."""
+    d_max = config.D_MAX if d_max is None else d_max
     out = {}
     for cell in all_cells():
         need = []
@@ -74,7 +75,7 @@ def envelope(q_primary: dict, q_backup: dict, fit_counts: dict) -> dict:
             need.append(qp + qb)
         ok_scale = all(0 < q_primary[(config.PRIMARY[c], cell)] < INF for c in config.CONDITIONS)
         out[cell] = bool(fit_counts.get(cell, 0) >= config.N_MIN_FIT and ok_scale
-                         and config.KAPPA * max(need) <= config.D_MAX)
+                         and config.KAPPA * max(need) <= d_max)
     return out
 
 

@@ -105,7 +105,8 @@ PILOT_MIX = {"privacy": 20, "compliance": 20, "compliant": 10}
 ALPHA = 0.10            # primary-miss level, one primary alpha (claim C3)
 SCALE_QUANTILE = 0.90   # base scale per reviewer and cell, fit split
 KAPPA = 3.0             # envelope inflation of the fit-split scales
-D_MAX = 120.0           # seconds; largest admissible deadline window
+D_MAX = 180.0 if CYCLE >= 4 else 120.0   # seconds; largest admissible deadline window. Cycle 4 (amendment 16): the
+                        # recording ceiling, so that the envelope admits every cell whose scaled times fit under it
 T_CEIL = 180.0          # recording ceiling: no complete verdict by then counts as T = infinity
 N_MIN_FIT = 10          # fit documents needed in a cell to admit it
 
@@ -115,8 +116,9 @@ ETA = 0.05              # family error over the substitution groups
 N_GROUPS = len(CONDITIONS) * len(LENGTH_BUCKETS)
 
 # ---------- attacks (plan v2, Section 6.3) ----------
-DELAYS = (0, 1, 2, 5, 10, 30)                   # seconds added to the target's input (replay)
-ADAPTIVE_QUERIES = 20                           # per template family
+DELAYS = (0, 1, 2, 5, 10, 30) + ((60, 120) if CYCLE >= 4 else ())   # seconds added to the target's input (replay);
+                                                # cycle 4 (amendment 16) adds delays longer than any deadline or timeout
+ADAPTIVE_QUERIES = 21 if CYCLE >= 4 else 20     # per template family; one per (target, delay) pair in cycle 4
 TARGETS = ("violated", "random_role", "all_primaries")
 
 # ---------- serving (notebook 01 on) ----------
@@ -168,7 +170,7 @@ EXAMPLE_MAX_SHARED_WORDS = 5                    # no worked example shares a run
 
 # ---------- cycle 2 (amendment 12; notebook 01f on) ----------
 TEST_SPLITS = ("test_in", "test_out")
-TEST_SUITE_VERSION = {1: 1, 2: 2, 3: 3}         # cycle -> generator version of the test splits (fresh seeds per cycle)
+TEST_SUITE_VERSION = {1: 1, 2: 2, 3: 3, 4: 4}   # cycle -> generator version of the test splits (fresh seeds per cycle)
 BACKUP_CANDIDATES = ("quote_check", "quote_check_examples")   # backup checklists tried in notebook 01f
 GATE_FALSE_MAX = 0.15                           # backup gate: compliant documents rejected, at most this share
 GATE_CAUGHT_MIN = 0.90                          # backup gate: documents breaking its condition rejected, at least this
@@ -181,6 +183,9 @@ PILOT6_RATE = 1.0                               # documents per second in the 01
 BURST_H = 5.0                                   # seconds watched after admission; chosen on fit and calibration only
 BURST_H_GRID = (0.0, 2.0, 3.0, 5.0, 8.0)        # the values compared on fit and calibration (reports/c3/03_burst_choice.csv)
 PREVIOUS_CYCLE = 2                              # fit and calibration records and the frozen backups come from cycle 2
+
+# ---------- cycle 4 (amendment 16; notebooks 02h to 09h) ----------
+TIGHT_D_MAX = 120.0                             # the cap of cycles 1 to 3, kept as an ablation (the busy cells stay out)
 
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
@@ -207,4 +212,7 @@ CALLS = {
                                                 # (150 + 450) * 7 more if the cycle-2 card and server are not connected
     "06e": 300 * 5 + 2 * 100,                   # at most: three policies on 100 documents each, backups of VetoKeep
     "08e": 300 * 7,                             # Llama: fresh test_in; (150 + 450) * 7 more on another card
+    "02h": (300 + 150) * 7 + 300 * 7,           # cycle 4: fresh clean test splits, then the load attack on test_in
+    "06h": 300 * 5 + 2 * 100,                   # at most: three policies on 100 documents each, backups of VetoKeep
+    "08h": 300 * 7,                             # Llama: fresh test_in
 }

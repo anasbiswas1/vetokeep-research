@@ -189,7 +189,10 @@ def _finish(fig, ax, out_dir, name):
 
 
 # ---------------------------------------------------------------- paper Fig. 1: the framework
-def fig_architecture(out_dir):
+def fig_architecture(out_dir, admitted=None):
+    """admitted: {(length bucket, load level): bool} from the frozen tables; None draws the light cells admitted."""
+    adm_of = (lambda b, lv: lv == "light") if admitted is None else (
+        lambda b, lv: bool(admitted[(b, "low" if lv == "light" else "high")]))
     fig, ax = _canvas(7.6, 6.0, 79)
     T0, T1 = 23.8, 77.5
     _panel(ax, 0.5, 23.5, T0, T1, "1", "Outgoing document", LBLUE, BLUE)
@@ -299,8 +302,9 @@ def fig_architecture(out_dir):
     ax.plot([20.6, 20.6], [yc - 2.6, yc + 3.6], color=DAMBER, lw=0.9, ls=(0, (2.5, 1.5)), zorder=6)
     _txt(ax, 18.2, 7.0, "answer times: a rank gives\n$D_{c,k}$ and backup windows", fs=4.8, color=DAMBER)
     _arr(ax, (24.6, yc), (27.6, yc), color=AMBER, lw=1.0, ms=7)
-    for r_, (lv, adm) in enumerate((("light", True), ("busy", False))):
+    for r_, lv in enumerate(("light", "busy")):
         for c_, b in enumerate("SML"):
+            adm = adm_of(b, lv)
             x_, y_ = 29.0 + c_ * 2.7, yc + 0.8 - r_ * 2.7
             _rbox(ax, (x_, y_), 2.3, 2.3, LGREEN if adm else LGREY, ec=GREEN if adm else GREY, lw=0.6, r=0.3, z=5)
             (_check(ax, x_ + 1.15, y_ + 1.2, s=0.75, color=DGREEN) if adm else
@@ -446,9 +450,9 @@ def fig_backups(out_dir):
     return _finish(fig, ax, out_dir, "figC_backups")
 
 
-def make_all(out_dir) -> list:
-    out = []
-    for f in (fig_architecture, fig_condition_rule, fig_backups):
+def make_all(out_dir, admitted=None) -> list:
+    out = fig_architecture(out_dir, admitted)
+    for f in (fig_condition_rule, fig_backups):
         out += f(out_dir)
     bad = {k: v for k, v in OVERLAPS.items() if v}
     assert not bad, f"overlapping labels: {bad}"

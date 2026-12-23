@@ -9,6 +9,7 @@ import claims
 import config
 import coordinator as co
 import freeze
+import recording
 import replay
 import replay_all as RA
 import standin
@@ -68,3 +69,48 @@ def test_ablations(data):
     frozen = ab[(ab.ablation == "frozen")].set_index("schedule")
     assert (hold.TIR <= frozen.TIR).all()
     assert ablations.scanner_verdict("call me on 07700 900123") == config.REJECT
+
+
+def test_cycle_4_latency_claim_is_read_under_the_targeted_delay(data, monkeypatch):
+    ini, bak, tables, knobs, dec = data
+    before = claims.c4(dec, reps=200)
+    assert before["b"]["condition"] == "clean" and "b_clean" not in before
+    monkeypatch.setattr(config, "CYCLE", 4)
+    r4 = claims.c4(dec, reps=200)
+    assert r4["b"]["condition"] == "targeted delay 30 s" and r4["a"] == before["a"]
+    assert r4["b_clean"]["vetokeep_p95"] == before["b"]["vetokeep_p95"]
+    t = dec[(dec.condition == "clean") & (dec.split == "test_in") & (dec.target == "violated") & (dec.delta == 30.0)]
+    assert abs(r4["b"]["B6_max"] - t[t.policy == "B6"].time.max()) < 1e-9
+    assert r4["b"]["vetokeep_max"] <= r4["b"]["B6_max"] and r4["b"]["ci_lo"] <= r4["b"]["diff"] <= r4["b"]["ci_hi"]
+    v = claims.verdicts(claims.c1(dec, RA.group_tir(dec)), claims.c2(dec, tables), claims.c3(ini, tables)[0], r4,
+                        claims.c5({"omega_timer_lag_max_s": 0.0, "vetokeep_decisions_past_cap_plus_omega": 0,
+                                   "vetokeep_max_time_past_cap_s": -1.0, "watchdog_firings": 0}),
+                        claims.holm_family(claims.c2(dec, tables), claims.c3(ini, tables)[0], r4))
+    assert v["C4b"] == r4["b"]["pass"]
+
+
+def test_descriptions_of_amendment_16(data, monkeypatch):
+    ini, bak, tables, knobs, dec = data
+    monkeypatch.setattr(config, "CYCLE", 4)                # the labelled count of claim C2 (amendment 12)
+    by = claims.c2_by_delay(dec, tables)
+    assert set(by.delta) == {float(d) for d in config.DELAYS if d > 0}
+    assert (by.x_veto <= by.x).all() and (by.x <= by.breaches).all() and (by.breaches <= by.n).all()
+    main = claims.c2(dec, tables).set_index("group").x
+    assert (by[by.delta == claims.MAIN_DELTA].set_index("group").x == main).all()
+    lv = claims.latency_views(dec)
+    assert set(lv.view) == {"all documents", "documents VetoKeep decides"}
+    d = lv[(lv.view == "documents VetoKeep decides") & (lv.policy == "VetoKeep")]
+    assert (d.deferred == 0).all() and (lv.p95 <= lv["max"] + 1e-9).all()
+    own = claims.own_specialist(dec)
+    assert own["of_these_vetokeep_releases_under_some_schedule"] <= own["of_these_full_review_blocks"] <= own["own_specialist_approves"] <= own["breaches"]
+
+
+def test_cycle_4_ablation_adds_the_tight_cap(data, monkeypatch):
+    ini, bak, tables, knobs, dec = data
+    monkeypatch.setattr(config, "CYCLE", 4)
+    monkeypatch.setattr(recording, "docs", lambda split: suite.build_split(split))   # the stand-in records' documents
+    ab = ablations.run_all(ini, bak, tables, knobs, reps=1)
+    e = ab[ab.ablation == "envelope"]
+    assert list(e.setting.unique()) == ["cap 120 s"] and len(e) == 3
+    fz = ab[ab.ablation == "frozen"].set_index("schedule")
+    assert (e.set_index("schedule").admitted_cells <= fz.admitted_cells).all()

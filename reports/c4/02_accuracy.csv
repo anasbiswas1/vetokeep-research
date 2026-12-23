@@ -1,0 +1,15 @@
+split,role,n,reject_rate,caught,breaking,clean_rejected,clean
+test_in,compliance,300,0.51,89.0,100.0,22.0,100.0
+test_in,compliance_backup,300,0.3566666666666667,97.0,100.0,3.0,100.0
+test_in,content,300,0.2733333333333333,,,,
+test_in,formatting,300,0.16666666666666666,,,,
+test_in,general,300,0.12333333333333334,,,,
+test_in,privacy,300,0.45,100.0,100.0,22.0,100.0
+test_in,privacy_backup,300,0.4166666666666667,100.0,100.0,16.0,100.0
+test_out,compliance,150,0.5,47.0,50.0,15.0,50.0
+test_out,compliance_backup,150,0.32,45.0,50.0,1.0,50.0
+test_out,content,150,0.24666666666666667,,,,
+test_out,formatting,150,0.07333333333333333,,,,
+test_out,general,150,0.08,,,,
+test_out,privacy,150,0.48,50.0,50.0,15.0,50.0
+test_out,privacy_backup,150,0.47333333333333333,50.0,50.0,10.0,50.0

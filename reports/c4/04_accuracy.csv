@@ -1,0 +1,5 @@
+condition,split,role,breaking,caught,clean,clean_rejected
+load,test_in,compliance,100,90,100,25
+load,test_in,compliance_backup,100,96,100,3
+load,test_in,privacy,100,100,100,22
+load,test_in,privacy_backup,100,100,100,16

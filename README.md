@@ -59,6 +59,13 @@ document is deferred to people.
 | 09e | Cycle 3 figures at 600 dpi, LaTeX tables and the explanatory figures (figures/c3) | CPU, no model calls |
 | 09f | Cycle 3 label fixes in Figs. 1 and 4 (figures/c3) | CPU, no model calls |
 | 09g | Cycle 3 explanatory figures (framework, backups, rule for one condition) redrawn from icons (figures/c3) | CPU, no model calls |
+| 02h | Cycle 4 (amendment 16): the latency cap at the recording ceiling (180 s), so the busy-load cells are admitted; fresh test documents (generator version 4): clean recording of test_in and test_out and the load attack on test_in with every junk call logged, on the cycle-2 card at the cycle-2 rates | GPU, resumable, 5,250 calls plus junk |
+| 03h | Cycle 4 calibrate and freeze under the 180 s cap (cycle-2 fit and calibration records) | CPU, no model calls |
+| 05h | Cycle 4 replay of every policy, condition and schedule (delays up to 120 s), and the adaptive attacker | CPU, no model calls |
+| 06h | Cycle 4 live validation, both streams decided by live timers | GPU, resumable, at most 1,700 calls |
+| 07h | Cycle 4 claims C1 to C5 (latency part of C4 under the targeted delay), the backup bound by delay, breaches approved by their own specialist, decision times like for like, separate tests, exclusion bias, ablations with the 120 s cap | CPU, no model calls |
+| 08h | Cycle 4 second model (Llama 3.1 8B) on fresh test_in documents | GPU, resumable, 2,100 calls |
+| 09h | Cycle 4 figures at 600 dpi, LaTeX tables and the explanatory figures (figures/c4) | CPU, no model calls |
 
 ## Licence
 

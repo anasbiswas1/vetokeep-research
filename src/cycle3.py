@@ -25,8 +25,9 @@ def reports() -> Path:
 
 # ---------- the fresh test splits ----------
 def write_test_suite() -> dict:
-    """suite_data/c3/test_in.jsonl and test_out.jsonl, generator version 3 (fresh seeds, ids with -v3-)."""
-    v = config.TEST_SUITE_VERSION[3]
+    """The cycle's own test_in.jsonl and test_out.jsonl under suite_data (cycle 3: generator version 3, ids with
+    -v3-; cycle 4: version 4), written once and checked against the test documents of every earlier cycle."""
+    v = config.TEST_SUITE_VERSION[config.CYCLE]
     out = {}
     for split in config.TEST_SPLITS:
         d = suite.build_split(split, v)
@@ -39,8 +40,7 @@ def write_test_suite() -> dict:
         else:
             sha = suite.save(d, path)
         seen = set()
-        for prev in (REPO / "suite_data" / f"{split}.jsonl",
-                     REPO / "suite_data" / config.cycle_dir(config.PREVIOUS_CYCLE) / f"{split}.jsonl"):
+        for prev in [REPO / "suite_data" / config.cycle_dir(c) / f"{split}.jsonl" for c in range(1, config.CYCLE)]:
             if prev.exists():
                 seen |= {x.sha for x in suite.load(prev)}
         out[split] = {"documents": len(d), "sha256_16": sha, "shared_with_earlier_cycles": len({x.sha for x in d} & seen)}

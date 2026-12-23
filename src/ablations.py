@@ -174,6 +174,10 @@ def run_all(ini, bak, tables, knobs, reps: int = 20) -> pd.DataFrame:
         with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], labelled=other)))
     for eps in (0.05, 0.20):
         add("epsilon", f"epsilon {eps:g}", with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], eps=eps)))
+    if config.CYCLE >= 4:                         # amendment 16: the cap of cycles 1 to 3 leaves the busy cells out
+        fit_counts = P["docs"][P["docs"]["split"] == "fit"]["cell"].value_counts().to_dict()
+        tight = calibrate.envelope(tables.q_primary, tables.q_backup, fit_counts, d_max=config.TIGHT_D_MAX)
+        add("envelope", f"cap {config.TIGHT_D_MAX:g} s", with_(tables, admitted=tight))
     add("deadline", "one global deadline", global_deadline(tables, P))
     add("deadline", "per reviewer, union bound", per_reviewer(tables, P))
     sb = scanner_backups(bak)

@@ -25,6 +25,7 @@ POLICY_STYLE = {
     "VetoKeep": ("#257de0", "o", "-"),
     "B1": ("#f47230", "s", "--"),
     "B4": ("#00b894", "^", "-."),
+    "B6": ("#b07d00", "P", (0, (3, 1.2))),
     "B7": ("#6a4ce2", "D", ":"),
     "B9": ("#008a17", "v", (0, (5, 1, 1, 1))),
 }
@@ -194,7 +195,9 @@ def fig_attack(out_dir, out: pd.DataFrame, split="test_in", policies=("VetoKeep"
         if m != "p95":
             ax.set_ylim(-0.02, 1.02)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h[::-1], l[::-1], fontsize=6, loc="upper center", bbox_to_anchor=(0.5, 1.06), ncol=5, handlelength=2.6)
+    fig.legend(h[::-1], l[::-1], fontsize=6 if len(policies) <= 5 else 5.6, loc="upper center",
+               bbox_to_anchor=(0.5, 1.06), ncol=len(policies), handlelength=2.6,
+               columnspacing=2.0 if len(policies) <= 5 else 1.3)
     fig.tight_layout(w_pad=2.2)
     return save(fig, out_dir, "fig5_attack_strength")
 
@@ -236,10 +239,12 @@ def fig_coverage(out_dir, cov: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(3.6, 2.7))
     a = cov.alpha.tolist()
     ax.plot([0, max(a) * 1.05], [0, max(a) * 1.05], color=MUTED, lw=1, ls="--", label="target: rate = \u03b1")
-    ax.errorbar(a, cov.miss_rate, yerr=[cov.miss_rate - cov.miss_lo, cov.miss_hi - cov.miss_rate], color=BLUE,
+    def bars(rate, lo, hi):                       # a Wilson limit of a zero count can sit a rounding error past it
+        return [(rate - lo).clip(lower=0), (hi - rate).clip(lower=0)]
+    ax.errorbar(a, cov.miss_rate, yerr=bars(cov.miss_rate, cov.miss_lo, cov.miss_hi), color=BLUE,
                 marker="o", ms=4.5, capsize=2, lw=1.6, label="a specialist misses its deadline")
-    ax.errorbar(a, cov.defer_admitted_rate, yerr=[cov.defer_admitted_rate - cov.defer_admitted_lo,
-                cov.defer_admitted_hi - cov.defer_admitted_rate], color=ORANGE, marker="s", ms=4.5, capsize=2,
+    ax.errorbar(a, cov.defer_admitted_rate, yerr=bars(cov.defer_admitted_rate, cov.defer_admitted_lo,
+                cov.defer_admitted_hi), color=ORANGE, marker="s", ms=4.5, capsize=2,
                 lw=1.6, ls="--", label="VetoKeep defers the document")
     ax.set_xlabel("Target miss level \u03b1")
     ax.set_ylabel("Share of clean test documents\nin admitted cells")
@@ -314,8 +319,11 @@ def _pct(x, n):
     return "--" if not n else f"{100 * x / n:.1f}"
 
 
-def table_main(out: pd.DataFrame, split="test_in") -> str:
-    sched = (("", 0.0, "Clean"), ("violated", 30.0, "Targeted delay 30 s"), ("all_primaries", 30.0, "All specialists 30 s"))
+MAIN_SCHEDULES = (("", 0.0, "Clean"), ("violated", 30.0, "Targeted delay 30 s"),
+                  ("all_primaries", 30.0, "All specialists 30 s"))
+
+
+def table_main(out: pd.DataFrame, split="test_in", sched=MAIN_SCHEDULES) -> str:
     lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
              r"Condition & Policy & TIR (\%) & UR (\%) & CC (\%) & UD (\%) & P95 (s) \\", r"\midrule"]
     for tgt, d, lab in sched:

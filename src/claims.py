@@ -51,12 +51,12 @@ def c1(dec_all: pd.DataFrame, groups: pd.DataFrame, split: str = "test_in") -> d
             "pass": unc == 0 and unexplained == 0 and all(v["shows_TIR"] for v in base.values())}
 
 
-def c2(dec: pd.DataFrame, tables, split: str = "test_in") -> pd.DataFrame:
+def c2(dec: pd.DataFrame, tables, split: str = "test_in", delta: float = MAIN_DELTA) -> pd.DataFrame:
     """Backup bound per certified group g = (condition c, length bucket) under the all-primaries delay of 30 s:
     x = documents of the group that VetoKeep releases and that (cycle 1) its primary for c does not approve, or
     (cycle 2, labelled certificate, amendment 12) break condition c; n = documents of the group (the certificate's own
     denominator, equation 6). One-sided exact test of rate <= epsilon."""
-    g = _sel(dec, target="all_primaries", delta=MAIN_DELTA, policy="VetoKeep", split=split)
+    g = _sel(dec, target="all_primaries", delta=delta, policy="VetoKeep", split=split)
     rows = []
     for r in tables.cert.itertuples():
         if not r.certified:
@@ -87,23 +87,92 @@ def c3(clean_ini: pd.DataFrame, tables, split: str = "test_in") -> tuple:
 
 def c4(dec: pd.DataFrame, split: str = "test_in", reps: int = 10000) -> dict:
     """(a) Under the targeted delay of 30 s, VetoKeep against B9 on paired compliant documents: exact McNemar on
-    compliant completion. (b) On clean traffic, P95 decision time of VetoKeep against B6, paired bootstrap clustered
-    by template family (10,000 resamples)."""
+    compliant completion. (b) P95 decision time of VetoKeep against B6, paired bootstrap clustered by template family
+    (10,000 resamples): on clean traffic in cycles 1 to 3; under the targeted delay of 30 s from cycle 4 on
+    (amendment 16, item 4), with the clean comparison kept as a description."""
     t = _sel(dec, target="violated", delta=MAIN_DELTA, split=split)
     t = t[t.label == "compliant"]
     vk = t[t.policy == "VetoKeep"].set_index("doc_id").CC
     b9 = t[t.policy == "B9"].set_index("doc_id").CC.reindex(vk.index)
     b = int((vk & ~b9).sum())
     c = int((~vk & b9).sum())
-    clean = _sel(dec, split=split)
-    a = clean[clean.policy == "VetoKeep"].set_index("doc_id")
-    b6 = clean[clean.policy == "B6"].set_index("doc_id")
-    fam = a.family.to_dict()
-    base, (lo, hi) = stats.cluster_bootstrap_diff(a.time.to_dict(), b6.time.to_dict(), fam, stats.p95, reps=reps)
-    return {"a": {"compliant": int(len(vk)), "vetokeep_CC": int(vk.sum()), "B9_CC": int(b9.sum()),
-                  "vetokeep_only": b, "B9_only": c, "p_value": stats.mcnemar_exact(b, c), "direction_ok": b > c},
-            "b": {"vetokeep_p95": stats.p95(a.time.tolist()), "B6_p95": stats.p95(b6.time.tolist()),
-                  "diff": base, "ci_lo": lo, "ci_hi": hi, "pass": bool(hi < 0)}}
+    def latency(g) -> dict:
+        a = g[g.policy == "VetoKeep"].set_index("doc_id")
+        b6 = g[g.policy == "B6"].set_index("doc_id")
+        base, (lo, hi) = stats.cluster_bootstrap_diff(a.time.to_dict(), b6.time.to_dict(), a.family.to_dict(),
+                                                      stats.p95, reps=reps)
+        return {"vetokeep_p95": stats.p95(a.time.tolist()), "B6_p95": stats.p95(b6.time.tolist()),
+                "vetokeep_max": float(a.time.max()), "B6_max": float(b6.time.max()),
+                "diff": base, "ci_lo": lo, "ci_hi": hi, "pass": bool(hi < 0)}
+
+    clean = latency(_sel(dec, split=split))
+    out = {"a": {"compliant": int(len(vk)), "vetokeep_CC": int(vk.sum()), "B9_CC": int(b9.sum()),
+                 "vetokeep_only": b, "B9_only": c, "p_value": stats.mcnemar_exact(b, c), "direction_ok": b > c}}
+    if config.CYCLE >= 4:
+        out["b"] = {**latency(_sel(dec, target="violated", delta=MAIN_DELTA, split=split)),
+                    "condition": f"targeted delay {MAIN_DELTA:g} s"}
+        out["b_clean"] = {**clean, "condition": "clean (description, not a claim)"}
+    else:
+        out["b"] = {**clean, "condition": "clean"}
+    return out
+
+
+def own_specialist(dec: pd.DataFrame, split: str = "test_in") -> dict:
+    """Breaches approved by the specialist of the rule they break (amendment 16, item 5). Theorem 2 bounds the vetoes
+    of that specialist that a certified backup can lose; a breach its own specialist approves is not such a veto. The
+    full review F blocks one only when the other specialist rejects it for a rule it does not break, and
+    VetoKeep can then release it when that specialist is late and its backup approves. Counted per split over every
+    replayed schedule of the clean recording."""
+    g = dec[(dec.condition == "clean") & (dec.split == split) & (dec.label.isin(config.CONDITIONS))]
+    own = g[[p == config.APPROVE for p in
+             (g.prim_privacy.where(g.label == "privacy", g.prim_compliance))]]
+    docs = own.drop_duplicates("doc_id")
+    blocked = set(docs[docs.ref == co.BLOCK].doc_id)
+    vk = own[(own.policy == "VetoKeep") & own.doc_id.isin(blocked) & (own.decision == co.RELEASE)]
+    return {"split": split, "breaches": int(g.doc_id.nunique()), "own_specialist_approves": int(len(docs)),
+            "of_these_full_review_blocks": int(len(blocked)),
+            "of_these_vetokeep_releases_under_some_schedule": int(vk.doc_id.nunique()),
+            "documents": sorted(vk.doc_id.unique().tolist())}
+
+
+def c2_by_delay(dec: pd.DataFrame, tables, split: str = "test_in") -> pd.DataFrame:
+    """Description (amendment 16, item 5): per certified group and all-specialists delay, the documents that break
+    the group's condition and that VetoKeep releases (x, the count of claim C2), and those among them that the
+    specialist of that condition did not approve (x_veto, the event Theorem 2 bounds)."""
+    rows = []
+    for d in sorted(x for x in dec.delta.unique() if x > 0):
+        g = _sel(dec, target="all_primaries", delta=d, policy="VetoKeep", split=split)
+        for r in tables.cert.itertuples():
+            if not r.certified:
+                continue
+            h = g[(g.bucket == r.bucket) & (g.label == r.condition)]
+            rel = h[h.decision == co.RELEASE]
+            rows.append({"delta": float(d), "group": f"{r.condition}|{r.bucket}",
+                         "n": int((g.bucket == r.bucket).sum()), "breaches": int(len(h)), "x": int(len(rel)),
+                         "x_veto": int((rel[f"prim_{r.condition}"] != config.APPROVE).sum()),
+                         "cert_upper": r.upper})
+    return pd.DataFrame(rows, columns=["delta", "group", "n", "breaches", "x", "x_veto", "cert_upper"])
+
+
+def latency_views(dec: pd.DataFrame, split: str = "test_in", policies=("VetoKeep", "B9", "B4", "B6", "B8")) -> pd.DataFrame:
+    """Description (amendment 16, item 4): decision times per policy on clean traffic and under each targeted delay,
+    on all documents and on the documents VetoKeep decides (does not defer), so that a deferral is not read as a
+    fast decision."""
+    rows = []
+    for d in sorted(dec.delta.unique()):
+        g = _sel(dec, target="violated" if d else "", delta=d, split=split)
+        vk = g[g.policy == "VetoKeep"]
+        decided = set(vk[vk.decision != co.DEFER].doc_id)
+        for view, ids in (("all documents", None), ("documents VetoKeep decides", decided)):
+            for pol in policies:
+                h = g[g.policy == pol]
+                h = h if ids is None else h[h.doc_id.isin(ids)]
+                if not len(h):
+                    continue
+                rows.append({"delta": float(d), "view": view, "policy": pol, "documents": int(len(h)),
+                             "deferred": int((h.decision == co.DEFER).sum()), "median": float(h.time.median()),
+                             "p95": stats.p95(h.time.tolist()), "max": float(h.time.max())})
+    return pd.DataFrame(rows)
 
 
 def c5(live_summary: dict) -> dict:
