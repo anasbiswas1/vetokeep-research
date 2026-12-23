@@ -1,0 +1,62 @@
+{
+  "same_as_cycle_3": {
+    "split_value": true,
+    "q_primary": true,
+    "q_backup": true,
+    "lambda": true,
+    "deadline": true,
+    "lambda_backup": true,
+    "backup_window": true,
+    "certificate": true
+  },
+  "cells": {
+    "S/low": {
+      "cycle_3": true,
+      "cycle_4": true,
+      "kappa_x_largest_scale_s": 28.3
+    },
+    "S/high": {
+      "cycle_3": false,
+      "cycle_4": true,
+      "kappa_x_largest_scale_s": 171.4
+    },
+    "M/low": {
+      "cycle_3": true,
+      "cycle_4": true,
+      "kappa_x_largest_scale_s": 41.8
+    },
+    "M/high": {
+      "cycle_3": false,
+      "cycle_4": true,
+      "kappa_x_largest_scale_s": 170.7
+    },
+    "L/low": {
+      "cycle_3": true,
+      "cycle_4": true,
+      "kappa_x_largest_scale_s": 46.7
+    },
+    "L/high": {
+      "cycle_3": false,
+      "cycle_4": true,
+      "kappa_x_largest_scale_s": 168.1
+    }
+  },
+  "d_max": {
+    "cycle_3": 120.0,
+    "cycle_4": 180.0
+  },
+  "knobs": {
+    "cycle_3": {
+      "target_p95": 8.734817676000148,
+      "tau_open": 8.75,
+      "tau_closed": 8.75,
+      "hedge": 0.25
+    },
+    "cycle_4": {
+      "target_p95": 44.53723365799988,
+      "tau_open": 43.0,
+      "tau_closed": 43.0,
+      "hedge": 40.75
+    }
+  }
+}
