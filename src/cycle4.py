@@ -81,15 +81,18 @@ OLD_COMMITS = {"05h": "57908fd", "07h": "a9a75c9", "08h": "d33c44e"}     # the r
 
 def committed_report(name: str, notebook: str) -> tuple:
     """(bytes, source) of reports/c4/<name> as committed by the notebook that amendment 17 runs again (05h, 07h or
-    08h). When that commit is not in this clone (the offline test) the file on disk is returned instead."""
+    08h). When that commit is not in this clone (the offline test) the last commit of the clone is read instead,
+    and the file on disk when the report was never committed."""
     import subprocess
     import cycle3
     commit = OLD_COMMITS[notebook]
-    r = subprocess.run(["git", "show", f"{commit}:reports/{config.cycle_dir()}/{name}"], capture_output=True,
-                       cwd=cycle3.REPO)
-    if r.returncode == 0:
-        return r.stdout, f"commit {commit} ({notebook})"
-    return (cycle3.reports() / name).read_bytes(), "file on disk (the commit is not in this clone)"
+    for ref, source in ((commit, f"commit {commit} ({notebook})"),
+                        ("HEAD", f"the last commit of this clone (the commit of {notebook} is not in it)")):
+        r = subprocess.run(["git", "show", f"{ref}:reports/{config.cycle_dir()}/{name}"], capture_output=True,
+                           cwd=cycle3.REPO)
+        if r.returncode == 0:
+            return r.stdout, source
+    return (cycle3.reports() / name).read_bytes(), "file on disk (never committed in this clone)"
 
 
 def attack_report(att: pd.DataFrame, columns) -> pd.DataFrame:
