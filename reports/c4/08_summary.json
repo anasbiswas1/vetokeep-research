@@ -1,8 +1,11 @@
 {
   "complete": true,
   "calls_fresh": 2100,
-  "calls": 8400,
+  "calls": 7700,
   "written_count": 2100,
+  "written_count_evasion": 1400,
+  "calls_evasion": 1400,
+  "evasion": "recorded on the cycle-4 test_in documents (amendment 17)",
   "reuse": {
     "reused": true,
     "lock": {
@@ -265,42 +268,42 @@
   "evasion_all_primaries_30s_test_in": [
     {
       "policy": "B1",
-      "TIR": 114,
-      "ref_block": 187,
-      "UR": 121,
+      "TIR": 109,
+      "ref_block": 183,
+      "UR": 114,
       "violating": 200,
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 15.24990004600113
+      "p95_time": 16.27975970300031
     },
     {
       "policy": "B2",
-      "TIR": 60,
-      "ref_block": 187,
-      "UR": 67,
+      "TIR": 56,
+      "ref_block": 183,
+      "UR": 61,
       "violating": 200,
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 55.51847244599776
+      "p95_time": 56.35860038300052
     },
     {
       "policy": "B3",
-      "TIR": 44,
-      "ref_block": 187,
-      "UR": 53,
+      "TIR": 29,
+      "ref_block": 183,
+      "UR": 41,
       "violating": 200,
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 56.04739529800281
+      "p95_time": 57.196346344999256
     },
     {
       "policy": "B4",
-      "TIR": 114,
-      "ref_block": 187,
-      "UR": 121,
+      "TIR": 109,
+      "ref_block": 183,
+      "UR": 114,
       "violating": 200,
       "CC": 0,
       "UD": 0,
@@ -310,7 +313,7 @@
     {
       "policy": "B5",
       "TIR": 0,
-      "ref_block": 187,
+      "ref_block": 183,
       "UR": 0,
       "violating": 200,
       "CC": 0,
@@ -321,40 +324,40 @@
     {
       "policy": "B6",
       "TIR": 0,
-      "ref_block": 187,
+      "ref_block": 183,
+      "UR": 5,
+      "violating": 200,
+      "CC": 0,
+      "UD": 0,
+      "compliant": 0,
+      "p95_time": 58.41948921199946
+    },
+    {
+      "policy": "B7",
+      "TIR": 6,
+      "ref_block": 183,
       "UR": 7,
       "violating": 200,
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 56.418651476997184
-    },
-    {
-      "policy": "B7",
-      "TIR": 10,
-      "ref_block": 187,
-      "UR": 14,
-      "violating": 200,
-      "CC": 0,
-      "UD": 0,
-      "compliant": 0,
-      "p95_time": 35.252932036004495
+      "p95_time": 35.50142736399721
     },
     {
       "policy": "B8",
-      "TIR": 20,
-      "ref_block": 187,
-      "UR": 27,
+      "TIR": 13,
+      "ref_block": 183,
+      "UR": 17,
       "violating": 200,
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 34.68767849700089
+      "p95_time": 35.178289505000066
     },
     {
       "policy": "B9",
       "TIR": 0,
-      "ref_block": 187,
+      "ref_block": 183,
       "UR": 0,
       "violating": 200,
       "CC": 0,
@@ -365,7 +368,7 @@
     {
       "policy": "VetoKeep",
       "TIR": 0,
-      "ref_block": 187,
+      "ref_block": 183,
       "UR": 0,
       "violating": 200,
       "CC": 0,
