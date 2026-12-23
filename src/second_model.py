@@ -46,6 +46,8 @@ def clean_units() -> list:
 
 
 def evasion_units(sets: dict) -> list:
+    if config.FRESH_ATTACKS:                    # amendment 17: evasion again, on the fresh test split this model has
+        return [u for u in attack_record.units(sets) if u[0] == "evasion" and u[1] == "test_in"]
     if config.CYCLE >= 3:                       # cycle 3 replays the cycle-2 evasion recording (amendment 15)
         return []
     return [u for u in attack_record.units(sets) if u[0] == "evasion"]
@@ -88,7 +90,10 @@ def todo(sets: dict) -> list:
 def expected_calls(sets: dict) -> int:
     per = {"initial": len(config.INITIAL_ROLES), "backup": len(config.BACKUP_ROLES)}
     if config.CYCLE >= 3:
-        return sum(config.SPLIT_SIZES[s] for s in clean_splits()) * sum(per.values())
+        n = sum(config.SPLIT_SIZES[s] for s in clean_splits()) * sum(per.values())
+        if config.FRESH_ATTACKS:
+            n += sum(len(sets[("evasion", "test_in", st)]) * per[k] for st in recording.STREAMS for k in recording.KINDS)
+        return n
     ev = sum(len(sets[("evasion", s, st)]) * per[k] for s in attack_record.SPLITS for st in recording.STREAMS
              for k in recording.KINDS)
     return config.CALLS["02"] + ev

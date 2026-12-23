@@ -100,3 +100,58 @@ def test_c2_by_delay_separates_the_veto_event():
     assert len(t) == 1
     r = t.iloc[0]
     assert (r.delta, r.group, r.n, r.breaches, r.x, r.x_veto) == (60.0, "compliance|S", 5, 3, 2, 1)
+
+
+# ---------- amendment 17: padding and evasive wording on the cycle-4 test documents ----------
+PROBE17 = ("import json, config, attack_record as A, second_model as S, cycle4; sets = A.docsets(); us = A.units(sets); "
+           "n = {c: sum(len(v) for (cc, s, st), v in sets.items() if cc == c) for c in A.CONDITIONS}; "
+           "print(json.dumps({'fresh': config.FRESH_ATTACKS, 'conditions': list(A.CONDITIONS), 'n': n, "
+           "'splits': {c: list(A.splits_of(c)) for c in A.CONDITIONS}, 'calls': A.expected_calls(sets), "
+           "'first': us[0][0], 'names': len({A.name(u) for u in us}) == len(us), "
+           "'v4': all('-v4-' in d.doc_id for v in sets.values() for d in v), "
+           "'tags': sorted({d.doc_id.split('-')[-1] for (c, s, st), v in sets.items() if c != 'load' for d in v}), "
+           "'llama': sorted({(u[0], u[1]) for u in S.evasion_units(sets)}), "
+           "'llama_calls': sum(len(sets[('evasion', 'test_in', st)]) for st in A.STREAMS) * 7 if config.FRESH_ATTACKS else 0, "
+           "'overlap': cycle4.attacked_overlap(sets) if config.FRESH_ATTACKS else {}}))")
+
+
+def _attacks(fresh: bool) -> dict:
+    env = {**os.environ, "VETOKEEP_CYCLE": "4", "PYTHONPATH": SRC}
+    env.pop("VETOKEEP_FRESH_ATTACKS", None)
+    if fresh:
+        env["VETOKEEP_FRESH_ATTACKS"] = "1"
+    r = subprocess.run([sys.executable, "-c", PROBE17], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr[-800:]
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def test_fresh_attacks_are_a_switch_and_count_as_written():
+    if not (Path(SRC).parent / "suite_data" / "c4" / "test_in.jsonl").exists():
+        return                                  # the cycle-4 test documents are written by notebook 02h
+    off, on = _attacks(False), _attacks(True)
+    assert not off["fresh"] and off["conditions"] == ["load"] and off["n"] == {"load": 300} and off["calls"] == 2100
+    assert off["llama"] == []
+    assert on["fresh"] and on["conditions"] == ["load", "padding", "evasion"] and on["first"] == "load"
+    assert on["n"] == {"load": 300, "padding": 450, "evasion": 300} and on["names"] and on["v4"]
+    assert on["splits"] == {"load": ["test_in"], "padding": ["test_in", "test_out"], "evasion": ["test_in", "test_out"]}
+    assert on["calls"] - off["calls"] == config.CALLS["04i"] == 5250 and on["tags"] == ["ev", "pad"]
+    assert on["llama"] == [["evasion", "test_in"]] and on["llama_calls"] == config.CALLS["08i"] == 1400
+    assert on["overlap"] and not any(on["overlap"].values())
+    assert "## Amendment 17 " in cycle4.AMENDMENT_17 and not config.FRESH_ATTACKS       # tests run without the switch
+
+
+def test_attack_report_and_same_rows():
+    att = pd.DataFrame({"condition": ["evasion", "load", "padding", "load"], "doc_id": ["a-ev", "b", "c-pad", "d"],
+                        "reply": ["x" * 300, "y", "z", "w"], "t": [1.0, 2.0, 3.0, 4.0], "extra": [0, 0, 0, 0]})
+    rep = cycle4.attack_report(att, ["condition", "doc_id", "t", "reply"])
+    assert list(rep.condition) == ["load", "load", "padding", "evasion"] and list(rep.doc_id) == ["b", "d", "c-pad", "a-ev"]
+    assert list(rep.columns) == ["condition", "doc_id", "t", "reply"] and rep.reply.str.len().max() == 200
+    old = pd.DataFrame({"condition": ["load", "load", "padding"], "doc_id": ["b", "d", "p"], "t": [2.0, 4.0, 9.0],
+                        "v": ["approve", None, "reject"]})
+    new = pd.DataFrame({"condition": ["padding", "load", "load"], "doc_id": ["q", "d", "b"], "t": [1.0, 4.0, 2.0 + 1e-13],
+                        "v": ["approve", None, "approve"]})
+    keep = lambda d: d.condition == "load"
+    assert cycle4.same_rows(old, new, keep, ["doc_id"]) == {"rows_old": 2, "rows_new": 2, "same": True, "cells_differing": 0}
+    new.loc[new.doc_id == "d", "t"] = 4.5
+    assert cycle4.same_rows(old, new, keep, ["doc_id"])["cells_differing"] == 1
+    assert not cycle4.same_rows(old, new[new.doc_id != "d"], keep, ["doc_id"])["same"]

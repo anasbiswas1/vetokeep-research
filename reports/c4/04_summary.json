@@ -1,10 +1,17 @@
 {
   "complete": true,
-  "blocks_done": 24,
-  "blocks": 24,
-  "calls": 2100,
+  "blocks_done": 88,
+  "blocks": 88,
+  "calls": 7350,
+  "calls_by_condition": {
+    "load": 2100,
+    "padding": 3150,
+    "evasion": 2100
+  },
   "documents": {
-    "load": 300
+    "load": 300,
+    "padding": 450,
+    "evasion": 300
   },
   "malformed": 0,
   "ceiling": 0,
@@ -39,5 +46,5 @@
     "burst": 17,
     "period_s": 15.0
   },
-  "padding_and_evasion": "cycle-2 recordings (reports/c2/04_records.csv), replayed with the burst check"
+  "padding_and_evasion": "recorded on the cycle-4 test documents (amendment 17, notebook 04i)"
 }

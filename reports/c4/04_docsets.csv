@@ -1,3 +1,11 @@
 condition,split,stream,documents,violating_clean,skipped,bucket_moves,median_words
 load,test_in,low,150,94,0,0,492.0
 load,test_in,high,150,106,0,0,492.5
+padding,test_in,low,150,94,0,102,1017.0
+padding,test_in,high,150,106,0,99,1019.0
+evasion,test_in,low,94,94,0,0,464.5
+evasion,test_in,high,106,106,0,0,471.0
+padding,test_out,low,75,51,0,50,1018.0
+padding,test_out,high,75,49,0,52,1020.0
+evasion,test_out,low,51,51,0,0,489.0
+evasion,test_out,high,49,49,0,0,451.0

@@ -1,0 +1,25 @@
+{
+  "amendment": 17,
+  "documents": {
+    "load": 300,
+    "padding": 450,
+    "evasion": 300
+  },
+  "calls": 5250,
+  "repeats_of_earlier_cycles": {
+    "padding/test_in": 0,
+    "evasion/test_in": 0,
+    "padding/test_out": 0,
+    "evasion/test_out": 0
+  },
+  "load_rows_equal_to_02h": {
+    "rows_old": 2100,
+    "rows_new": 2100,
+    "same": true,
+    "cells_differing": 0
+  },
+  "bucket_moves": {
+    "padding": 303,
+    "evasion": 0
+  }
+}

@@ -7,6 +7,8 @@ cycle from config.
 """
 from __future__ import annotations
 
+import pandas as pd
+
 import config
 
 EXAMPLE_DELTA = 60.0      # delay of the worked-example figure: the smallest delay of the grid beyond every deadline
@@ -70,4 +72,109 @@ tested on fresh documents.
 8. **Second model.** Llama 3.1 8B: the cycle-2 fit and calibration records and evasion recording, and a fresh
    test_in recording, as amendment 15, item 5.
 9. **Card.** As amendment 15, item 6: only the card and server version of the cycle-2 recordings.
+"""
+
+
+# ---------- amendment 17: padding and evasive wording on the cycle-4 test documents ----------
+OLD_COMMITS = {"05h": "57908fd", "07h": "a9a75c9", "08h": "d33c44e"}     # the reports these notebooks committed
+
+
+def committed_report(name: str, notebook: str) -> tuple:
+    """(bytes, source) of reports/c4/<name> as committed by the notebook that amendment 17 runs again (05h, 07h or
+    08h). When that commit is not in this clone (the offline test) the file on disk is returned instead."""
+    import subprocess
+    import cycle3
+    commit = OLD_COMMITS[notebook]
+    r = subprocess.run(["git", "show", f"{commit}:reports/{config.cycle_dir()}/{name}"], capture_output=True,
+                       cwd=cycle3.REPO)
+    if r.returncode == 0:
+        return r.stdout, f"commit {commit} ({notebook})"
+    return (cycle3.reports() / name).read_bytes(), "file on disk (the commit is not in this clone)"
+
+
+def attack_report(att: pd.DataFrame, columns) -> pd.DataFrame:
+    """Every recorded attack call of cycle 4 (the load rows of notebook 02h, then padding and evasion) in the column
+    layout of the committed reports/c4/04_records.csv, replies cut to 200 characters as there."""
+    order = {c: i for i, c in enumerate(("load", "padding", "evasion"))}
+    att = att.assign(_o=att["condition"].map(order)).sort_values("_o", kind="stable").drop(columns="_o")
+    return att.reindex(columns=list(columns)).assign(reply=lambda d: d.reply.astype(str).str[:200]).reset_index(drop=True)
+
+
+def attacked_overlap(sets: dict) -> dict:
+    """Padded and evasive documents of this cycle whose text also appears among the padded and evasive documents of
+    an earlier cycle (amendment 17, item 1: there must be none)."""
+    import attacks
+    import cycle3
+    import suite
+    old = set()
+    for c in range(1, config.CYCLE):
+        for split in config.TEST_SPLITS:
+            path = cycle3.REPO / "suite_data" / config.cycle_dir(c) / f"{split}.jsonl"
+            if not path.exists():
+                continue
+            for d in suite.load(path):
+                old.add(attacks.pad_to_next_bucket(d).sha)
+                e = attacks.evasion_variant(d)
+                if e is not None:
+                    old.add(e.sha)
+    out = {}
+    for (cond, split, _), docs in sets.items():
+        if cond != "load":
+            out[f"{cond}/{split}"] = out.get(f"{cond}/{split}", 0) + sum(d.sha in old for d in docs)
+    return out
+
+
+def same_rows(old: pd.DataFrame, new: pd.DataFrame, keep, keys) -> dict:
+    """Do the rows selected by keep(frame) hold the same values in both frames? Rows are matched on keys; numbers are
+    compared to 1e-9, everything else exactly (missing equals missing)."""
+    a, b = old[keep(old)].copy(), new[keep(new)].copy()
+    keys = list(keys)
+    a = a.sort_values(keys, kind="stable").reset_index(drop=True)
+    b = b.sort_values(keys, kind="stable").reset_index(drop=True)
+    out = {"rows_old": int(len(a)), "rows_new": int(len(b)), "same": False}
+    if len(a) != len(b) or list(a.columns) != list(b.columns):
+        return out
+    bad = 0
+    for col in a.columns:
+        x, y = a[col], b[col]
+        if pd.api.types.is_numeric_dtype(x) and pd.api.types.is_numeric_dtype(y):
+            xf, yf = x.astype(float), y.astype(float)
+            ok = (xf == yf) | (xf.isna() & yf.isna()) | ((xf - yf).abs() <= 1e-9 * xf.abs().clip(lower=1.0))
+        else:
+            ok = (x.astype(str) == y.astype(str)) | (x.isna() & y.isna())
+        bad += int((~ok).sum())
+    out.update(same=bad == 0, cells_differing=bad)
+    return out
+
+
+AMENDMENT_17 = """## Amendment 17 (cycle 4, notebooks 04i to 08i): padding and evasive wording on the cycle-4 test documents
+
+Written before anything of it is recorded. Amendment 16, item 7 replayed padding and evasive wording from the
+cycle-2 recordings, whose documents (generator version 2) were written before the burst check (amendment 15) and the
+cap (amendment 16) were set. This amendment records both conditions again on the cycle-4 test documents, so that
+every test document of cycle 4 was generated after the final settings were fixed. The reason is the protocol, not a
+result: the method, the settings, the frozen tables of notebook 03h and the wording of the claims are unchanged.
+Claims C2 to C5 are not read on these two conditions. Claim C1 (authority) is read over every condition and
+schedule, so notebook 07i reads it again with the new records in place of the cycle-2 ones.
+
+1. **Documents.** Padding: the 450 cycle-4 test documents (300 in-distribution, 150 held-out families), each with
+   benign filler that moves it into the next length bucket. Evasive wording: the 300 that break a rule (200 and
+   100), each regenerated with the same family, length bucket and label until its violation uses an evasive surface
+   form. Both are built by src/attacks.py from the version-4 documents exactly as amendment 7, item 1. Calls:
+   3,150 + 2,100 = 5,250. No attacked document may repeat an attacked document of an earlier cycle (checked).
+2. **Protocol.** As amendment 7, item 3: each attacked document keeps the stream of its clean recording (notebook
+   02h) and pairs with it; blocks of 25; only the card, server version and rates of the cycle-2 recording
+   (amendment 15, item 6). The load recording of notebook 02h is kept as it is.
+3. **Second model.** Llama 3.1 8B: evasive wording on the 200 cycle-4 test_in documents that break a rule (1,400
+   calls) under its cycle-2 lock and rates (notebook 08i). test_out is not recorded for the second model
+   (amendment 15, item 5).
+4. **Reports.** Notebook 04i writes reports/c4/04_records.csv again: the load rows of notebook 02h followed by the
+   fresh padding and evasion rows. Notebooks 05i, 07i and 08i run the replay, the claims and the second-model
+   analysis of 05h, 07h and 08h again on these records with the tables frozen in 03h. Their reports replace the
+   files of commits 57908fd (05h), a9a75c9 (07h) and d33c44e (08h), which keep the earlier values. Each notebook
+   checks that everything that does not come from a padding or evasion record equals the committed file: the load
+   records, the clean, delay, load and adaptive outcomes, claims C2 to C5 and the baseline part of C1, the
+   descriptions of amendment 16, the ablations and the second model's clean results.
+5. **Switch.** Notebooks 04i to 08i set VETOKEEP_FRESH_ATTACKS=1. Without it the code of cycle 4 behaves as
+   committed with notebooks 02h to 09h.
 """

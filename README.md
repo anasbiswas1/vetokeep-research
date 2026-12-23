@@ -66,6 +66,10 @@ document is deferred to people.
 | 07h | Cycle 4 claims C1 to C5 (latency part of C4 under the targeted delay), the backup bound by delay, breaches approved by their own specialist, decision times like for like, separate tests, exclusion bias, ablations with the 120 s cap | CPU, no model calls |
 | 08h | Cycle 4 second model (Llama 3.1 8B) on fresh test_in documents | GPU, resumable, 2,100 calls |
 | 09h | Cycle 4 figures at 600 dpi, LaTeX tables and the explanatory figures (figures/c4) | CPU, no model calls |
+| 04i | Cycle 4 (amendment 17): padding and evasive wording recorded on the cycle-4 test documents, on the cycle-2 card at the cycle-2 rates; reports/c4/04_records.csv again (the load rows of 02h, then the fresh padding and evasion rows) | GPU, resumable, 5,250 calls |
+| 05i | Cycle 4 (amendment 17): the replay of 05h again on the records of 04i (replaces the 05 reports; clean, delay, load and adaptive outcomes checked equal to 05h) | CPU, no model calls |
+| 07i | Cycle 4 (amendment 17): the claims, descriptions, separate tests and ablations of 07h again on the decisions of 05i (replaces the 07 reports; C2 to C5 and the ablations checked equal to 07h) | CPU, no model calls |
+| 08i | Cycle 4 (amendment 17) second model (Llama 3.1 8B): evasive wording on the cycle-4 test_in documents, and the analysis of 08h again (replaces the 08 reports; clean results checked equal to 08h) | GPU, resumable, 1,400 calls |
 
 ## Licence
 

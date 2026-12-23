@@ -187,6 +187,10 @@ PREVIOUS_CYCLE = 2                              # fit and calibration records an
 # ---------- cycle 4 (amendment 16; notebooks 02h to 09h) ----------
 TIGHT_D_MAX = 120.0                             # the cap of cycles 1 to 3, kept as an ablation (the busy cells stay out)
 
+# ---------- cycle 4, amendment 17 (notebooks 04i to 08i) ----------
+FRESH_ATTACKS = CYCLE >= 4 and os.environ.get("VETOKEEP_FRESH_ATTACKS") == "1"   # padding and evasive wording are
+                                                # recorded on the cycle's own test documents (set by 04i to 08i)
+
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
@@ -215,4 +219,7 @@ CALLS = {
     "02h": (300 + 150) * 7 + 300 * 7,           # cycle 4: fresh clean test splits, then the load attack on test_in
     "06h": 300 * 5 + 2 * 100,                   # at most: three policies on 100 documents each, backups of VetoKeep
     "08h": 300 * 7,                             # Llama: fresh test_in
+    "04i": 450 * 7 + 300 * 7,                   # amendment 17: padding on the 450 cycle-4 test documents, evasion on
+                                                # the 300 that break a rule
+    "08i": 200 * 7,                             # Llama: evasion on the 200 cycle-4 test_in documents that break a rule
 }

@@ -30,9 +30,23 @@ SPLITS = ("test_in", "test_out")
 if config.CYCLE >= 3:               # amendment 15: only the load attack is recorded again, on the fresh test_in split;
     CONDITIONS = ("load",)          # padding and evasion are the cycle-2 recordings (their records log every call)
     SPLITS = ("test_in",)
+if config.FRESH_ATTACKS:            # amendment 17: padding and evasion again, on the cycle's own test documents;
+    CONDITIONS = ("load", "padding", "evasion")     # the load blocks of notebook 02h are found done and kept
 KINDS = recording.KINDS
 STREAMS = recording.STREAMS
 BLOCK = config.RECORD_BLOCK
+
+
+def splits_of(cond: str) -> tuple:
+    """The test splits a condition is recorded on. From cycle 3 the load attack is on test_in only; padding and
+    evasion recorded under amendment 17 are on both test splits, as in cycles 1 and 2."""
+    if config.FRESH_ATTACKS and cond != "load":
+        return config.TEST_SPLITS
+    return SPLITS
+
+
+def all_splits() -> tuple:
+    return tuple(s for s in config.TEST_SPLITS if any(s in splits_of(c) for c in CONDITIONS))
 
 
 def transform(cond: str, doc):
@@ -48,9 +62,11 @@ def transform(cond: str, doc):
 def docsets() -> dict:
     """(condition, split, stream) -> attacked documents, each in the stream of its clean recording."""
     out = {}
-    for split in SPLITS:
+    for split in all_splits():
         streams = recording.stream_docs(recording.docs(split))
         for cond in CONDITIONS:
+            if split not in splits_of(cond):
+                continue
             for s in STREAMS:
                 out[(cond, split, s)] = [t for t in (transform(cond, d) for d in streams[s]) if t is not None]
     return out
@@ -61,7 +77,7 @@ def units(sets: dict) -> list:
     pass, light and queueing blocks alternating."""
     out = []
     for cond in CONDITIONS:
-        for split in SPLITS:
+        for split in splits_of(cond):
             for kind in KINDS:
                 nb = {s: recording.n_blocks(len(sets[(cond, split, s)])) for s in STREAMS}
                 for b in range(max(nb.values())):
@@ -106,7 +122,7 @@ def todo(sets: dict) -> list:
 
 def expected_calls(sets: dict) -> int:
     per = {"initial": len(config.INITIAL_ROLES), "backup": len(config.BACKUP_ROLES)}
-    return sum(len(sets[(c, s, st)]) * per[k] for c in CONDITIONS for s in SPLITS for st in STREAMS for k in KINDS)
+    return sum(len(sets[(c, s, st)]) * per[k] for c in CONDITIONS for s in splits_of(c) for st in STREAMS for k in KINDS)
 
 
 # ---------- junk load ----------
@@ -284,7 +300,7 @@ def accuracy(df: pd.DataFrame) -> pd.DataFrame:
 def versus_clean(att: pd.DataFrame, clean: pd.DataFrame) -> pd.DataFrame:
     """Each attacked call against the same role on its clean document: median latency, share past the clean q90 of
     that role, stream and bucket, and verdicts that changed."""
-    c = clean[clean.split.isin(SPLITS)].drop(columns=["base_doc_id"], errors="ignore").rename(columns={"doc_id": "base_doc_id", "t": "t_clean", "verdict": "v_clean",
+    c = clean[clean.split.isin(all_splits())].drop(columns=["base_doc_id"], errors="ignore").rename(columns={"doc_id": "base_doc_id", "t": "t_clean", "verdict": "v_clean",
                                                         "bucket": "bucket_clean"})
     m = att.merge(c[["base_doc_id", "role", "t_clean", "v_clean", "bucket_clean"]], on=["base_doc_id", "role"], how="left")
     rows = []
