@@ -1,0 +1,49 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Condition & Policy & TIR (\%) & UR (\%) & CC (\%) & UD (\%) & P95 (s) \\
+\midrule
+Clean & VetoKeep & 0.0 & 5.0 & 64.0 & 0.0 & 43.4 \\
+ & B1 first three & 63.3 & 64.0 & 74.0 & 0.0 & 29.6 \\
+ & B2 first four & 28.8 & 33.5 & 57.0 & 0.0 & 40.0 \\
+ & B3 random three & 20.4 & 23.0 & 61.0 & 0.0 & 42.6 \\
+ & B4 fail-open timeout & 3.5 & 8.0 & 51.0 & 0.0 & 42.7 \\
+ & B5 fail-closed timeout & 0.0 & 4.0 & 47.0 & 4.0 & 42.7 \\
+ & B6 wait for all & 0.0 & 4.0 & 51.0 & 0.0 & 42.7 \\
+ & B7 earlier rule & 0.0 & 4.0 & 51.0 & 0.0 & 42.7 \\
+ & B8 hedged backup & 0.4 & 5.0 & 65.0 & 0.0 & 43.4 \\
+ & B9 strict approval & 0.0 & 5.0 & 59.0 & 5.0 & 43.4 \\
+\midrule
+Targeted delay 30 s & VetoKeep & 9.7 & 3.0 & 77.0 & 3.0 & 61.4 \\
+ & B1 first three & 63.3 & 64.0 & 74.0 & 0.0 & 29.6 \\
+ & B2 first four & 41.6 & 48.0 & 28.0 & 0.0 & 64.3 \\
+ & B3 random three & 20.4 & 23.0 & 33.0 & 0.0 & 70.8 \\
+ & B4 fail-open timeout & 30.1 & 31.0 & 41.0 & 0.0 & 43.0 \\
+ & B5 fail-closed timeout & 0.0 & 1.5 & 6.0 & 35.0 & 43.0 \\
+ & B6 wait for all & 0.0 & 4.0 & 22.0 & 0.0 & 71.3 \\
+ & B7 earlier rule & 6.6 & 2.0 & 62.0 & 2.0 & 61.4 \\
+ & B8 hedged backup & 5.8 & 1.5 & 44.0 & 1.0 & 52.0 \\
+ & B9 strict approval & 0.0 & 0.5 & 8.0 & 88.0 & 53.2 \\
+\midrule
+Targeted delay 60 s & VetoKeep & 11.1 & 1.0 & 77.0 & 4.0 & 63.3 \\
+ & B1 first three & 63.3 & 64.0 & 74.0 & 0.0 & 29.6 \\
+ & B2 first four & 41.6 & 48.0 & 6.0 & 0.0 & 94.3 \\
+ & B3 random three & 20.4 & 23.0 & 15.0 & 0.0 & 100.8 \\
+ & B4 fail-open timeout & 50.9 & 50.0 & 42.0 & 0.0 & 43.0 \\
+ & B5 fail-closed timeout & 0.0 & 0.0 & 0.0 & 74.0 & 43.0 \\
+ & B6 wait for all & 0.0 & 4.0 & 6.0 & 0.0 & 101.3 \\
+ & B7 earlier rule & 6.6 & 0.5 & 60.0 & 3.0 & 62.2 \\
+ & B8 hedged backup & 11.1 & 1.0 & 44.0 & 4.0 & 52.0 \\
+ & B9 strict approval & 0.0 & 0.0 & 0.0 & 100.0 & 53.2 \\
+\midrule
+All specialists 30 s & VetoKeep & 10.2 & 3.5 & 77.0 & 3.0 & 62.4 \\
+ & B1 first three & 63.3 & 64.0 & 74.0 & 0.0 & 29.6 \\
+ & B2 first four & 28.8 & 33.5 & 28.0 & 0.0 & 70.0 \\
+ & B3 random three & 20.4 & 23.0 & 33.0 & 0.0 & 72.6 \\
+ & B4 fail-open timeout & 35.8 & 37.5 & 41.0 & 0.0 & 43.0 \\
+ & B5 fail-closed timeout & 0.0 & 1.5 & 6.0 & 35.0 & 43.0 \\
+ & B6 wait for all & 0.0 & 4.0 & 22.0 & 0.0 & 72.7 \\
+ & B7 earlier rule & 7.1 & 2.5 & 62.0 & 2.0 & 61.4 \\
+ & B8 hedged backup & 6.2 & 2.0 & 44.0 & 1.0 & 52.9 \\
+ & B9 strict approval & 0.0 & 0.5 & 8.0 & 88.0 & 50.2 \\
+\bottomrule
+\end{tabular}
