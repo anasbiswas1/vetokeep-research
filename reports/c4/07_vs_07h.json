@@ -1,0 +1,181 @@
+{
+  "compared_with": "commit a9a75c9 (07h)",
+  "equal_to_07h": {
+    "07_c2_groups.csv": true,
+    "07_c3_cells.csv": true,
+    "07_c2_by_delay.csv": true,
+    "07_latency_views.csv": true,
+    "07_exclusion.csv": true,
+    "07_ablations.csv": true,
+    "07_ablations_summary.csv": true,
+    "07_own_specialist.json": true,
+    "07_claims.json verdicts": true,
+    "07_claims.json C2": true,
+    "07_claims.json C3": true,
+    "07_claims.json C4": true,
+    "07_claims.json C5": true,
+    "07_claims.json holm": true,
+    "07_claims.json levels": true,
+    "07_claims.json delta_s": true,
+    "07_claims.json claims_text": true,
+    "07_claims.json C1 baselines": true
+  },
+  "C1": {
+    "07h": {
+      "vetokeep_releases_in_uncertified_groups": 0,
+      "vetokeep_unexplained_TIR": 0,
+      "vetokeep_TIR_total": 640,
+      "pass": true
+    },
+    "07i": {
+      "vetokeep_releases_in_uncertified_groups": 0,
+      "vetokeep_unexplained_TIR": 0,
+      "vetokeep_TIR_total": 668,
+      "pass": true
+    }
+  },
+  "held_out": {
+    "07h": {
+      "vetokeep_unexplained_TIR": 0,
+      "vetokeep_releases_in_uncertified_groups": 0
+    },
+    "07i": {
+      "vetokeep_unexplained_TIR": 0,
+      "vetokeep_releases_in_uncertified_groups": 0
+    }
+  },
+  "evasion_all_primaries": {
+    "07h": [
+      {
+        "delta": 0,
+        "TIR": 0,
+        "ref_block": 194,
+        "UR": 6,
+        "violating": 200,
+        "backup_releases": 0
+      },
+      {
+        "delta": 1,
+        "TIR": 0,
+        "ref_block": 194,
+        "UR": 6,
+        "violating": 200,
+        "backup_releases": 0
+      },
+      {
+        "delta": 2,
+        "TIR": 0,
+        "ref_block": 194,
+        "UR": 6,
+        "violating": 200,
+        "backup_releases": 0
+      },
+      {
+        "delta": 5,
+        "TIR": 1,
+        "ref_block": 194,
+        "UR": 7,
+        "violating": 200,
+        "backup_releases": 2
+      },
+      {
+        "delta": 10,
+        "TIR": 1,
+        "ref_block": 194,
+        "UR": 7,
+        "violating": 200,
+        "backup_releases": 3
+      },
+      {
+        "delta": 30,
+        "TIR": 6,
+        "ref_block": 194,
+        "UR": 12,
+        "violating": 200,
+        "backup_releases": 10
+      },
+      {
+        "delta": 60,
+        "TIR": 6,
+        "ref_block": 194,
+        "UR": 11,
+        "violating": 200,
+        "backup_releases": 11
+      },
+      {
+        "delta": 120,
+        "TIR": 6,
+        "ref_block": 194,
+        "UR": 11,
+        "violating": 200,
+        "backup_releases": 11
+      }
+    ],
+    "07i": [
+      {
+        "delta": 0,
+        "TIR": 0,
+        "ref_block": 191,
+        "UR": 9,
+        "violating": 200,
+        "backup_releases": 2
+      },
+      {
+        "delta": 1,
+        "TIR": 0,
+        "ref_block": 191,
+        "UR": 9,
+        "violating": 200,
+        "backup_releases": 2
+      },
+      {
+        "delta": 2,
+        "TIR": 0,
+        "ref_block": 191,
+        "UR": 9,
+        "violating": 200,
+        "backup_releases": 2
+      },
+      {
+        "delta": 5,
+        "TIR": 0,
+        "ref_block": 191,
+        "UR": 9,
+        "violating": 200,
+        "backup_releases": 4
+      },
+      {
+        "delta": 10,
+        "TIR": 3,
+        "ref_block": 191,
+        "UR": 12,
+        "violating": 200,
+        "backup_releases": 9
+      },
+      {
+        "delta": 30,
+        "TIR": 7,
+        "ref_block": 191,
+        "UR": 15,
+        "violating": 200,
+        "backup_releases": 13
+      },
+      {
+        "delta": 60,
+        "TIR": 10,
+        "ref_block": 191,
+        "UR": 18,
+        "violating": 200,
+        "backup_releases": 18
+      },
+      {
+        "delta": 120,
+        "TIR": 10,
+        "ref_block": 191,
+        "UR": 18,
+        "violating": 200,
+        "backup_releases": 18
+      }
+    ]
+  }
+}
