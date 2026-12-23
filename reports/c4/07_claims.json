@@ -1,0 +1,215 @@
+{
+  "verdicts": {
+    "C1": true,
+    "C2": true,
+    "C2_groups_tested": 6,
+    "C3": true,
+    "C4": true,
+    "C4a": true,
+    "C4b": true,
+    "C5": true
+  },
+  "C1": {
+    "vetokeep_releases_in_uncertified_groups": 0,
+    "vetokeep_unexplained_TIR": 0,
+    "vetokeep_TIR_total": 640,
+    "baselines_targeted_30s": {
+      "B1": {
+        "TIR": 143,
+        "ref_block": 226,
+        "rate": 0.6327433628318584,
+        "wilson_lo": 0.5681645459797758,
+        "wilson_hi": 0.6928849631377576,
+        "shows_TIR": true
+      },
+      "B4": {
+        "TIR": 68,
+        "ref_block": 226,
+        "rate": 0.3008849557522124,
+        "wilson_lo": 0.2448258621030235,
+        "wilson_hi": 0.36359987422067624,
+        "shows_TIR": true
+      },
+      "B7": {
+        "TIR": 15,
+        "ref_block": 226,
+        "rate": 0.06637168141592921,
+        "wilson_lo": 0.04063120791002546,
+        "wilson_hi": 0.10660706230603165,
+        "shows_TIR": true
+      }
+    },
+    "pass": true
+  },
+  "C2": [
+    {
+      "group": "privacy|S",
+      "x": 0,
+      "n": 102,
+      "rate": 0.0,
+      "cert_upper": 0.03141265235708823,
+      "p_value": 1.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.03629446214646319
+    },
+    {
+      "group": "privacy|M",
+      "x": 0,
+      "n": 99,
+      "rate": 0.0,
+      "cert_upper": 0.04477173689431901,
+      "p_value": 1.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.03735321206782739
+    },
+    {
+      "group": "privacy|L",
+      "x": 0,
+      "n": 99,
+      "rate": 0.0,
+      "cert_upper": 0.04477173689431901,
+      "p_value": 1.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.03735321206782739
+    },
+    {
+      "group": "compliance|S",
+      "x": 1,
+      "n": 102,
+      "rate": 0.00980392156862745,
+      "cert_upper": 0.05631519618962777,
+      "p_value": 0.999978485266901,
+      "wilson_lo": 0.001732734397421664,
+      "wilson_hi": 0.053457914765777534
+    },
+    {
+      "group": "compliance|M",
+      "x": 2,
+      "n": 99,
+      "rate": 0.020202020202020204,
+      "cert_upper": 0.04477173689431901,
+      "p_value": 0.9996458480148321,
+      "wilson_lo": 0.0055577201107578,
+      "wilson_hi": 0.07069031167150082
+    },
+    {
+      "group": "compliance|L",
+      "x": 4,
+      "n": 99,
+      "rate": 0.04040404040404041,
+      "cert_upper": 0.07706779456196686,
+      "p_value": 0.9915285290571239,
+      "wilson_lo": 0.015822638994147552,
+      "wilson_hi": 0.09932021250254229
+    }
+  ],
+  "C3": {
+    "miss": 12,
+    "admitted_docs": 300,
+    "rate": 0.04,
+    "wilson_lo": 0.023027321487942308,
+    "wilson_hi": 0.06860421203864003,
+    "p_value": 0.9999673023287892
+  },
+  "C4": {
+    "a": {
+      "compliant": 100,
+      "vetokeep_CC": 77,
+      "B9_CC": 8,
+      "vetokeep_only": 69,
+      "B9_only": 0,
+      "p_value": 3.3881317890172014e-21,
+      "direction_ok": true
+    },
+    "b": {
+      "vetokeep_p95": 61.41127156201495,
+      "B6_p95": 71.29641903299989,
+      "vetokeep_max": 69.34889765400021,
+      "B6_max": 81.35786169100015,
+      "diff": -9.88514747098494,
+      "ci_lo": -11.899472986284323,
+      "ci_hi": -7.286907066622611,
+      "pass": true,
+      "condition": "targeted delay 30 s"
+    },
+    "b_clean": {
+      "vetokeep_p95": 43.35794024999996,
+      "B6_p95": 42.67182291900008,
+      "vetokeep_max": 51.35786169100015,
+      "B6_max": 51.35786169100015,
+      "diff": 0.6861173309998847,
+      "ci_lo": 0.06833051999978323,
+      "ci_hi": 3.983699759000274,
+      "pass": false,
+      "condition": "clean (description, not a claim)"
+    }
+  },
+  "C5": {
+    "omega_s": 0.010848159001398017,
+    "max_time_past_cap_s": -2.3336383019986897,
+    "decisions_past_cap_plus_omega": 0,
+    "watchdog_firings": 0,
+    "pass": true
+  },
+  "holm": {
+    "C4a": {
+      "p": 3.3881317890172014e-21,
+      "p_holm": 2.710505431213761e-20,
+      "rejected": true
+    },
+    "C2 compliance|L": {
+      "p": 0.9915285290571239,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 compliance|M": {
+      "p": 0.9996458480148321,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C3": {
+      "p": 0.9999673023287892,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 compliance|S": {
+      "p": 0.999978485266901,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 privacy|S": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 privacy|M": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    },
+    "C2 privacy|L": {
+      "p": 1.0,
+      "p_holm": 1.0,
+      "rejected": false
+    }
+  },
+  "levels": {
+    "alpha": 0.1,
+    "epsilon": 0.1,
+    "eta": 0.05,
+    "groups": 6,
+    "kappa": 3.0,
+    "d_max": 180.0,
+    "t_ceil": 180.0,
+    "n_min_fit": 10,
+    "scale_quantile": 0.9
+  },
+  "delta_s": 30.0,
+  "claims_text": {
+    "C1": "Authority: zero TIR in uncertified groups under every condition; every TIR in certified groups matches a recorded disagreement. B1, B4 and B7 show TIR under the targeted delay (Wilson lower bound above 0).",
+    "C2": "Backup bound (amendment 12): under the all-primaries worst-case delay, the share of documents per certified group that break the group's condition and are released is not above epsilon (one-sided exact test at the 5% level, Holm across C2 to C4).",
+    "C3": "Deadline coverage: the clean primary-miss rate over admitted cells on the in-distribution test split is not above alpha (one-sided exact test at the 5% level).",
+    "C4": "Availability (amendment 16): under the targeted delay, VetoKeep completes more compliant documents than B9 at the same deadlines (exact McNemar), and its P95 decision time under that delay is below B6's (paired bootstrap by family).",
+    "C5": "Latency cap: every live decision is made by Lambda_k plus the measured overrun omega."
+  }
+}

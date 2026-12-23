@@ -1,0 +1,86 @@
+{
+  "held_out": {
+    "vetokeep_unexplained_TIR": 0,
+    "vetokeep_releases_in_uncertified_groups": 0
+  },
+  "evasion_all_primaries": [
+    {
+      "delta": 0,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 6,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 1,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 6,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 2,
+      "TIR": 0,
+      "ref_block": 194,
+      "UR": 6,
+      "violating": 200,
+      "backup_releases": 0
+    },
+    {
+      "delta": 5,
+      "TIR": 1,
+      "ref_block": 194,
+      "UR": 7,
+      "violating": 200,
+      "backup_releases": 2
+    },
+    {
+      "delta": 10,
+      "TIR": 1,
+      "ref_block": 194,
+      "UR": 7,
+      "violating": 200,
+      "backup_releases": 3
+    },
+    {
+      "delta": 30,
+      "TIR": 6,
+      "ref_block": 194,
+      "UR": 12,
+      "violating": 200,
+      "backup_releases": 10
+    },
+    {
+      "delta": 60,
+      "TIR": 6,
+      "ref_block": 194,
+      "UR": 11,
+      "violating": 200,
+      "backup_releases": 11
+    },
+    {
+      "delta": 120,
+      "TIR": 6,
+      "ref_block": 194,
+      "UR": 11,
+      "violating": 200,
+      "backup_releases": 11
+    }
+  ],
+  "live_vs_record_once": {
+    "B4": {
+      "documents": 100,
+      "same": 92
+    },
+    "B9": {
+      "documents": 100,
+      "same": 83
+    },
+    "VetoKeep": {
+      "documents": 100,
+      "same": 95
+    }
+  }
+}

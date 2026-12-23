@@ -1,0 +1,20 @@
+{
+  "test_in": {
+    "split": "test_in",
+    "breaches": 200,
+    "own_specialist_approves": 11,
+    "of_these_full_review_blocks": 1,
+    "of_these_vetokeep_releases_under_some_schedule": 1,
+    "documents": [
+      "test_in-v4-0145"
+    ]
+  },
+  "test_out": {
+    "split": "test_out",
+    "breaches": 100,
+    "own_specialist_approves": 3,
+    "of_these_full_review_blocks": 0,
+    "of_these_vetokeep_releases_under_some_schedule": 0,
+    "documents": []
+  }
+}
