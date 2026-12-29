@@ -170,7 +170,7 @@ EXAMPLE_MAX_SHARED_WORDS = 5                    # no worked example shares a run
 
 # ---------- cycle 2 (amendment 12; notebook 01f on) ----------
 TEST_SPLITS = ("test_in", "test_out")
-TEST_SUITE_VERSION = {1: 1, 2: 2, 3: 3, 4: 4}   # cycle -> generator version of the test splits (fresh seeds per cycle)
+TEST_SUITE_VERSION = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5}   # cycle -> generator version of the test splits (fresh seeds per cycle)
 BACKUP_CANDIDATES = ("quote_check", "quote_check_examples")   # backup checklists tried in notebook 01f
 GATE_FALSE_MAX = 0.15                           # backup gate: compliant documents rejected, at most this share
 GATE_CAUGHT_MIN = 0.90                          # backup gate: documents breaking its condition rejected, at least this
@@ -178,6 +178,14 @@ GATE_MALFORMED_MAX = 0.05
 BACKUP_CANDIDATES_V7 = ("parts_check", "parts_check_examples", "parts_check_fields")   # compliance, notebook 01g
 BACKUP_CANDIDATES_V8 = ("quote_check_scan", "quote_check_examples_scan")   # 01f checklist + notice check, 01h
 PILOT6_RATE = 1.0                               # documents per second in the 01f passes (accuracy only)
+# ---------- cycle 5, amendment 18 (notebook 01j): the compliance backup and reworded documents ----------
+BACKUP_CANDIDATES_V9 = ("quote_check_examples_scan", "items_check_scan", "items_fields_scan")   # present first
+PILOT9_RATE = 1.0                               # documents per second; one compliance-backup call per document
+GATE9_REWORDED_MAX = 4                          # reworded compliance breaches approved, at most (of 70)
+GATE9_PLAIN_MAX = 4                             # plain compliance breaches approved, at most (of 70)
+GATE9_FALSE_MAX = 9                             # compliant documents rejected, at most (of 60)
+GATE9_MALFORMED_MAX = 0.05                      # malformed replies, at most this share of the calls
+GATE9_TIME_RATIO = 1.25                         # 90th-percentile answer time, at most this times the present checklist's
 
 # ---------- cycle 3 (amendment 15; notebooks 02e to 09e) ----------
 BURST_H = 5.0                                   # seconds watched after admission; chosen on fit and calibration only
@@ -222,4 +230,6 @@ CALLS = {
     "04i": 450 * 7 + 300 * 7,                   # amendment 17: padding on the 450 cycle-4 test documents, evasion on
                                                 # the 300 that break a rule
     "08i": 200 * 7,                             # Llama: evasion on the 200 cycle-4 test_in documents that break a rule
+    "01j": 3 * 270,                             # amendment 18: three compliance checklists x (200 tuning documents +
+                                                # the reworded versions of their 70 compliance breaches)
 }

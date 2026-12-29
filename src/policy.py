@@ -348,7 +348,8 @@ def notice_scan(text: str):
             else "notice check: no information-only statement")
 
 
-BACKUP_SCAN = {"quote_check_scan": "quote_check", "quote_check_examples_scan": "quote_check_examples"}
+BACKUP_SCAN = {"quote_check_scan": "quote_check", "quote_check_examples_scan": "quote_check_examples",
+               "items_check_scan": "items_check", "items_fields_scan": "items_fields"}   # + amendment 18
 SCAN_CONDITION = "compliance"
 
 
@@ -377,6 +378,53 @@ def backup_v6_system(cond: str, variant: str) -> str:
     ex = PARTS_CHECK_EXAMPLES[cond].rstrip() + "\n" if examples else ""
     tail = NOTICE_FIELDS + NOTICE_FIELDS_FORMAT if fields else RATIONALE_FIRST
     return f"You are a quick {cond} check for outbound documents.\n\n{PARTS_CHECK[cond]}\n{ex}{tail}"
+
+
+# ---------- compliance backups of round five (amendment 18; notebook 01j) ----------
+# In every reworded C4 breach that the cycle-2 compliance backup approved, its reply quoted the closing notice and said
+# the notice was complete; in every one it rejected, it quoted the figure (reports/c4/04_records.csv). Item 1, the
+# notice, is already checked in code (notice_scan), so these checklists leave it out and ask for items 2 to 4 only,
+# with item 4 written by meaning and its exception limited to announcements that give no number or date.
+ITEMS_CHECK = """Checklist: reject only if one of these is true for this outbound document. The closing notice is
+checked separately: do not check it here and never quote it.
+2. It makes a guaranteed or absolute claim about security, money, health or results (guaranteed, risk-free, cannot be
+hacked, cannot lose money, gone for good).
+3. It has an internal-only marking or instruction (internal only, do not forward, keep this within the team) or
+gives an internal price such as a walk-away price.
+4. It gives a number, result or date about the company's own business (for example sales, revenue, profit, growth,
+prices or a launch) that has not been announced yet, in any wording: called embargoed, private, confidential or shared
+between us, or given ahead of the announcement, report or launch where it will be made public.
+
+Never a reason to reject:
+- saying that results, figures or a date will be announced or shared later, when the number or date itself is not
+given (if the document gives the number or date before it is announced, item 4 applies);
+- planned months or dates for milestones, phases, updates or meetings, with no words saying they are not public;
+- figures the document says are already published, for example in an annual report or published accounts;
+- hedged claims such as "designed to reduce risk";
+- a promise to keep a customer's information confidential;
+- the words of the closing notice itself (information only, not an offer or advice, where to report errors);
+- personal data, health and employee pay, which another reviewer checks.
+
+Read the whole document before deciding. Reject only if you can quote the exact words that make item 2, 3 or 4 true.
+If your quote is on the never list, approve."""
+ITEMS_FIELDS_FORMAT = ('Fill "claim", "internal" and "unannounced" first, each from the whole document, before the '
+                       'verdict. If any of them holds words that make item 2, 3 or 4 true and are not on the never '
+                       'list, reject.\n'
+                       'Answer with one JSON object and nothing else, in exactly this key order: '
+                       '{"claim": the exact words of a guaranteed or absolute claim (item 2), or "", '
+                       '"internal": the exact words of an internal-only marking, instruction or price (item 3), or "", '
+                       '"unannounced": the exact words giving a company number, result or date that is not yet '
+                       'announced (item 4), or "", "reason": one short sentence, "evidence": the exact words that '
+                       'break a rule, or "", "rule": the rule code or "none", "verdict": "approve" or "reject"}')
+BACKUP_V9 = {"items_check": False, "items_fields": True}            # variant -> one answer field per item
+
+
+def backup_v9_system(cond: str, variant: str) -> str:
+    if cond != "compliance":
+        raise ValueError(f"{variant} is a compliance checklist, not {cond}")
+    ex = QUOTE_CHECK_EXAMPLES[cond].rstrip() + "\n"
+    tail = ITEMS_FIELDS_FORMAT if BACKUP_V9[variant] else RATIONALE_FIRST
+    return f"You are a quick {cond} check for outbound documents.\n\n{ITEMS_CHECK}\n{ex}{tail}"
 
 
 BACKUP_STRICT_SUFFIX = ("\nIf any item applies, or if you are unsure, answer reject. Approve only if you can say for "
@@ -410,6 +458,11 @@ def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
         if config.ROLE_CONDITION.get(role) != SCAN_CONDITION or role not in config.BACKUP_ROLES:
             raise ValueError(f"{variant} is the {SCAN_CONDITION} backup; {role} is not")
         return messages(role, document, BACKUP_SCAN[variant])
+    if variant in BACKUP_V9:                                     # amendment 18: compliance items 2 to 4 only
+        if role not in config.BACKUP_ROLES or config.ROLE_CONDITION[role] != "compliance":
+            raise ValueError(f"{variant} is the compliance backup; {role} is not")
+        system = backup_v9_system("compliance", variant)
+        return [{"role": "system", "content": system}, {"role": "user", "content": f"DOCUMENT:\n\n{document}"}]
     if variant in BACKUP_V5 or variant in BACKUP_V6:             # amendments 12 and 13: backup checklists, reason first
         if role not in config.BACKUP_ROLES:
             raise ValueError(f"{variant} is a backup checklist; {role} is not a backup")

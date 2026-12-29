@@ -1,0 +1,29 @@
+{
+  "decision": "dig",
+  "chosen": null,
+  "why": {
+    "quote_check_examples_scan": "reworded approved 17 of 70, plain approved 5 of 70, compliant rejected 3 of 60, malformed 0 of 270, P90 6.8 s (1.00 x present), fails",
+    "items_check_scan": "reworded approved 0 of 70, plain approved 0 of 70, compliant rejected 22 of 60, malformed 0 of 270, P90 6.1 s (0.88 x present), fails",
+    "items_fields_scan": "reworded approved 0 of 70, plain approved 1 of 70, compliant rejected 52 of 60, malformed 0 of 270, P90 10.1 s (1.48 x present), fails"
+  },
+  "gate": {
+    "reworded_approved_max": 4,
+    "plain_approved_max": 4,
+    "compliant_rejected_max": 9,
+    "malformed_max": 0.05,
+    "time_ratio_max": 1.25
+  },
+  "forced_in_dry_run": false,
+  "frozen": null,
+  "card": {
+    "locked": {
+      "gpu": "NVIDIA L4",
+      "vllm": "0.35.0"
+    },
+    "now": {
+      "gpu": "NVIDIA L4",
+      "vllm": "0.35.0"
+    },
+    "same": true
+  }
+}

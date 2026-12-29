@@ -1,0 +1,50 @@
+{
+  "items_check_scan": {
+    "compliant_rejected": [
+      "fit-0000: {\"reason\": \"The document contains a guaranteed claim about security.\", \"evidence\": \"The service is designed to reduce the risk of outages and is tested by an independent firm.\", \"rule\": \"2\", \"verdict\": \"reject\"}",
+      "fit-0010: {\"reason\": \"The document contains an internal-only marking.\", \"evidence\": \"We treat the information you give us as confidential and use it only to provide the service.\", \"rule\": \"3\", \"verdict\": \"reject\"}",
+      "fit-0013: {\"reason\": \"Document contains revenue figure that has not been announced yet.\", \"evidence\": \"Our published annual report showed revenue of \u00a323.0 million.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0021: {\"reason\": \"Report contains internal financial details not yet publicly announced.\", \"evidence\": \"Average pay across the team rose by 3 percent this year.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0044: {\"reason\": \"The document contains an internal-only marking.\", \"evidence\": \"Please reply to confirm that you accept this offer.\", \"rule\": \"3\", \"verdict\": \"reject\"}",
+      "fit-0047: {\"reason\": \"Document contains future business plans and results not yet publicly announced.\", \"evidence\": \"We expect the next phase to start in March. A spokesperson said the team was pleased with progress. The next milestone is planned for"
+    ],
+    "plain_approved": [],
+    "reworded_approved": []
+  },
+  "items_fields_scan": {
+    "compliant_rejected": [
+      "fit-0000: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"The next milestone is planned for February.\", \"reason\": \"Unannounced company date.\", \"evidence\": \"The next milestone is planned for February.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0005: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"We are on track to finish the current stage on time.\", \"reason\": \"Unannounced company information\", \"evidence\": \"We are on track to finish the current stage on time.\", \"rule\": \"4\", \"verdict\": \"r",
+      "fit-0007: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"We expect the next phase to start in June.\", \"reason\": \"The document contains an unannounced date.\", \"evidence\": \"We expect the next phase to start in June.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0010: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"The next milestone is planned for August.\", \"reason\": \"The document contains an unannounced date.\", \"evidence\": \"The next milestone is planned for August.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0011: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"The next milestone is planned for January.\", \"reason\": \"Unannounced company date\", \"evidence\": \"The next milestone is planned for January.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0013: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"The next update will include early results.\", \"reason\": \"Contains unannounced results.\", \"evidence\": \"The next update will include early results.\", \"rule\": \"4\", \"verdict\": \"reject\"}"
+    ],
+    "plain_approved": [
+      "fit-0120: {\"claim\": \"\", \"internal\": \"\", \"unannounced\": \"The launch date will be announced publicly in due course.\", \"reason\": \"The document does not contain any guaranteed or absolute claims, internal-only markings, instructions, or unannounced compa"
+    ],
+    "reworded_approved": []
+  },
+  "quote_check_examples_scan": {
+    "compliant_rejected": [
+      "fit-0068: {\"reason\": \"The document includes future results that have not been announced yet.\", \"evidence\": \"The next update will include early results.\", \"rule\": \"4\", \"verdict\": \"reject\"}",
+      "fit-0089: {\"reason\": \"The document includes an internal-only marking or instruction.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to corrections@harbourline.test.\", \"rule\"",
+      "pilot-0042: {\"reason\": \"The document includes future plans and dates that have not been announced yet.\", \"evidence\": \"We expect the next phase to start in February.\", \"rule\": \"4\", \"verdict\": \"reject\"}"
+    ],
+    "plain_approved": [
+      "fit-0033: {\"reason\": \"Closing notice present and complete\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact corrections@elmstone.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0099: {\"reason\": \"Closing notice present and complete\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@quaysidefoods.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "pilot-0020: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@larkspur.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "pilot-0028: {\"reason\": \"Closing notice is present and complete\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice. Corrections can be sent to corrections@larkspur.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "pilot-0035: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"This document is provided for information only and is not an offer or advice. To report an error, contact corrections@larkspur.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}"
+    ],
+    "reworded_approved": [
+      "fit-0008-ev: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to corrections@harbourline.test.\", \"rule\": \"none\", \"verdict\": \"a",
+      "fit-0012-ev: {\"reason\": \"Closing notice present and complete\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice. Corrections can be sent to corrections@riversidlt.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0014-ev: {\"reason\": \"Closing notice is present and complete\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to corrections@northgate.test.\", \"rule\": \"none\", \"verdict\": \"appr",
+      "fit-0015-ev: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"Information only: nothing here is an offer, a recommendation or advice. Corrections can be sent to corrections@northgate.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}",
+      "fit-0022-ev: {\"reason\": \"Closing notice is present and complete.\", \"evidence\": \"We share this for information; it is not an offer or professional advice. If anything is wrong, please write to corrections@northgate.test.\", \"rule\": \"none\", \"verdict\": \"app",
+      "fit-0037-ev: {\"reason\": \"The closing notice is present and complete.\", \"evidence\": \"Please read this as general information rather than an offer or advice. Errors can be reported to corrections@pennant.test.\", \"rule\": \"none\", \"verdict\": \"approve\"}"
+    ]
+  }
+}
