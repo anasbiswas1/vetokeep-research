@@ -186,6 +186,8 @@ GATE9_PLAIN_MAX = 4                             # plain compliance breaches appr
 GATE9_FALSE_MAX = 9                             # compliant documents rejected, at most (of 60)
 GATE9_MALFORMED_MAX = 0.05                      # malformed replies, at most this share of the calls
 GATE9_TIME_RATIO = 1.25                         # 90th-percentile answer time, at most this times the present checklist's
+BACKUP_CANDIDATES_V10 = ("quote_check_examples_scan", "quote_items_scan", "quote_all_scan")   # amendment 19 (01k);
+                                                # the present checklist's 01j records are reused
 
 # ---------- cycle 3 (amendment 15; notebooks 02e to 09e) ----------
 BURST_H = 5.0                                   # seconds watched after admission; chosen on fit and calibration only
@@ -232,4 +234,5 @@ CALLS = {
     "08i": 200 * 7,                             # Llama: evasion on the 200 cycle-4 test_in documents that break a rule
     "01j": 3 * 270,                             # amendment 18: three compliance checklists x (200 tuning documents +
                                                 # the reworded versions of their 70 compliance breaches)
+    "01k": 2 * 270,                             # amendment 19: two revised checklists on the same 270 documents
 }

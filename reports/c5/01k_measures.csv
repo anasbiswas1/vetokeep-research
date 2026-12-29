@@ -1,0 +1,4 @@
+candidate,calls,compliant,compliant_rejected,plain_breaches,plain_approved,reworded_breaches,reworded_approved,privacy_breaches,privacy_rejected,malformed,median_t,p90_t,time_ratio,malformed_rate,gate_reworded,gate_plain,gate_compliant,gate_malformed,gate_time,passes_gate
+quote_check_examples_scan,270,60,3,70,5,70,17,70,5,0,3.845075291999819,6.842733722999583,1.0,0.0,False,False,True,True,True,False
+quote_items_scan,270,60,15,70,1,70,0,70,20,0,3.178406021999762,5.601912228999936,0.8186658221364019,0.0,True,True,False,True,True,False
+quote_all_scan,270,60,11,70,3,70,4,70,23,0,4.044770528000299,7.456597391999821,1.0897102961842486,0.0,True,True,False,True,True,False

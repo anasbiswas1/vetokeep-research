@@ -103,7 +103,7 @@ def records() -> pd.DataFrame:
     return r
 
 
-def measures(recs: pd.DataFrame) -> pd.DataFrame:
+def measures(recs: pd.DataFrame, candidates=CANDIDATES) -> pd.DataFrame:
     """Per checklist: compliant documents rejected, plain and reworded compliance breaches approved, privacy breaches
     rejected (outside its scope, not gated), malformed replies, answer times, and the gate of amendment 18."""
     rows = []
@@ -121,9 +121,10 @@ def measures(recs: pd.DataFrame) -> pd.DataFrame:
                      "malformed": int((g.verdict == config.MALFORMED).sum()),
                      "median_t": pilot._q(tt, 0.5), "p90_t": pilot._q(tt, 0.9)})
     m = pd.DataFrame(rows)
-    m["order"] = m.candidate.map({k: i for i, k in enumerate(CANDIDATES)})
+    m["order"] = m.candidate.map({k: i for i, k in enumerate(candidates)})
     m = m.sort_values("order").reset_index(drop=True)
-    p90_present = float(m.loc[m.candidate == PRESENT, "p90_t"].iloc[0]) if (m.candidate == PRESENT).any() else np.nan
+    present = candidates[0]
+    p90_present = float(m.loc[m.candidate == present, "p90_t"].iloc[0]) if (m.candidate == present).any() else np.nan
     m["time_ratio"] = m.p90_t / p90_present
     m["malformed_rate"] = m.malformed / m.calls
     m["gate_reworded"] = m.reworded_approved <= config.GATE9_REWORDED_MAX
@@ -135,13 +136,13 @@ def measures(recs: pd.DataFrame) -> pd.DataFrame:
     return m.drop(columns="order")
 
 
-def rules_table(recs: pd.DataFrame) -> pd.DataFrame:
+def rules_table(recs: pd.DataFrame, candidates=CANDIDATES) -> pd.DataFrame:
     """Compliance breaches approved per checklist, set, rule and form."""
     g = recs[recs.label == CONDITION]
     t = (g.groupby(["candidate", "set", "rule", "form"])
           .agg(breaches=("doc_id", "size"), approved=("verdict", lambda v: int((v == config.APPROVE).sum())))
           .reset_index())
-    t["order"] = t.candidate.map({k: i for i, k in enumerate(CANDIDATES)})
+    t["order"] = t.candidate.map({k: i for i, k in enumerate(candidates)})
     return t.sort_values(["order", "set", "rule", "form"]).drop(columns="order").reset_index(drop=True)
 
 
@@ -171,14 +172,14 @@ def base_frozen() -> dict:
     return dict(dec["frozen"])
 
 
-def decide(m: pd.DataFrame, base: dict) -> dict:
+def decide(m: pd.DataFrame, base: dict, candidates=CANDIDATES) -> dict:
     """Among the checklists that pass the gate: fewest compliant documents rejected, then fewest reworded breaches
     approved, then fewest plain breaches approved, then the order of BACKUP_CANDIDATES_V9. Go if one passes; otherwise
     dig (one more pilot with revised checklists, written before it runs). In the offline test alone (dry run),
     VETOKEEP_DRY_FORCE_GO=1 takes the best checklist even if it fails."""
     forced = serving.DRY_RUN and os.environ.get("VETOKEEP_DRY_FORCE_GO") == "1"
     g = m.copy()
-    g["order"] = g.candidate.map({k: i for i, k in enumerate(CANDIDATES)})
+    g["order"] = g.candidate.map({k: i for i, k in enumerate(candidates)})
     ok = g if forced else g[g.passes_gate]
     gate = {"reworded_approved_max": config.GATE9_REWORDED_MAX, "plain_approved_max": config.GATE9_PLAIN_MAX,
             "compliant_rejected_max": config.GATE9_FALSE_MAX, "malformed_max": config.GATE9_MALFORMED_MAX,

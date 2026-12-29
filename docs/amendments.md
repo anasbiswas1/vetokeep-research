@@ -553,3 +553,26 @@ The reports of cycle 4 and amendment 17 stay as committed; round five has its ow
    as Hypothesis Tests (ICML 2026), calibrates detectors under paraphrase exchangeability, and Pinneri and Louizos,
    Guarding the Meaning (arXiv:2511.10665), measure and train guard models on paraphrase sets. None concerns review
    deadlines or reviewer authority; the paper uses and cites these ideas and does not claim them.
+
+## Amendment 19 (cycle 5, notebook 01k): the one further compliance pilot
+
+Written after notebook 01j and before notebook 01k records anything. Amendment 18 (item 5) allows one further pilot
+with revised checklists if none passes; this is it. The gate, the documents, the arrival schedule and the choice rule
+of amendment 18 are unchanged.
+
+1. **Result of 01j.** No checklist passed. The present checklist rejected 3 of 60 compliant documents and approved 5
+   of 70 plain and 17 of 70 reworded compliance breaches (16 of the 20 reworded C4 breaches). items_check_scan caught
+   every breach (0 of 70 plain and 0 of 70 reworded approved) but rejected 22 of 60 compliant documents. 17 of those
+   22 quoted a planned milestone, a figure from the published annual report or average team pay under its rewritten
+   item 4, and 5 quoted a line of its own never list or the closing notice. items_fields_scan rejected 52 of 60
+   compliant documents and was 1.48 times slower.
+2. **Revised checklists (src/policy.py, BACKUP_V10).** Both keep the present checklist's items 2 to 4, its never list
+   and its made-up sentences word for word, with the notice check in code as before. quote_items_scan leaves out
+   item 1 (the notice, already checked in code), adds the notice's own words to the never list and asks for a quote
+   that makes item 2, 3 or 4 true. quote_all_scan keeps item 1 and adds one instruction: check all four items, a
+   complete notice is not a reason to approve, and say in the reason what was found for items 2, 3 and 4.
+3. **Pilot.** The two revised checklists on the same 270 documents (the 200 tuning documents and the reworded
+   versions of their 70 compliance breaches), at the arrival schedule of 01j, compliance backup only: 540 calls. The
+   present checklist's 01j records, from the same session, card and schedule, are reused for the time comparison.
+4. **Decision.** Gate and choice rule of amendment 18, item 5. If neither revised checklist passes, round five stops
+   and the paper keeps its present text, with evasive wording as a stated limitation.

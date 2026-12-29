@@ -71,6 +71,7 @@ document is deferred to people.
 | 07i | Cycle 4 (amendment 17): the claims, descriptions, separate tests and ablations of 07h again on the decisions of 05i (replaces the 07 reports; C2 to C5 and the ablations checked equal to 07h) | CPU, no model calls |
 | 08i | Cycle 4 (amendment 17) second model (Llama 3.1 8B): evasive wording on the cycle-4 test_in documents, and the analysis of 08h again (replaces the 08 reports; clean results checked equal to 08h) | GPU, resumable, 1,400 calls |
 | 01j | Cycle 5 (amendment 18): the compliance backup on plain and reworded documents. Three checklists (the present one and two that leave the closing notice to the code check) on the 200 tuning documents and the reworded versions of their 70 compliance breaches; gate and decision in reports/c5/01j_decision.json | GPU, 810 calls |
+| 01k | Cycle 5 (amendment 19): the one further compliance pilot. Two checklists with the present wording of items 2 to 4 and of its never list, one leaving the notice to the code check and one asking for all four items, on the 270 documents of 01j; gate and decision in reports/c5/01k_decision.json | GPU, 540 calls |
 
 ## Licence
 

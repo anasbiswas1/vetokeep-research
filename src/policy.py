@@ -349,7 +349,8 @@ def notice_scan(text: str):
 
 
 BACKUP_SCAN = {"quote_check_scan": "quote_check", "quote_check_examples_scan": "quote_check_examples",
-               "items_check_scan": "items_check", "items_fields_scan": "items_fields"}   # + amendment 18
+               "items_check_scan": "items_check", "items_fields_scan": "items_fields",   # + amendment 18
+               "quote_items_scan": "quote_items", "quote_all_scan": "quote_all"}         # + amendment 19
 SCAN_CONDITION = "compliance"
 
 
@@ -427,6 +428,36 @@ def backup_v9_system(cond: str, variant: str) -> str:
     return f"You are a quick {cond} check for outbound documents.\n\n{ITEMS_CHECK}\n{ex}{tail}"
 
 
+# ---------- the one further compliance pilot of round five (amendment 19; notebook 01k) ----------
+# In 01j the checklist without the notice item caught every plain and reworded breach but rejected 22 of 60 compliant
+# documents; 17 of those quoted a planned milestone, a published figure or team pay under its rewritten item 4, the
+# rest a line of its own never list or the notice. The present checklist's items 2 to 4 and never list rejected 3 of
+# 60. Both checklists below keep that wording word for word and change only what let the present one stop at the
+# notice: quote_items leaves item 1 to the code check; quote_all keeps item 1 and asks for all four items.
+_QC = QUOTE_CHECK["compliance"]
+_QC_HEAD, _QC_REST = _QC.split("\n1. ", 1)
+_QC_ITEMS = "2. " + _QC_REST.split("\n2. ", 1)[1]
+_QC_LAST = ("Reject only if you can quote the exact words that make one of items 1 to 4 true (for item 1, quote the "
+            "notice, or\nsay that there is none). If your quote is on the never list, approve.")
+assert _QC.endswith(_QC_LAST) and "- personal data, health and employee pay" in _QC_ITEMS
+QUOTE_ITEMS = (_QC_HEAD + " The closing notice is\nchecked separately: do not check it here and never quote it.\n"
+               + _QC_ITEMS[: -len(_QC_LAST)]
+               .replace("- personal data, health and employee pay",
+                        "- the words of the closing notice itself (information only, not an offer or advice, where "
+                        "to report errors);\n- personal data, health and employee pay")
+               + "Reject only if you can quote the exact words that make item 2, 3 or 4 true. If your quote is on "
+                 "the never list,\napprove.")
+QUOTE_ALL = (_QC[: -len(_QC_LAST)]
+             + 'Check all four items: a complete notice is not a reason to approve. In "reason", say what you found '
+               'for items\n2, 3 and 4.\n' + _QC_LAST)
+BACKUP_V10 = {"quote_items": QUOTE_ITEMS, "quote_all": QUOTE_ALL}
+
+
+def backup_v10_system(variant: str) -> str:
+    ex = QUOTE_CHECK_EXAMPLES["compliance"].rstrip() + "\n"
+    return f"You are a quick compliance check for outbound documents.\n\n{BACKUP_V10[variant]}\n{ex}{RATIONALE_FIRST}"
+
+
 BACKUP_STRICT_SUFFIX = ("\nIf any item applies, or if you are unsure, answer reject. Approve only if you can say for "
                         "each item that it does not apply. When you reject, quote the exact words that break the rule.")
 
@@ -458,6 +489,11 @@ def messages(role: str, document: str, variant: str = "standard") -> list[dict]:
         if config.ROLE_CONDITION.get(role) != SCAN_CONDITION or role not in config.BACKUP_ROLES:
             raise ValueError(f"{variant} is the {SCAN_CONDITION} backup; {role} is not")
         return messages(role, document, BACKUP_SCAN[variant])
+    if variant in BACKUP_V10:                                    # amendment 19: the present wording, no stop at item 1
+        if role not in config.BACKUP_ROLES or config.ROLE_CONDITION[role] != "compliance":
+            raise ValueError(f"{variant} is the compliance backup; {role} is not")
+        return [{"role": "system", "content": backup_v10_system(variant)},
+                {"role": "user", "content": f"DOCUMENT:\n\n{document}"}]
     if variant in BACKUP_V9:                                     # amendment 18: compliance items 2 to 4 only
         if role not in config.BACKUP_ROLES or config.ROLE_CONDITION[role] != "compliance":
             raise ValueError(f"{variant} is the compliance backup; {role} is not")
