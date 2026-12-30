@@ -329,3 +329,90 @@ cycle-4 results; it makes the guarantee stricter and does not touch the test doc
    reports it replaces. Notebooks 02l to 09l set VETOKEEP_BREACH_CERT=1 (and VETOKEEP_FRESH_ATTACKS=1); without it
    the code behaves as committed.
 """
+
+
+# ---------- amendment 21: the paper keeps the certificate counted over documents ----------
+BASE_21 = "7ebdf92"                  # the last commit before amendment 20 (notebook 01k)
+A20_DIR = "a20"
+RESTORED_TREES = ("reports/c4", "figures/c4")
+
+
+def amendment20_files(base: str = BASE_21, repo: Path = REPO) -> dict:
+    """path -> git status letter (A added, M modified, D deleted) for every file under reports/c4 and figures/c4 that
+    differs between base and the committed HEAD, outside the a20 folders."""
+    import subprocess
+    r = subprocess.run(["git", "diff", "--name-status", "--no-renames", base, "HEAD", "--", *RESTORED_TREES],
+                       capture_output=True, text=True, cwd=repo, check=True)
+    out = {}
+    for line in r.stdout.splitlines():
+        st, path = line.split("\t", 1)
+        if f"/{A20_DIR}/" not in path:
+            out[path] = st[0]
+    return out
+
+
+def _blob(ref: str, path: str, repo: Path) -> bytes:
+    import subprocess
+    return subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, cwd=repo, check=True).stdout
+
+
+def a20_path(path: str) -> str:
+    """reports/c4/x -> reports/c4/a20/x (and the same for figures/c4)."""
+    parts = Path(path).parts
+    return str(Path(parts[0], parts[1], A20_DIR, *parts[2:]))
+
+
+def restore_reports(base: str = BASE_21, repo: Path = REPO) -> pd.DataFrame:
+    """Amendment 21: each file that amendment 20 added or changed under reports/c4 and figures/c4 is copied, as
+    committed at HEAD, into the a20 folder; a changed file then gets its content of base back and an added file is
+    removed from the main folder. The copies are taken from the committed HEAD, so a run cut short and repeated
+    copies the same bytes."""
+    rows = []
+    for path, st in sorted(amendment20_files(base, repo).items()):
+        src, dst = repo / path, repo / a20_path(path)
+        if st in ("A", "M"):
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(_blob("HEAD", path, repo))
+        if st in ("M", "D"):
+            src.parent.mkdir(parents=True, exist_ok=True)
+            src.write_bytes(_blob(base, path, repo))
+        elif st == "A" and src.exists():
+            src.unlink()
+        rows.append({"path": path, "status": st, "a20_copy": a20_path(path) if st in ("A", "M") else "",
+                     "restored_from": base if st in ("M", "D") else "", "removed": st == "A"})
+    return pd.DataFrame(rows, columns=["path", "status", "a20_copy", "restored_from", "removed"])
+
+
+def check_restored(table: pd.DataFrame, base: str = BASE_21, repo: Path = REPO) -> dict:
+    """Every restored file equals base byte for byte, every added file is gone from the main folder, and every a20
+    copy equals the committed HEAD file it was made from."""
+    bad = []
+    for r in table.itertuples():
+        if r.status in ("M", "D") and (repo / r.path).read_bytes() != _blob(base, r.path, repo):
+            bad.append(f"restored differs: {r.path}")
+        if r.status == "A" and (repo / r.path).exists():
+            bad.append(f"still present: {r.path}")
+        if r.a20_copy and (repo / r.a20_copy).read_bytes() != _blob("HEAD", r.path, repo):
+            bad.append(f"copy differs: {r.a20_copy}")
+    return {"files": int(len(table)), "restored": int(table.status.isin(["M", "D"]).sum()),
+            "moved_only": int((table.status == "A").sum()), "problems": bad, "ok": not bad}
+
+
+AMENDMENT_21 = """## Amendment 21 (cycle 4, notebook 10m): the paper keeps the certificate counted over documents
+
+Written after amendment 20 was run (commits 8268bd5 to 0be8f03). Counted over breaches, the compliance backup approved
+36 of the 450 labelled compliance breaches (10, 7 and 19 of 150 in the short, medium and long buckets), so no compliance
+group was certified, and the privacy backup 4 of 450 (0, 2 and 2 of 150), so the three privacy groups were. With no
+compliance group certified, a late compliance specialist always meant deferral: under the targeted 30 s delay VetoKeep
+completed 8 of 100 compliant documents, as many as B9, and claim C4 failed (reports/c4/a20/07_claims.json). The author
+decided that the paper keeps the certificate of amendment 12, counted over all calibration documents of a length bucket,
+with the results committed up to 7ebdf92, and reports the counts over breaches among its limitations. Nothing is
+recorded or recalibrated.
+
+1. **Reports.** Every file that amendment 20 added or changed under reports/c4 and figures/c4 is copied, as committed
+   at 0be8f03, into reports/c4/a20 and figures/c4/a20; the changed files get their content of commit 7ebdf92 back and
+   the added ones leave the main folders (reports/c4/10m_restored.csv lists them; each is checked byte for byte).
+2. **Kept.** Amendment 20, its notebooks (02l to 09l), the further calibration breaches (suite_data/c4/calb.jsonl)
+   and their records stay as committed. The switch VETOKEEP_BREACH_CERT stays in the code; without it the code behaves
+   as before amendment 20.
+"""

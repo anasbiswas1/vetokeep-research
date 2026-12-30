@@ -1,6 +1,6 @@
 {
-  "target_p95": 29.496887841571954,
-  "tau_open": 29.5,
-  "tau_closed": 29.5,
-  "hedge": 27.5
+  "target_p95": 30.35387344100309,
+  "tau_open": 29.75,
+  "tau_closed": 29.75,
+  "hedge": 28.75
 }

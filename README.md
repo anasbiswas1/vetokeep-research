@@ -79,6 +79,7 @@ document is deferred to people.
 | 05l | Cycle 4 (amendment 20): the replay of 05i with the tables of 03l (replaces the 05 reports) | CPU, no model calls |
 | 07l | Cycle 4 (amendment 20): claims (C2 over breaches), descriptions, separate tests and ablations on the decisions of 05l (replaces the 07 reports) | CPU, no model calls |
 | 09l | Cycle 4 (amendment 20): figures and tables again (replaces figures/c4 and the 09 reports) | CPU, no model calls |
+| 10m | Cycle 4 (amendment 21): the paper keeps the certificate counted over documents. The amendment-20 reports and figures move to reports/c4/a20 and figures/c4/a20, and the files of commit 7ebdf92 are restored (reports/c4/10m_restored.csv) | CPU, no model calls |
 
 ## Licence
 

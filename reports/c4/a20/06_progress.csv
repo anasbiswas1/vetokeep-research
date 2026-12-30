@@ -1,0 +1,13 @@
+unit,rows,seconds,rate,card,attempt,timer_lag_max,timers
+VetoKeep_low_00,125,222.2,0.12270465745853511,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0019694990005518775,13
+B9_low_00,125,221.4,0.12270465745853511,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.001967872999557585,20
+B4_low_00,125,216.6,0.12270465745853511,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0,0
+VetoKeep_high_00,125,64.6,0.7362279447512107,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0021069069998702616,26
+B9_high_00,125,68.5,0.7362279447512107,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.001971153000340564,25
+B4_high_00,125,63.1,0.7362279447512107,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0009427289996892796,4
+VetoKeep_low_01,127,255.7,0.12270465745853511,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.004422599999998056,22
+B9_low_01,125,255.7,0.12270465745853511,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.005005842000173288,14
+B4_low_01,125,255.7,0.12270465745853511,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0,0
+VetoKeep_high_01,125,58.1,0.7362279447512107,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0059043390001534135,25
+B9_high_01,125,63.5,0.7362279447512107,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.001746158999594627,26
+B4_high_01,125,77.5,0.7362279447512107,"{'gpu': 'NVIDIA L4', 'capability': '8.9', 'memory_gib': 22.03}",1,0.0022387050003089826,18

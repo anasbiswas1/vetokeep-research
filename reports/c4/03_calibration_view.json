@@ -1,7 +1,7 @@
 {
   "documents": 450,
-  "deferred": 20,
-  "backups_sent": 21,
-  "released": 86,
-  "blocked": 344
+  "deferred": 3,
+  "backups_sent": 30,
+  "released": 90,
+  "blocked": 357
 }

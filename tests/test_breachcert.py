@@ -135,3 +135,38 @@ def test_switch_only_in_cycle_4_and_only_when_set():
     assert on["on"] and "amendment 20" in on["c2"] and on["store"] == "live_l" and on["amend"]
     assert not off["on"] and "amendment 20" not in off["c2"] and off["store"] == "live"
     assert not c3["on"] and c3["store"] == "live"
+
+
+def _git(repo, *a):
+    subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True,
+                   env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                        "GIT_COMMITTER_EMAIL": "t@t"})
+
+
+def test_restore_moves_amendment_20_files_and_restores_the_base(tmp_path):
+    repo = tmp_path
+    _git(repo, "init", "-q")
+    (repo / "reports/c4").mkdir(parents=True)
+    (repo / "figures/c4").mkdir(parents=True)
+    (repo / "reports/c4/03_tables.json").write_text("old tables")
+    (repo / "figures/c4/fig.png").write_bytes(b"\x89old")
+    (repo / "reports/c4/keep.csv").write_text("same")
+    _git(repo, "add", "-A"); _git(repo, "commit", "-q", "-m", "base")
+    base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
+    (repo / "reports/c4/03_tables.json").write_text("new tables")
+    (repo / "figures/c4/fig.png").write_bytes(b"\x89new")
+    (repo / "reports/c4/02l_summary.json").write_text("added")
+    _git(repo, "add", "-A"); _git(repo, "commit", "-q", "-m", "amendment 20")
+    assert BC.amendment20_files(base, repo) == {"figures/c4/fig.png": "M", "reports/c4/02l_summary.json": "A",
+                                                "reports/c4/03_tables.json": "M"}
+    for _ in range(2):                                    # a repeated run gives the same result
+        t = BC.restore_reports(base, repo)
+        chk = BC.check_restored(t, base, repo)
+        assert chk["ok"] and chk["files"] == 3 and chk["restored"] == 2 and chk["moved_only"] == 1, chk
+    assert (repo / "reports/c4/03_tables.json").read_text() == "old tables"
+    assert (repo / "reports/c4/a20/03_tables.json").read_text() == "new tables"
+    assert (repo / "figures/c4/a20/fig.png").read_bytes() == b"\x89new"
+    assert not (repo / "reports/c4/02l_summary.json").exists()
+    assert (repo / "reports/c4/a20/02l_summary.json").read_text() == "added"
+    assert (repo / "reports/c4/keep.csv").read_text() == "same"
+    assert "## Amendment 21 " in BC.AMENDMENT_21

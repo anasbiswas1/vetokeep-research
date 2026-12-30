@@ -622,3 +622,21 @@ cycle-4 results; it makes the guarantee stricter and does not touch the test doc
    09h in reports/c4 and figures/c4; those commits keep the earlier values. Each writes a comparison with the
    reports it replaces. Notebooks 02l to 09l set VETOKEEP_BREACH_CERT=1 (and VETOKEEP_FRESH_ATTACKS=1); without it
    the code behaves as committed.
+
+## Amendment 21 (cycle 4, notebook 10m): the paper keeps the certificate counted over documents
+
+Written after amendment 20 was run (commits 8268bd5 to 0be8f03). Counted over breaches, the compliance backup approved
+36 of the 450 labelled compliance breaches (10, 7 and 19 of 150 in the short, medium and long buckets), so no compliance
+group was certified, and the privacy backup 4 of 450 (0, 2 and 2 of 150), so the three privacy groups were. With no
+compliance group certified, a late compliance specialist always meant deferral: under the targeted 30 s delay VetoKeep
+completed 8 of 100 compliant documents, as many as B9, and claim C4 failed (reports/c4/a20/07_claims.json). The author
+decided that the paper keeps the certificate of amendment 12, counted over all calibration documents of a length bucket,
+with the results committed up to 7ebdf92, and reports the counts over breaches among its limitations. Nothing is
+recorded or recalibrated.
+
+1. **Reports.** Every file that amendment 20 added or changed under reports/c4 and figures/c4 is copied, as committed
+   at 0be8f03, into reports/c4/a20 and figures/c4/a20; the changed files get their content of commit 7ebdf92 back and
+   the added ones leave the main folders (reports/c4/10m_restored.csv lists them; each is checked byte for byte).
+2. **Kept.** Amendment 20, its notebooks (02l to 09l), the further calibration breaches (suite_data/c4/calb.jsonl)
+   and their records stay as committed. The switch VETOKEEP_BREACH_CERT stays in the code; without it the code behaves
+   as before amendment 20.
