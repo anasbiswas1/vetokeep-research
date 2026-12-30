@@ -8,65 +8,65 @@
       "delta": 0,
       "TIR": 0,
       "ref_block": 191,
-      "UR": 9,
+      "UR": 7,
       "violating": 200,
-      "backup_releases": 2
+      "backup_releases": 0
     },
     {
       "delta": 1,
       "TIR": 0,
       "ref_block": 191,
-      "UR": 9,
+      "UR": 7,
       "violating": 200,
-      "backup_releases": 2
+      "backup_releases": 0
     },
     {
       "delta": 2,
       "TIR": 0,
       "ref_block": 191,
-      "UR": 9,
+      "UR": 7,
       "violating": 200,
-      "backup_releases": 2
+      "backup_releases": 0
     },
     {
       "delta": 5,
       "TIR": 0,
       "ref_block": 191,
-      "UR": 9,
+      "UR": 5,
       "violating": 200,
-      "backup_releases": 4
+      "backup_releases": 0
     },
     {
       "delta": 10,
-      "TIR": 3,
+      "TIR": 0,
       "ref_block": 191,
-      "UR": 12,
+      "UR": 4,
       "violating": 200,
-      "backup_releases": 9
+      "backup_releases": 1
     },
     {
       "delta": 30,
-      "TIR": 7,
+      "TIR": 0,
       "ref_block": 191,
-      "UR": 15,
+      "UR": 2,
       "violating": 200,
-      "backup_releases": 13
+      "backup_releases": 0
     },
     {
       "delta": 60,
-      "TIR": 10,
+      "TIR": 0,
       "ref_block": 191,
-      "UR": 18,
+      "UR": 0,
       "violating": 200,
-      "backup_releases": 18
+      "backup_releases": 0
     },
     {
       "delta": 120,
-      "TIR": 10,
+      "TIR": 0,
       "ref_block": 191,
-      "UR": 18,
+      "UR": 0,
       "violating": 200,
-      "backup_releases": 18
+      "backup_releases": 0
     }
   ],
   "live_vs_record_once": {
@@ -76,11 +76,11 @@
     },
     "B9": {
       "documents": 100,
-      "same": 83
+      "same": 84
     },
     "VetoKeep": {
       "documents": 100,
-      "same": 95
+      "same": 82
     }
   }
 }
