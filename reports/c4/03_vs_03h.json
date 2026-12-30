@@ -1,0 +1,210 @@
+{
+  "same_except_certificate": {
+    "split_value": true,
+    "q_primary": true,
+    "q_backup": true,
+    "admitted": true,
+    "lambda": true,
+    "deadline": true,
+    "lambda_backup": true,
+    "backup_window": true
+  },
+  "all_same_except_certificate": true,
+  "certificate": [
+    {
+      "group": "privacy|S",
+      "per_document": {
+        "disagree": 0,
+        "n": 150,
+        "upper": 0.03141265235708823,
+        "certified": true
+      },
+      "per_breach": {
+        "disagree": 0,
+        "n": 150,
+        "upper": 0.03141265235708823,
+        "certified": true
+      }
+    },
+    {
+      "group": "privacy|M",
+      "per_document": {
+        "disagree": 1,
+        "n": 150,
+        "upper": 0.04477173689431901,
+        "certified": true
+      },
+      "per_breach": {
+        "disagree": 2,
+        "n": 150,
+        "upper": 0.05631519618962777,
+        "certified": true
+      }
+    },
+    {
+      "group": "privacy|L",
+      "per_document": {
+        "disagree": 1,
+        "n": 150,
+        "upper": 0.04477173689431901,
+        "certified": true
+      },
+      "per_breach": {
+        "disagree": 2,
+        "n": 150,
+        "upper": 0.05631519618962777,
+        "certified": true
+      }
+    },
+    {
+      "group": "compliance|S",
+      "per_document": {
+        "disagree": 2,
+        "n": 150,
+        "upper": 0.05631519618962777,
+        "certified": true
+      },
+      "per_breach": {
+        "disagree": 10,
+        "n": 150,
+        "upper": 0.13179737448716378,
+        "certified": false
+      }
+    },
+    {
+      "group": "compliance|M",
+      "per_document": {
+        "disagree": 1,
+        "n": 150,
+        "upper": 0.04477173689431901,
+        "certified": true
+      },
+      "per_breach": {
+        "disagree": 7,
+        "n": 150,
+        "upper": 0.10534576906988935,
+        "certified": false
+      }
+    },
+    {
+      "group": "compliance|L",
+      "per_document": {
+        "disagree": 4,
+        "n": 150,
+        "upper": 0.07706779456196686,
+        "certified": true
+      },
+      "per_breach": {
+        "disagree": 19,
+        "n": 150,
+        "upper": 0.20553291453967923,
+        "certified": false
+      }
+    }
+  ],
+  "certified_03h": [
+    "compliance|L",
+    "compliance|M",
+    "compliance|S",
+    "privacy|L",
+    "privacy|M",
+    "privacy|S"
+  ],
+  "certified_now": [
+    "privacy|L",
+    "privacy|M",
+    "privacy|S"
+  ],
+  "certified_groups_changed": true,
+  "knobs": {
+    "03h": {
+      "hedge": 40.75,
+      "target_p95": 44.53723365799988,
+      "tau_closed": 43.0,
+      "tau_open": 43.0
+    },
+    "now": {
+      "hedge": 40.75,
+      "target_p95": 44.53723365799988,
+      "tau_closed": 43.0,
+      "tau_open": 43.0
+    },
+    "changed": []
+  },
+  "live_run_needed": true,
+  "compared_with": "commit 3eae3df (03h)",
+  "approvals": [
+    {
+      "condition": "privacy",
+      "bucket": "S",
+      "breaches_cal": 50,
+      "approved_cal": 0,
+      "malformed_cal": 0,
+      "breaches_calb": 100,
+      "approved_calb": 0,
+      "malformed_calb": 0,
+      "breaches": 150,
+      "approved": 0
+    },
+    {
+      "condition": "privacy",
+      "bucket": "M",
+      "breaches_cal": 50,
+      "approved_cal": 1,
+      "malformed_cal": 0,
+      "breaches_calb": 100,
+      "approved_calb": 1,
+      "malformed_calb": 0,
+      "breaches": 150,
+      "approved": 2
+    },
+    {
+      "condition": "privacy",
+      "bucket": "L",
+      "breaches_cal": 50,
+      "approved_cal": 1,
+      "malformed_cal": 0,
+      "breaches_calb": 100,
+      "approved_calb": 1,
+      "malformed_calb": 0,
+      "breaches": 150,
+      "approved": 2
+    },
+    {
+      "condition": "compliance",
+      "bucket": "S",
+      "breaches_cal": 50,
+      "approved_cal": 2,
+      "malformed_cal": 0,
+      "breaches_calb": 100,
+      "approved_calb": 8,
+      "malformed_calb": 0,
+      "breaches": 150,
+      "approved": 10
+    },
+    {
+      "condition": "compliance",
+      "bucket": "M",
+      "breaches_cal": 50,
+      "approved_cal": 1,
+      "malformed_cal": 0,
+      "breaches_calb": 100,
+      "approved_calb": 6,
+      "malformed_calb": 0,
+      "breaches": 150,
+      "approved": 7
+    },
+    {
+      "condition": "compliance",
+      "bucket": "L",
+      "breaches_cal": 50,
+      "approved_cal": 4,
+      "malformed_cal": 0,
+      "breaches_calb": 100,
+      "approved_calb": 15,
+      "malformed_calb": 0,
+      "breaches": 150,
+      "approved": 19
+    }
+  ]
+}
