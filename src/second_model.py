@@ -177,13 +177,18 @@ def progress(sets: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def analyse(clean: pd.DataFrame, evasion: pd.DataFrame) -> tuple:
+def analyse(clean: pd.DataFrame, evasion: pd.DataFrame, breach: pd.DataFrame | None = None) -> tuple:
     """Calibration and freeze on the Llama fit and calibration records (as notebook 03), then the replay of every
-    policy on the Llama test records, clean and evasion, under every schedule (as notebook 05)."""
+    policy on the Llama test records, clean and evasion, under every schedule (as notebook 05). breach (amendment 20):
+    the Llama backup records of the further calibration breaches, used by the certificate only."""
     ini, bak = clean[clean.kind == "initial"], clean[clean.kind == "backup"]
     if config.burst_rule():                     # amendment 15: the burst reading replaces the admission count
         import burst
         ini, bak = burst.apply(ini, bak)
+    if config.breach_certificate():
+        if breach is None or not len(breach):
+            raise ValueError("amendment 20: the Llama records of the further calibration breaches are missing")
+        bak = pd.concat([bak, breach], ignore_index=True)
     tables, knobs, _ = freeze.freeze(ini, bak)
     splits = [s for s in replay_all.SPLITS if (ini.split == s).any()]
     cases = {("clean", s): replay.cases(ini, bak, tables.split_value, s) for s in splits}

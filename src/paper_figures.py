@@ -428,7 +428,8 @@ def fig_backups(out_dir):
 
     # ---- certificate: count the breaches the backup lets through, bound the rate, certify or not
     _stack(ax, 70.6, 35.4, n=3, w=2.6, h=3.2, ec=DAMBER)
-    _txt(ax, 76.2, 36.4, "labelled calibration\ndocuments of group $(c, l)$", fs=4.9, color=DAMBER, ha="left")
+    _txt(ax, 76.2, 36.4, ("labelled calibration\nbreaches of group $(c, l)$" if figures.config.breach_certificate()
+                         else "labelled calibration\ndocuments of group $(c, l)$"), fs=4.9, color=DAMBER, ha="left")
     _arr(ax, (83.2, 32.6), (83.2, 30.0), color=AMBER, lw=1.0, ms=7)
     # count bar and its exact upper limit against epsilon
     bx0, by = 71.0, 24.2

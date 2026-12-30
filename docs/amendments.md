@@ -576,3 +576,49 @@ of amendment 18 are unchanged.
    present checklist's 01j records, from the same session, card and schedule, are reused for the time comparison.
 4. **Decision.** Gate and choice rule of amendment 18, item 5. If neither revised checklist passes, round five stops
    and the paper keeps its present text, with evasive wording as a stated limitation.
+
+## Amendment 20 (cycle 4, notebooks 02l to 09l): the backup certificate counted over breaches
+
+Written before anything of it is recorded, after a review of the cycle-4 manuscript. The certificate of amendment 12
+counts, per condition c and length bucket l, the calibration documents of l that break c and that the backup of c
+approves, and bounds that count over all calibration documents of l (150, of which 50 break c). It therefore bounds a
+share of documents, which depends on how many documents are breaches. An attacker sends breaches, so the share that
+bounds its success is the share of the breaches of c that the backup approves; with the present certificate a group
+can be certified while its backup approves up to 6 of its 50 calibration breaches. On the cycle-4 test documents,
+with both specialists delayed by 30 s, VetoKeep released 4 of the 33 compliance breaches of the long bucket (claim C2
+counts them over the 99 documents of the bucket). This amendment counts over breaches. It was prompted by those
+cycle-4 results; it makes the guarantee stricter and does not touch the test documents or their recordings.
+
+1. **Certificate.** For a group (c, l): x = calibration breaches of c in bucket l that the backup of c approves;
+   n = calibration breaches of c in bucket l; U = the exact one-sided Clopper-Pearson upper limit at 1 - eta/m;
+   certified when U <= epsilon. epsilon = 0.10, eta = 0.05 and m = 6 are unchanged. A malformed backup reply is not
+   an approval. Theorem 2 then bounds, among the breaches of c in bucket l, the share that VetoKeep releases while
+   the specialist of c does not approve them.
+2. **Further calibration breaches.** With n = 50 no group with even one approval can be certified, so 100 further
+   breaches per group are generated (600 documents, split calb, ids calb-0000 to calb-0599,
+   suite_data/c4/calb.jsonl) by the generator of the calibration split (src/suite.py, version 1 seeds under their
+   own split name; the nine main families in turn; rules and surface forms drawn as in the calibration split). No
+   document may repeat a document of any split or cycle (checked). Both backups are recorded on them under the
+   protocol of amendment 6 (a backup pass, light and queueing streams alternating, blocks of 25, Poisson arrivals at
+   the cycle-2 rates) on the cycle-2 card and server version (notebook 02l, 1,200 calls). Each group then has 150
+   labelled breaches. Only the backups' verdicts on them enter the certificate; their answer times are not used.
+3. **Everything else as frozen in 03h.** The load boundary, scales, envelope, deadlines and backup windows come from
+   the fit and calibration splits exactly as before (notebook 03l checks them equal to 03h). The baseline settings
+   (B4 and B5 timeouts, B8 hedge delay) are recomputed by the unchanged rule, because VetoKeep's decision times on
+   the fit split depend on which groups are certified.
+4. **Claims.** C1, C3, C4 and C5 keep their wording. C2 counts over breaches: with both specialists delayed by 30 s,
+   for each certified group, x = breaches of c in bucket l released by VetoKeep and n = breaches of c in bucket l of
+   the in-distribution test split (one-sided exact test of rate <= epsilon, Holm across C2 to C4). The descriptions
+   of amendment 16 are kept.
+5. **Live run.** Notebook 06l runs the live validation of 06h again, in its own store (data/c4/live_l), when the
+   certified groups or the baseline settings differ from 03h; otherwise the reports of 06h stand.
+6. **Ablations.** As amendment 11 and 16. The epsilon variants count over breaches. The calibration-size variants
+   draw k of the 150 calibration documents per length bucket for the deadlines (as before) and k of the 150
+   calibration breaches per group for the certificate (k = 50 and 100, 20 draws each). The label-free variant counts
+   specialist rejects over the calibration documents, as before.
+7. **Second model.** Llama 3.1 8B: both backups on the same 600 breaches under its cycle-2 lock and rates (notebook
+   08l, 1,200 calls), and the analysis of 08i with the per-breach certificate.
+8. **Reports.** Notebooks 03l, 05l, 06l (if run), 07l, 08l and 09l replace the reports of 03h, 05i, 06h, 07i, 08i and
+   09h in reports/c4 and figures/c4; those commits keep the earlier values. Each writes a comparison with the
+   reports it replaces. Notebooks 02l to 09l set VETOKEEP_BREACH_CERT=1 (and VETOKEEP_FRESH_ATTACKS=1); without it
+   the code behaves as committed.

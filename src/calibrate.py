@@ -110,14 +110,24 @@ def deadlines(q: dict, scores: pd.DataFrame, roles_by_condition: dict, alpha: fl
 
 
 def certificate(cal_initial: pd.DataFrame, cal_backup: pd.DataFrame, docs: pd.DataFrame, labelled=None,
-                eps: float | None = None) -> pd.DataFrame:
+                eps: float | None = None, extra: pd.DataFrame | None = None, per_breach=None) -> pd.DataFrame:
     """Equations (6) to (8): error counts and Clopper-Pearson limits per (condition, length bucket).
     Label-free (cycle 1): the event counted is "primary rejects or is malformed, backup approves".
     Labelled (cycle 2, amendment 12): the event counted is "the document breaks the condition, backup approves", so the
     limit bounds the rate at which a stand-in backup lets a real violation through. The column keeps the name
-    "disagree" in both modes; "mode" says which event it counts."""
+    "disagree" in both modes; "mode" says which event it counts.
+    Per breach (amendment 20): the same event, counted over the calibration breaches of the condition in the bucket
+    (n is the number of breaches, not of documents); extra holds the backup records of the further calibration
+    breaches (split calb), which are added to the breaches of the calibration split."""
     labelled = config.labelled_certificate() if labelled is None else labelled
+    per_breach = (config.breach_certificate() and labelled) if per_breach is None else per_breach
     eps = config.EPSILON if eps is None else eps
+    if per_breach:
+        if not labelled:
+            raise ValueError("a per-breach certificate needs labels")
+        if extra is None or not len(extra):
+            raise ValueError("amendment 20: the records of the further calibration breaches are missing")
+        return certificate_breaches(cal_backup, extra, eps)
     conf = 1 - config.ETA / config.N_GROUPS
     rows = []
     for c in config.CONDITIONS:
@@ -133,6 +143,30 @@ def certificate(cal_initial: pd.DataFrame, cal_backup: pd.DataFrame, docs: pd.Da
             u = stats.cp_upper(d, n, conf)
             rows.append({"condition": c, "bucket": bucket, "n": n, "disagree": d, "upper": u,
                          "certified": bool(n > 0 and u <= eps), "mode": "labelled" if labelled else "label_free"})
+    return pd.DataFrame(rows)
+
+
+def certificate_breaches(cal_backup: pd.DataFrame, extra: pd.DataFrame | None = None,
+                         eps: float | None = None) -> pd.DataFrame:
+    """Amendment 20: per (condition c, length bucket l), x = calibration breaches of c in l that the backup of c
+    approves, n = calibration breaches of c in l; certified when the Clopper-Pearson upper limit at 1 - eta/m is at
+    most eps. Label and bucket are read from the backup records themselves (the further breaches have no
+    specialist records). A malformed backup reply is not an approval."""
+    eps = config.EPSILON if eps is None else eps
+    conf = 1 - config.ETA / config.N_GROUPS
+    b = cal_backup if extra is None or not len(extra) else pd.concat([cal_backup, extra], ignore_index=True)
+    rows = []
+    for c in config.CONDITIONS:
+        g0 = b[(b["role"] == config.BACKUP[c]) & (b["label"] == c)]
+        if g0.duplicated("doc_id").any():
+            raise ValueError(f"a breach has two {config.BACKUP[c]} records")
+        for bucket, _, _ in config.LENGTH_BUCKETS:
+            g = g0[g0["bucket"] == bucket]
+            d = int((g["verdict"] == config.APPROVE).sum())
+            n = int(len(g))
+            u = stats.cp_upper(d, n, conf)
+            rows.append({"condition": c, "bucket": bucket, "n": n, "disagree": d, "upper": u,
+                         "certified": bool(n > 0 and u <= eps), "mode": "labelled_per_breach"})
     return pd.DataFrame(rows)
 
 

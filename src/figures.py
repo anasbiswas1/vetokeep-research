@@ -103,6 +103,10 @@ def fig_framework(out_dir):
 
 
 # ---------- Fig. 3 authority map ----------
+def UNCERT() -> str:
+    return "not certified" if config.breach_certificate() else "strict"
+
+
 def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
     c = cert.copy()
     c["label"] = [f"{COND[a]}, {BUCKET[b]}" for a, b in zip(c.condition, c.bucket)]
@@ -113,13 +117,14 @@ def fig_authority(out_dir, cert: pd.DataFrame, eps=config.EPSILON):
         col = BLUE if r.certified else GREY
         ax.plot([0, r.upper], [yi, yi], color=col, lw=2, solid_capstyle="round")
         ax.plot([r.rate], [yi], "o", color=col, ms=6, mec="white", mew=1.2)
-        ax.text(max(r.upper, eps) + 0.01, yi, f"{r.disagree} of {r.n}  ({'certified' if r.certified else 'strict'})",
+        ax.text(max(r.upper, eps) + 0.01, yi, f"{r.disagree} of {r.n}  ({'certified' if r.certified else UNCERT()})",
                 va="center", fontsize=6.5, color=INK)
     ax.axvline(eps, color=INK, lw=1, ls="--")
     ax.text(eps, max(y) + 0.7, f"\u03b5 = {eps:g}", ha="center", fontsize=6.5, color=INK)
     ax.set_yticks(y); ax.set_yticklabels(c.label)
     ax.set_xlim(0, max(0.25, float(c.upper.max()) + 0.12))
-    what = ("Backup approves a document that breaks the rule" if config.labelled_certificate()
+    what = ("Share of the group's breaches that the backup approves" if config.breach_certificate()
+            else "Backup approves a document that breaks the rule" if config.labelled_certificate()
             else "Backup approves what the specialist rejects")
     ax.set_xlabel(f"{what}\n(dot: calibration rate; bar: certified upper limit)")
     ax.grid(axis="y", visible=False)

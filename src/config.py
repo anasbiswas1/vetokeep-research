@@ -201,6 +201,18 @@ TIGHT_D_MAX = 120.0                             # the cap of cycles 1 to 3, kept
 FRESH_ATTACKS = CYCLE >= 4 and os.environ.get("VETOKEEP_FRESH_ATTACKS") == "1"   # padding and evasive wording are
                                                 # recorded on the cycle's own test documents (set by 04i to 08i)
 
+# ---------- cycle 4, amendment 20 (notebooks 02l to 09l): the backup certificate counted over breaches ----------
+BREACH_CERT = CYCLE >= 4 and os.environ.get("VETOKEEP_BREACH_CERT") == "1"   # set by 02l to 09l
+CALB_SPLIT = "calb"                             # further calibration breaches, backups only (suite_data/c4/calb.jsonl)
+CALB_PER_GROUP = 100                            # per condition and length bucket; with the 50 of the calibration split,
+                                                # 150 labelled breaches per group
+
+
+def breach_certificate() -> bool:
+    """Amendment 20: the certificate of equations (6) to (8) counts over the calibration breaches of each group
+    (condition, length bucket), not over all calibration documents of the bucket."""
+    return BREACH_CERT
+
 # ---------- written model-call counts per notebook (design log rule: CPU or GPU from a count) ----------
 CALLS = {
     "00": 0,
@@ -235,4 +247,8 @@ CALLS = {
     "01j": 3 * 270,                             # amendment 18: three compliance checklists x (200 tuning documents +
                                                 # the reworded versions of their 70 compliance breaches)
     "01k": 2 * 270,                             # amendment 19: two revised checklists on the same 270 documents
+    "02l": 600 * 2,                             # amendment 20: both backups on the 600 further calibration breaches
+    "06l": 300 * 5 + 2 * 100,                   # at most: the live run again, as 06h (only if the frozen tables or
+                                                # baseline settings differ from 03h)
+    "08l": 600 * 2,                             # Llama: both backups on the same 600 breaches
 }

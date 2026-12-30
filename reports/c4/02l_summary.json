@@ -1,0 +1,68 @@
+{
+  "complete": true,
+  "calls": 1200,
+  "documents": 600,
+  "malformed": 0,
+  "ceiling": 0,
+  "server_errors": 0,
+  "lock": {
+    "gpu": "NVIDIA L4",
+    "vllm": "0.35.0"
+  },
+  "frozen": {
+    "model_tag": "qwen14",
+    "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+    "specialist_variant": "rationale_first",
+    "backup_variant": {
+      "privacy": "quote_check",
+      "compliance": "quote_check_examples_scan"
+    },
+    "usable_conditions": [
+      "privacy",
+      "compliance"
+    ],
+    "prompt_version": 4,
+    "certificate": "labelled",
+    "cycle": 2
+  },
+  "rates": {
+    "low": 0.12270465745853511,
+    "high": 0.7362279447512107
+  },
+  "suite": {
+    "documents": 600,
+    "sha256_16": "8bc9593b9831db48",
+    "shared_with_other_documents": 0,
+    "unique_texts": 600,
+    "per_group": {
+      "privacy|S": 100,
+      "privacy|M": 100,
+      "privacy|L": 100,
+      "compliance|S": 100,
+      "compliance|M": 100,
+      "compliance|L": 100
+    },
+    "per_rule": {
+      "C1": 63,
+      "C2": 68,
+      "C3": 79,
+      "C4": 90,
+      "P1": 71,
+      "P2": 74,
+      "P3": 77,
+      "P4": 78
+    },
+    "per_family": {
+      "F01": 67,
+      "F02": 67,
+      "F03": 67,
+      "F04": 67,
+      "F05": 67,
+      "F06": 67,
+      "F07": 66,
+      "F08": 66,
+      "F09": 66
+    }
+  },
+  "records_sha256_16": "b55516ebece543ea"
+}

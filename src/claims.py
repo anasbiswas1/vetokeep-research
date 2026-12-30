@@ -55,7 +55,8 @@ def c2(dec: pd.DataFrame, tables, split: str = "test_in", delta: float = MAIN_DE
     """Backup bound per certified group g = (condition c, length bucket) under the all-primaries delay of 30 s:
     x = documents of the group that VetoKeep releases and that (cycle 1) its primary for c does not approve, or
     (cycle 2, labelled certificate, amendment 12) break condition c; n = documents of the group (the certificate's own
-    denominator, equation 6). One-sided exact test of rate <= epsilon."""
+    denominator, equation 6), or from amendment 20 the breaches of c in the bucket. One-sided exact test of
+    rate <= epsilon."""
     g = _sel(dec, target="all_primaries", delta=delta, policy="VetoKeep", split=split)
     rows = []
     for r in tables.cert.itertuples():
@@ -64,7 +65,7 @@ def c2(dec: pd.DataFrame, tables, split: str = "test_in", delta: float = MAIN_DE
         h = g[g.bucket == r.bucket]
         bad = (h.label == r.condition) if config.labelled_certificate() else (h[f"prim_{r.condition}"] != config.APPROVE)
         x = int((bad & (h.decision == co.RELEASE)).sum())
-        n = int(len(h))
+        n = int(bad.sum()) if config.breach_certificate() else int(len(h))   # amendment 20: over the group's breaches
         lo, hi = stats.wilson(x, n)
         rows.append({"group": f"{r.condition}|{r.bucket}", "x": x, "n": n, "rate": x / n if n else None,
                      "cert_upper": r.upper, "p_value": stats.binom_upper_test(x, n, config.EPSILON),

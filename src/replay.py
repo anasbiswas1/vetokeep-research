@@ -67,7 +67,10 @@ def calibrate_all(initial: pd.DataFrame, backup: pd.DataFrame, alpha: float = co
     lam, D = calibrate.deadlines(qp, sp, PRIMARY_ROLES, alpha)
     sb = calibrate.joint_scores(cal_b, docs, qb, BACKUP_ROLES)
     lam_b, Db = calibrate.deadlines(qb, sb, BACKUP_ROLES, alpha)
-    cert = calibrate.certificate(cal_i, cal_b, docs)
+    extra = backup[backup["split"] == config.CALB_SPLIT] if config.breach_certificate() else None
+    if config.breach_certificate() and not len(extra):
+        raise ValueError("amendment 20: the backup records of the further calibration breaches are missing")
+    cert = calibrate.certificate(cal_i, cal_b, docs, extra=extra)
     return Tables(split_value, qp, qb, admitted, lam, D, lam_b, Db, cert)
 
 

@@ -72,6 +72,13 @@ document is deferred to people.
 | 08i | Cycle 4 (amendment 17) second model (Llama 3.1 8B): evasive wording on the cycle-4 test_in documents, and the analysis of 08h again (replaces the 08 reports; clean results checked equal to 08h) | GPU, resumable, 1,400 calls |
 | 01j | Cycle 5 (amendment 18): the compliance backup on plain and reworded documents. Three checklists (the present one and two that leave the closing notice to the code check) on the 200 tuning documents and the reworded versions of their 70 compliance breaches; gate and decision in reports/c5/01j_decision.json | GPU, 810 calls |
 | 01k | Cycle 5 (amendment 19): the one further compliance pilot. Two checklists with the present wording of items 2 to 4 and of its never list, one leaving the notice to the code check and one asking for all four items, on the 270 documents of 01j; gate and decision in reports/c5/01k_decision.json | GPU, 540 calls |
+| 02l | Cycle 4 (amendment 20): the backup certificate counted over breaches. 600 further calibration breaches (100 per condition and length bucket, suite_data/c4/calb.jsonl) and both backups recorded on them on the cycle-2 card at the cycle-2 rates; reports/c4/02l_* | GPU, resumable, 1,200 calls |
+| 03l | Cycle 4 (amendment 20): calibrate and freeze again with the per-breach certificate (everything else checked equal to 03h; baseline settings by the unchanged rule); replaces the 03 reports | CPU, no model calls |
+| 06l | Cycle 4 (amendment 20): the live validation of 06h again in its own store, run only when the certified groups or the baseline settings differ from 03h | GPU, resumable, at most 1,700 calls |
+| 08l | Cycle 4 (amendment 20) second model: both Llama backups on the 600 further calibration breaches, and the analysis of 08i with the per-breach certificate (replaces the 08 reports) | GPU, resumable, 1,200 calls |
+| 05l | Cycle 4 (amendment 20): the replay of 05i with the tables of 03l (replaces the 05 reports) | CPU, no model calls |
+| 07l | Cycle 4 (amendment 20): claims (C2 over breaches), descriptions, separate tests and ablations on the decisions of 05l (replaces the 07 reports) | CPU, no model calls |
+| 09l | Cycle 4 (amendment 20): figures and tables again (replaces figures/c4 and the 09 reports) | CPU, no model calls |
 
 ## Licence
 

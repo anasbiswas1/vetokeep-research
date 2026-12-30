@@ -24,7 +24,8 @@ SCANNER_SECONDS = 0.01
 def parts(ini: pd.DataFrame, bak: pd.DataFrame, split_value: float) -> dict:
     docs = calibrate.doc_table(ini, split_value)
     return {"docs": docs, "fit_i": ini[ini.split == "fit"], "cal_i": ini[ini.split == "cal"],
-            "fit_b": bak[bak.split == "fit"], "cal_b": bak[bak.split == "cal"]}
+            "fit_b": bak[bak.split == "fit"], "cal_b": bak[bak.split == "cal"],
+            "calb_b": bak[bak.split == config.CALB_SPLIT]}            # amendment 20 (empty before it)
 
 
 def with_(tables: replay.Tables, **kw) -> replay.Tables:
@@ -33,9 +34,10 @@ def with_(tables: replay.Tables, **kw) -> replay.Tables:
     return replay.Tables(**d)
 
 
-def certificate(cal_i, cal_b, docs, eps=config.EPSILON, labelled=None) -> pd.DataFrame:
-    """Equations (6) to (8) at level eps; labelled None follows the cycle (calibrate.certificate)."""
-    return calibrate.certificate(cal_i, cal_b, docs, labelled=labelled, eps=eps)
+def certificate(cal_i, cal_b, docs, eps=config.EPSILON, labelled=None, extra=None) -> pd.DataFrame:
+    """Equations (6) to (8) at level eps; labelled None follows the cycle (calibrate.certificate). extra: the backup
+    records of the further calibration breaches (amendment 20), used when the certificate counts over breaches."""
+    return calibrate.certificate(cal_i, cal_b, docs, labelled=labelled, eps=eps, extra=extra)
 
 
 def global_deadline(tables, P, alpha=config.ALPHA) -> replay.Tables:
@@ -73,7 +75,8 @@ def per_reviewer(tables, P, alpha=config.ALPHA) -> replay.Tables:
 
 def subsample(tables, P, per_group: int, seed: int, alpha=config.ALPHA) -> replay.Tables:
     """Deadlines and certificates from per_group calibration documents per length bucket (scales and envelope from
-    fit, unchanged)."""
+    fit, unchanged). Amendment 20: the certificate from per_group of the 150 calibration breaches of each group (the
+    calibration split's and the further ones), drawn after the documents of the deadlines from the same stream."""
     rng = random.Random(seed)
     keep = []
     for b, _, _ in config.LENGTH_BUCKETS:
@@ -84,7 +87,18 @@ def subsample(tables, P, per_group: int, seed: int, alpha=config.ALPHA) -> repla
     lam, D = calibrate.deadlines(tables.q_primary, sp, replay.PRIMARY_ROLES, alpha)
     sb = calibrate.joint_scores(cb, P["docs"], tables.q_backup, replay.BACKUP_ROLES)
     lam_b, Db = calibrate.deadlines(tables.q_backup, sb, replay.BACKUP_ROLES, alpha)
-    return with_(tables, lam=lam, D=D, lam_b=lam_b, Db=Db, cert=certificate(ci, cb, P["docs"]))
+    if config.breach_certificate():
+        allb = pd.concat([P["cal_b"], P["calb_b"]], ignore_index=True)
+        pick = []
+        for c in config.CONDITIONS:
+            for b, _, _ in config.LENGTH_BUCKETS:
+                g = allb[(allb.role == config.BACKUP[c]) & (allb.label == c) & (allb.bucket == b)]
+                ids = sorted(g.doc_id.unique())
+                pick += rng.sample(ids, min(per_group, len(ids)))
+        cert = calibrate.certificate_breaches(allb[allb.doc_id.isin(pick)])
+    else:
+        cert = certificate(ci, cb, P["docs"])
+    return with_(tables, lam=lam, D=D, lam_b=lam_b, Db=Db, cert=cert)
 
 
 # ---------- the deterministic identifier scanner as the privacy backup ----------
@@ -94,7 +108,8 @@ def scanner_verdict(text: str) -> str:
 
 def scanner_backups(bak: pd.DataFrame) -> pd.DataFrame:
     """The privacy backup's records replaced by the scanner (verdict from the text, 10 ms); compliance unchanged."""
-    texts = {d.doc_id: d.text for s in ("fit", "cal", "test_in", "test_out") for d in recording.docs(s)}
+    splits = ("fit", "cal", "test_in", "test_out") + ((config.CALB_SPLIT,) if config.breach_certificate() else ())
+    texts = {d.doc_id: d.text for s in splits for d in recording.docs(s)}
     b = bak.copy()
     m = b.role == config.BACKUP["privacy"]
     b.loc[m, "verdict"] = [scanner_verdict(texts[d]) for d in b.loc[m, "doc_id"]]
@@ -173,7 +188,8 @@ def run_all(ini, bak, tables, knobs, reps: int = 20) -> pd.DataFrame:
     add("certificate", "labelled (true violations)" if other else "label-free (primary rejects)",
         with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], labelled=other)))
     for eps in (0.05, 0.20):
-        add("epsilon", f"epsilon {eps:g}", with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], eps=eps)))
+        add("epsilon", f"epsilon {eps:g}", with_(tables, cert=certificate(P["cal_i"], P["cal_b"], P["docs"], eps=eps,
+                                                                       extra=P["calb_b"])))
     if config.CYCLE >= 4:                         # amendment 16: the cap of cycles 1 to 3 leaves the busy cells out
         fit_counts = P["docs"][P["docs"]["split"] == "fit"]["cell"].value_counts().to_dict()
         tight = calibrate.envelope(tables.q_primary, tables.q_backup, fit_counts, d_max=config.TIGHT_D_MAX)
@@ -182,7 +198,7 @@ def run_all(ini, bak, tables, knobs, reps: int = 20) -> pd.DataFrame:
     add("deadline", "per reviewer, union bound", per_reviewer(tables, P))
     sb = scanner_backups(bak)
     Ps = parts(ini, sb, tables.split_value)
-    t_scan = with_(tables, cert=certificate(Ps["cal_i"], Ps["cal_b"], Ps["docs"]))
+    t_scan = with_(tables, cert=certificate(Ps["cal_i"], Ps["cal_b"], Ps["docs"], extra=Ps["calb_b"]))
     add("privacy_backup", "deterministic identifier scanner", t_scan,
         cs=replay.cases(ini, sb, tables.split_value, "test_in"))
     for k in (50, 100):

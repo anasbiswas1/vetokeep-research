@@ -25,7 +25,7 @@ import recording
 import replay
 import serving
 
-STORE = "live"
+STORE = "live_l" if config.breach_certificate() else "live"   # amendment 20: the live run again, in its own store
 SPLIT = "test_in"
 POLICIES = ("VetoKeep", "B9", "B4")
 PER_STREAM = 50

@@ -87,8 +87,9 @@ def settle_rates(card: dict, tag: str, measure) -> dict:
 
 
 def suite_path(split: str) -> Path:
-    """Test splits come from the cycle's own folder (fresh documents in cycle 2); pilot, fit and calibration are shared."""
-    sub = config.cycle_dir() if split in config.TEST_SPLITS else ""
+    """Test splits come from the cycle's own folder (fresh documents in cycle 2); pilot, fit and calibration are shared.
+    The further calibration breaches of amendment 20 (split calb) sit in the cycle-4 folder."""
+    sub = config.cycle_dir() if split in config.TEST_SPLITS + (config.CALB_SPLIT,) else ""
     return REPO / "suite_data" / sub / f"{split}.jsonl"
 
 

@@ -38,6 +38,18 @@ def load_records(path: Path, junk: pd.DataFrame | None = None) -> tuple:
     return ini, bak
 
 
+def load_breach_records(path: Path) -> pd.DataFrame:
+    """Amendment 20: the backup records of the further calibration breaches (split calb), times as in load_records.
+    They have no initial records, so they carry no load reading and enter only the certificate."""
+    df = pd.read_csv(path, low_memory=False)
+    for col in ("t", "t_first", "t_done"):
+        if col in df:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(INF)
+    if set(df["kind"]) != {"backup"} or set(df["split"]) != {config.CALB_SPLIT}:
+        raise ValueError(f"{path} holds other records than the backups of the {config.CALB_SPLIT} split")
+    return df.reset_index(drop=True)
+
+
 def file_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
@@ -104,7 +116,8 @@ def tables_from_dict(d: dict) -> replay.Tables:
 def freeze(ini: pd.DataFrame, bak: pd.DataFrame, alpha: float = config.ALPHA) -> tuple:
     """Tables from fit and calibration, and baseline knobs from the fit split."""
     use = ["fit", "cal"]
-    tables = replay.calibrate_all(ini[ini["split"].isin(use)], bak[bak["split"].isin(use)], alpha)
+    use_b = use + ([config.CALB_SPLIT] if config.breach_certificate() else [])    # amendment 20
+    tables = replay.calibrate_all(ini[ini["split"].isin(use)], bak[bak["split"].isin(use_b)], alpha)
     fit_cases = replay.cases(ini, bak, tables.split_value, "fit")
     knobs = replay.tune_knobs(fit_cases, tables)
     return tables, knobs, fit_cases
@@ -154,16 +167,27 @@ CLAIMS_C4 = {**CLAIMS_C2,
                    "B6's (paired bootstrap by family)."}
 
 
+CLAIMS_C20 = {**CLAIMS_C4,
+              "C2": "Backup bound (amendment 20): under the all-primaries worst-case delay, the share of the breaches of "
+                    "each certified group's condition in its length bucket that are released is not above epsilon "
+                    "(one-sided exact test at the 5% level, Holm across C2 to C4)."}
+
+
 def claims_text() -> dict:
+    if config.breach_certificate():
+        return CLAIMS_C20
     return CLAIMS if config.CYCLE == 1 else CLAIMS_C2 if config.CYCLE < 4 else CLAIMS_C4
 
 
-def claim_file(tables: replay.Tables, knobs: dict, records_sha: str, complete: dict) -> dict:
+def claim_file(tables: replay.Tables, knobs: dict, records_sha: str, complete: dict, breach: dict | None = None) -> dict:
+    """breach (amendment 20): the file and fingerprint of the backup records of the further calibration breaches."""
     t = tables_dict(tables)
     t_sha = hashlib.sha256(json.dumps(t, sort_keys=True, default=str).encode()).hexdigest()[:16]
     rec = "/".join(x for x in ("reports", config.cycle_dir(), "02_records.csv") if x)
-    return {"plan": config.PLAN_VERSION, "prompt_version": config.PROMPT_VERSION, "cycle": config.CYCLE,
-            "certificate": "labelled" if config.labelled_certificate() else "label_free",
+    extra = {"breach_records": breach} if breach is not None else {}
+    return {"plan": config.PLAN_VERSION, "prompt_version": config.PROMPT_VERSION, "cycle": config.CYCLE, **extra,
+            "certificate": ("labelled_per_breach" if config.breach_certificate() else
+                            "labelled" if config.labelled_certificate() else "label_free"),
             "records": {"file": rec, "sha256_16": records_sha, "complete": complete["ok"]},
             "levels": {"alpha": config.ALPHA, "epsilon": config.EPSILON, "eta": config.ETA, "groups": config.N_GROUPS,
                        "kappa": config.KAPPA, "d_max": config.D_MAX, "t_ceil": config.T_CEIL,
