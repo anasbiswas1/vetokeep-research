@@ -1,0 +1,7 @@
+condition,bucket,breaches_cal,approved_cal,malformed_cal,breaches_calb,approved_calb,malformed_calb,breaches,approved
+privacy,S,50,13,0,100,24,0,150,37
+privacy,M,50,24,0,100,45,0,150,69
+privacy,L,50,16,0,100,45,0,150,61
+compliance,S,50,0,0,100,4,0,150,4
+compliance,M,50,2,0,100,7,0,150,9
+compliance,L,50,1,0,100,6,0,150,7

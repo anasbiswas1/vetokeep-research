@@ -1,7 +1,7 @@
 condition,bucket,n,disagree,upper,certified,mode
-privacy,S,150,13,0.1571166641087099,False,labelled
-privacy,M,150,24,0.24430319977421022,False,labelled
-privacy,L,150,16,0.18163271899951147,False,labelled
-compliance,S,150,0,0.03141265235708823,True,labelled
-compliance,M,150,2,0.05631519618962777,True,labelled
-compliance,L,150,1,0.04477173689431901,True,labelled
+privacy,S,150,37,0.3406787941534157,False,labelled_per_breach
+privacy,M,150,69,0.5607257166725419,False,labelled_per_breach
+privacy,L,150,61,0.5075446001235893,False,labelled_per_breach
+compliance,S,150,4,0.07706779456196686,True,labelled_per_breach
+compliance,M,150,9,0.12312900108079833,False,labelled_per_breach
+compliance,L,150,7,0.10534576906988935,False,labelled_per_breach

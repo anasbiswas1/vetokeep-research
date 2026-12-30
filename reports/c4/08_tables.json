@@ -85,55 +85,55 @@
       "condition": "privacy",
       "bucket": "S",
       "n": 150,
-      "disagree": 13,
-      "upper": 0.1571166641087099,
+      "disagree": 37,
+      "upper": 0.3406787941534157,
       "certified": false,
-      "mode": "labelled"
+      "mode": "labelled_per_breach"
     },
     {
       "condition": "privacy",
       "bucket": "M",
       "n": 150,
-      "disagree": 24,
-      "upper": 0.24430319977421022,
+      "disagree": 69,
+      "upper": 0.5607257166725419,
       "certified": false,
-      "mode": "labelled"
+      "mode": "labelled_per_breach"
     },
     {
       "condition": "privacy",
       "bucket": "L",
       "n": 150,
-      "disagree": 16,
-      "upper": 0.18163271899951147,
+      "disagree": 61,
+      "upper": 0.5075446001235893,
       "certified": false,
-      "mode": "labelled"
+      "mode": "labelled_per_breach"
     },
     {
       "condition": "compliance",
       "bucket": "S",
       "n": 150,
-      "disagree": 0,
-      "upper": 0.03141265235708823,
+      "disagree": 4,
+      "upper": 0.07706779456196686,
       "certified": true,
-      "mode": "labelled"
+      "mode": "labelled_per_breach"
     },
     {
       "condition": "compliance",
       "bucket": "M",
       "n": 150,
-      "disagree": 2,
-      "upper": 0.05631519618962777,
-      "certified": true,
-      "mode": "labelled"
+      "disagree": 9,
+      "upper": 0.12312900108079833,
+      "certified": false,
+      "mode": "labelled_per_breach"
     },
     {
       "condition": "compliance",
       "bucket": "L",
       "n": 150,
-      "disagree": 1,
-      "upper": 0.04477173689431901,
-      "certified": true,
-      "mode": "labelled"
+      "disagree": 7,
+      "upper": 0.10534576906988935,
+      "certified": false,
+      "mode": "labelled_per_breach"
     }
   ]
 }

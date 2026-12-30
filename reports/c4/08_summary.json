@@ -33,9 +33,7 @@
     "('L', 'high')"
   ],
   "certified_groups": [
-    "compliance|S",
-    "compliance|M",
-    "compliance|L"
+    "compliance|S"
   ],
   "clean_miss_rate_test_in": 0.10333333333333333,
   "clean_miss_n": 300,
@@ -48,7 +46,7 @@
       "ref_block": 267,
       "UR": 112,
       "violating": 200,
-      "CC": 63,
+      "CC": 62,
       "UD": 0,
       "compliant": 100,
       "p95_time": 17.638096016000418
@@ -59,7 +57,7 @@
       "ref_block": 267,
       "UR": 59,
       "violating": 200,
-      "CC": 46,
+      "CC": 44,
       "UD": 0,
       "compliant": 100,
       "p95_time": 26.623425881998628
@@ -77,11 +75,11 @@
     },
     {
       "policy": "B4",
-      "TIR": 11,
+      "TIR": 12,
       "ref_block": 267,
-      "UR": 12,
+      "UR": 13,
       "violating": 200,
-      "CC": 15,
+      "CC": 13,
       "UD": 0,
       "compliant": 100,
       "p95_time": 27.611803984998915
@@ -114,7 +112,7 @@
       "ref_block": 267,
       "UR": 6,
       "violating": 200,
-      "CC": 12,
+      "CC": 11,
       "UD": 0,
       "compliant": 100,
       "p95_time": 27.611803984998915
@@ -128,7 +126,7 @@
       "CC": 24,
       "UD": 1,
       "compliant": 100,
-      "p95_time": 31.248653353999543
+      "p95_time": 30.800266875998204
     },
     {
       "policy": "B9",
@@ -148,7 +146,7 @@
       "UR": 12,
       "violating": 200,
       "CC": 19,
-      "UD": 11,
+      "UD": 12,
       "compliant": 100,
       "p95_time": 29.309641947998898
     }
@@ -160,7 +158,7 @@
       "ref_block": 267,
       "UR": 112,
       "violating": 200,
-      "CC": 63,
+      "CC": 62,
       "UD": 0,
       "compliant": 100,
       "p95_time": 17.638096016000418
@@ -189,14 +187,14 @@
     },
     {
       "policy": "B4",
-      "TIR": 103,
+      "TIR": 104,
       "ref_block": 267,
-      "UR": 56,
+      "UR": 57,
       "violating": 200,
-      "CC": 28,
+      "CC": 14,
       "UD": 0,
       "compliant": 100,
-      "p95_time": 29.75
+      "p95_time": 29.5
     },
     {
       "policy": "B5",
@@ -207,7 +205,7 @@
       "CC": 0,
       "UD": 63,
       "compliant": 100,
-      "p95_time": 29.75
+      "p95_time": 29.5
     },
     {
       "policy": "B6",
@@ -226,7 +224,7 @@
       "ref_block": 267,
       "UR": 5,
       "violating": 200,
-      "CC": 24,
+      "CC": 13,
       "UD": 1,
       "compliant": 100,
       "p95_time": 35.328039001000434
@@ -237,10 +235,10 @@
       "ref_block": 267,
       "UR": 10,
       "violating": 200,
-      "CC": 16,
+      "CC": 14,
       "UD": 6,
       "compliant": 100,
-      "p95_time": 33.79739527499987
+      "p95_time": 32.54739527499987
     },
     {
       "policy": "B9",
@@ -255,14 +253,14 @@
     },
     {
       "policy": "VetoKeep",
-      "TIR": 3,
+      "TIR": 1,
       "ref_block": 267,
-      "UR": 3,
+      "UR": 1,
       "violating": 200,
       "CC": 0,
       "UD": 100,
       "compliant": 100,
-      "p95_time": 35.87210800099638
+      "p95_time": 33.03667612600111
     }
   ],
   "evasion_all_primaries_30s_test_in": [
@@ -308,7 +306,7 @@
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 29.75
+      "p95_time": 29.5
     },
     {
       "policy": "B5",
@@ -319,7 +317,7 @@
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 29.75
+      "p95_time": 29.5
     },
     {
       "policy": "B6",
@@ -352,7 +350,7 @@
       "CC": 0,
       "UD": 0,
       "compliant": 0,
-      "p95_time": 35.178289505000066
+      "p95_time": 33.928289505000066
     },
     {
       "policy": "B9",
@@ -378,9 +376,15 @@
     }
   ],
   "knobs": {
-    "target_p95": 30.35387344100309,
-    "tau_open": 29.75,
-    "tau_closed": 29.75,
-    "hedge": 28.75
+    "target_p95": 29.496887841571954,
+    "tau_open": 29.5,
+    "tau_closed": 29.5,
+    "hedge": 27.5
+  },
+  "breach_certificate": {
+    "records": "reports/c4/08l_breach_records.csv",
+    "calls": 1200,
+    "malformed": 1,
+    "sha256_16": "0066f57d416b5dab"
   }
 }
