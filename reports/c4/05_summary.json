@@ -10,9 +10,6 @@
   "vetokeep_unexplained_TIR": 0,
   "vetokeep_releases_in_uncertified_groups": 0,
   "certified_groups": [
-    "compliance|L",
-    "compliance|M",
-    "compliance|S",
     "privacy|L",
     "privacy|M",
     "privacy|S"
@@ -132,19 +129,19 @@
       "ref_block": 226,
       "UR": 10,
       "violating": 200,
-      "CC": 64,
-      "UD": 0,
+      "CC": 59,
+      "UD": 5,
       "compliant": 100,
       "p50_time": 27.42078874499998,
       "p95_time": 43.35794024999996
     }
   ],
-  "tables_sha256_16": "77d4a4621648bc11",
+  "tables_sha256_16": "80a2c664dad79f1d",
   "knobs": {
     "target_p95": 44.53723365799988,
     "tau_open": 43.0,
     "tau_closed": 43.0,
     "hedge": 40.75
   },
-  "decisions_sha256_16": "4abb36dfa3029d34"
+  "decisions_sha256_16": "7063a35a6967eeee"
 }
